@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details_1">
+		<field name="code" type="text" label="COM_RENTALOTPLUS_CODE" default="" />
+        <field name="_currency_code_link" type="ladheading" desc="COM_RENTALOTPLUS_ISO_CURRENCY_CODES" 
+            link="https://en.wikipedia.org/wiki/ISO_4217" />
+		<field name="name" type="text" label="COM_RENTALOTPLUS_NAME" default="" />
+		<field name="symbol" type="text" label="COM_RENTALOTPLUS_SYMBOL" default="" />
+        <field name="currency_format" type="list" label="COM_RENTALOTPLUS_FORMAT" default="1" >
+            <option value="1">$1,234.56</option>
+            <option value="2">$1.234,56</option>
+            <option value="3">$1 234,56</option>
+            <option value="4">$1 234.56</option>
+            <option value="5">1,234.56$</option>
+            <option value="6">1.234,56$</option>
+            <option value="7">$1234.56</option>
+            <option value="8">$ 1234.56</option>
+            <option value="9">$ 123456</option>
+            <option value="10">123456 $</option>
+        </field>
+        <field name="precision" type="list" label="COM_RENTALOTPLUS_ROUNDING" default="2" >
+            <option value="2">0.01</option>
+            <option value="1">0.1</option>
+            <option value="0">1.0</option>
+            <option value="-1">10.0</option>
+            <option value="-2">100.0</option>
+            <option value="-3">1000.0</option>
+            <option value="-4">10000.0</option>
+        </field>
+   	</fieldset>
+
+   	<fieldset name="details_2">
+		<field name="latest_rate" type="text" label="COM_RENTALOTPLUS_LATEST_RATE" disabled="true" />
+		<field name="latest_update" type="text" label="COM_RENTALOTPLUS_LATEST_UPDATE" disabled="true" />
+		<field name="adjust_factor" type="text" label="COM_RENTALOTPLUS_ADJUSTMENT_FACTOR" description="COM_RENTALOTPLUS_ADJUSTMENT_FACTOR_DESC" default="1" />
+		<field name="customer_rate" type="text" label="COM_RENTALOTPLUS_CUSTOMER_RATE" description="COM_RENTALOTPLUS_CUSTOMER_RATE_DESC" />
+   	</fieldset>
+    
+   	<fieldset name="config">
+		<field name="openexchangerates_app_id" type="text" class="input-xlarge" label="COM_RENTALOTPLUS_APP_ID" />
+        <field name="oer_api_link" type="ladheading" desc="COM_RENTALOTPLUS_APP_ID_DESC" 
+            link="https://openexchangerates.org/signup/free" />
+   	</fieldset>
+</form>

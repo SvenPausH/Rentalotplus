@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main" label="COM_RENTALOTPLUS_DETAILS" class="lad-fieldset-tab">
+        <field name="enq_show_subtitle" type="radio" default="1" label="COM_RENTALOTPLUS_SHOW_SUBTITLE_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field name="enq_show_extras" type="radio" default="1" label="COM_RENTALOTPLUS_P_SHOW_EXTRAS" layout="joomla.form.field.radio.switcher"
+            description="COM_RENTALOTPLUS_P_SHOW_EXTRAS_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+                
+        <field name="enq_show_description" type="list" default="n" label="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_LABEL"
+            description="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_DESC" >
+            <option value="n">JNO</option>
+            <option value="a">COM_RENTALOTPLUS_P_SHOW_TOP</option>
+            <option value="b">COM_RENTALOTPLUS_P_SHOW_BOTTOM</option>
+        </field>
+
+        <field name="enq_salutation_opt" type="list" default="optional" label="COM_RENTALOTPLUS_TITLE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        
+        <field name="enq_msg_opt" type="list" default="optional" label="COM_RENTALOTPLUS_ENQUIRY_MESSAGE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        
+		<field name="enq_area_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" default="" />
+                
+		<field name="enq_area_height" type="number" min="1" max="25" label="COM_RENTALOTPLUS_CONFIG_HEIGHT" labelclass="lad-leftindent" default="" />
+
+        <field name="enq_leadsource" type="list" default="optional" label="COM_RENTALOTPLUS_LEADSOURCE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        
+        <field name="enq_show_copy" type="list" default="2" label="COM_RENTALOTPLUS_ENQUIRY_COPYME" >
+            <option value="0">COM_RENTALOTPLUS_COPYME_NEVER</option>
+            <option value="1">COM_RENTALOTPLUS_COPYME_CHOOSE</option>
+            <option value="2">COM_RENTALOTPLUS_COPYME_ALWAYS</option>
+        </field>        
+                
+        <field name="enq_privacy_template" type="ladtemplatelist" default="optional" categories="8,16"
+            label="COM_RENTALOTPLUS_PRIVACY_POLICY" description="COM_RENTALOTPLUS_PRIVACY_TEMPLATE_DESC" >
+            <option value="0">COM_RENTALOTPLUS_LINK_BELOW</option>
+        </field>
+
+		<field name="enq_privacy_link" type="text" label="COM_RENTALOTPLUS_PRIVACY_POLICY" default=""
+            description="COM_RENTALOTPLUS_ENQUIRY_PRIVACY_LINK_DESC" />
+
+   	</fieldset>       
+
+   	<fieldset name="SecureImage" label="COM_RENTALOTPLUS_TRADITIONAL_CAPTCHA" class="lad-fieldset-tab">
+
+        <field name="enq_captcha" type="list" default="0" label="COM_RENTALOTPLUS_THEME" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_CAPTCHA_WORDS_EASY</option>
+            <option value="2">COM_RENTALOTPLUS_CAPTCHA_WORDS_HARD</option>
+            <option value="3">COM_RENTALOTPLUS_CAPTCHA_MATHS_EASY</option>
+            <option value="4">COM_RENTALOTPLUS_CAPTCHA_MATHS_HARD</option>
+        </field>
+
+		<field name="enq_captcha_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" default="" />
+
+		<field name="enq_captcha_colour" type="color" label="COM_RENTALOTPLUS_TEXT_COLOUR" default="" />
+	</fieldset>
+        
+   	<fieldset name="recaptcha" label="Google reCaptcha" class="lad-fieldset-tab">
+        <field name="_enq_recaptcha_heading" type="ladheading" desc="COM_RENTALOTPLUS_GET_KEYS" 
+            link="https://www.google.com/recaptcha/admin" />
+
+    	<field name="enq_recaptcha_theme" type="list" label="COM_RENTALOTPLUS_THEME" default="0" filter="int" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_DARK</option>
+            <option value="2">COM_RENTALOTPLUS_LIGHT</option>
+            <option value="3">COM_RENTALOTPLUS_DARK_COMPACT</option>
+            <option value="4">COM_RENTALOTPLUS_LIGHT_COMPACT</option>
+		</field>
+
+		<field name="enq_recaptcha_site_key" type="text" label="COM_RENTALOTPLUS_SITE_KEY" default="" />
+
+   		<field name="enq_recaptcha_secret_key" type="text" label="COM_RENTALOTPLUS_SECRET_KEY" default="" />
+
+		<field name="enq_recaptcha_language" type="text" label="JFIELD_LANGUAGE_LABEL" default="" />
+	</fieldset>
+    
+   	<fieldset name="hcaptcha" label="hCaptcha" class="lad-fieldset-tab">
+        <field name="_enq_hcaptcha_heading" type="ladheading" desc="COM_RENTALOTPLUS_GET_KEYS" 
+            link="https://dashboard.hcaptcha.com/signup" />
+
+    	<field name="enq_hcaptcha_theme" type="list" label="COM_RENTALOTPLUS_THEME" default="0" filter="int" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_DARK</option>
+            <option value="2">COM_RENTALOTPLUS_LIGHT</option>
+            <option value="3">COM_RENTALOTPLUS_DARK_COMPACT</option>
+            <option value="4">COM_RENTALOTPLUS_LIGHT_COMPACT</option>
+		</field>
+
+		<field name="enq_hcaptcha_site_key" type="text" label="COM_RENTALOTPLUS_SITE_KEY" default="" />
+
+   		<field name="enq_hcaptcha_secret_key" type="text" label="COM_RENTALOTPLUS_SECRET_KEY" default="" />
+
+		<field name="enq_hcaptcha_language" type="text" label="JFIELD_LANGUAGE_LABEL" default="" />
+	</fieldset>
+    
+   	<fieldset name="translatables" label="" class="">
+		<field name="xx_XX_enq_captcha_prompt" type="text" label="COM_RENTALOTPLUS_CAPTCHA_PROMPT" default="" />
+		<field name="xx_XX_enq_area_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_MESSAGE_PROMPT" default=""  />
+		<field name="xx_XX_enq_recaptcha_language" type="text" label="COM_RENTALOTPLUS_RECAPTCHA_LANGUAGE" default="" />
+		<field name="xx_XX_enq_hcaptcha_language" type="text" label="COM_RENTALOTPLUS_HCAPTCHA_LANGUAGE" default="" />
+   	</fieldset>
+</form>

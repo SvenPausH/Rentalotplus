@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details" label="COM_RENTALOTPLUS_DETAILS" class="lad-fieldset-tab">
+        <field name="sb_force_start" type="radio" default="1" label="COM_RENTALOTPLUS_FORCE_START_DATE" layout="joomla.form.field.radio.switcher"
+            description="COM_RENTALOTPLUS_FORCE_START_DATE_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="sb_force_end" type="radio" default="1" label="COM_RENTALOTPLUS_FORCE_END_DATE" layout="joomla.form.field.radio.switcher"
+            description="COM_RENTALOTPLUS_FORCE_END_DATE_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="sb_inc_babies" type="radio" default="1" label="COM_RENTALOTPLUS_SB_INC_BABIES_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="sb_allow_myb_cancelled" type="radio" default="1" label="COM_RENTALOTPLUS_SB_ALLOW_MYB_INACTIVE" layout="joomla.form.field.radio.switcher" 
+            description="COM_RENTALOTPLUS_SB_ALLOW_MYB_INACTIVE_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="sb_new_type" type="list" default="1" label="COM_RENTALOTPLUS_SB_NEW_STATE_LABEL"
+            description="COM_RENTALOTPLUS_SB_NEW_STATE_DESC" >
+            <option value="0">COM_RENTALOTPLUS_PROVISIONAL</option>
+            <option value="1">COM_RENTALOTPLUS_BOOKED</option>
+            <option value="2">COM_RENTALOTPLUS_INACTIVE</option>
+        </field>
+        <field name="sb_new_pending" type="list" default="1" label="COM_RENTALOTPLUS_SB_NEW_PENDING_STATE_LABEL"
+            description="COM_RENTALOTPLUS_SB_NEW_PENDING_STATE_DESC" >
+            <option value="0">COM_RENTALOTPLUS_PROVISIONAL</option>
+            <option value="1">COM_RENTALOTPLUS_BOOKED</option>
+            <option value="2">COM_RENTALOTPLUS_INACTIVE</option>
+        </field>
+		<field name="sb_days_in_advance" type="number" min="0" max="365"  label="COM_RENTALOTPLUS_DAYS_ADVANCE"
+            description="COM_RENTALOTPLUS_DAYS_ADVANCE_DESC" default="0" />
+		<field name="sb_days_to_keep" type="number" min="0" max="365"  label="COM_RENTALOTPLUS_SB_DAYS_TO_KEEP_LABEL"
+            description="COM_RENTALOTPLUS_SB_DAYS_TO_KEEP_DESC" default="0" />
+		<field name="account_group" type="text" label="COM_RENTALOTPLUS_ACCOUNT_GROUP"
+            description="COM_RENTALOTPLUS_ACCOUNT_GROUP_DESC" default="" />
+		<field name="sb_button_layout" type="ladpayagelayout" label="COM_RENTALOTPLUS_PAY_BUTTON_LAYOUT" default="4" />
+		<field name="sb_document_dir" type="text" label="COM_RENTALOTPLUS_BOOKING_DOC_DIR" default=""
+            description="COM_RENTALOTPLUS_BOOKING_DOC_DIR_DESC" />
+   	</fieldset>
+    
+   	<fieldset name="booking_form" label="COM_RENTALOTPLUS_BOOKING_FORM" class="lad-fieldset-tab">
+        <field name="sb_show_price_detail" type="radio" default="1" label="COM_RENTALOTPLUS_SHOW_PRICE_DETAIL" layout="joomla.form.field.radio.switcher"
+            description="COM_RENTALOTPLUS_SHOW_PRICE_DETAIL_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="sb_salutation_opt" type="list" default="optional" label="COM_RENTALOTPLUS_TITLE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>        
+        <field name="sb_people" type="list" default="1" label="COM_RENTALOTPLUS_SB_INCLUDE_PEOPLE_LABEL"
+            description="COM_RENTALOTPLUS_SB_INCLUDE_PEOPLE_DESC" >
+            <option value="0">COM_RENTALOTPLUS_SB_NUM_ADULTS_CHILDREN_BABIES</option>
+            <option value="1">COM_RENTALOTPLUS_SB_NUM_ADULTS_CHILDREN</option>
+            <option value="2">COM_RENTALOTPLUS_SB_NUM_PEOPLE</option>
+            <option value="3">COM_RENTALOTPLUS_SB_NUM_NO_PEOPLE</option>
+        </field>
+        <field name="sb_home_phone_opt" type="list" default="optional" label="COM_RENTALOTPLUS_HOME_PHONE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_mobile_phone_opt" type="list" default="optional" label="COM_RENTALOTPLUS_MOBILE_PHONE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_address1_opt" type="list" default="optional" label="COM_RENTALOTPLUS_ADDRESS1" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_address2_opt" type="list" default="optional" label="COM_RENTALOTPLUS_ADDRESS2" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_city_opt" type="list" default="optional" label="COM_RENTALOTPLUS_CITY" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_county_opt" type="list" default="optional" label="COM_RENTALOTPLUS_COUNTY" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_postcode_opt" type="list" default="optional" label="COM_RENTALOTPLUS_POSTCODE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_country_opt" type="list" default="optional" label="COM_RENTALOTPLUS_COUNTRY" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_notes_opt" type="list" default="optional" label="COM_RENTALOTPLUS_SPECIAL_REQUESTS" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+        </field>
+        <field name="sb_leadsource" type="list" default="optional" label="COM_RENTALOTPLUS_LEADSOURCE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="4">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+        <field name="sb_terms_template" type="ladtemplatelist" default="optional" categories="8,16"
+            label="COM_RENTALOTPLUS_TERMS_AND_CONDITIONS" description="COM_RENTALOTPLUS_TERMS_TEMPLATE_DESC" >
+            <option value="0">COM_RENTALOTPLUS_LINK_BELOW</option>
+        </field>
+		<field name="sb_terms_link" type="text" default=""
+            label="COM_RENTALOTPLUS_TERMS_AND_CONDITIONS" description="COM_RENTALOTPLUS_SB_TERMS_LINK_DESC" />
+   	</fieldset>    
+</form>

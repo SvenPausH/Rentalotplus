@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+        <field name="published" type="radio" default="1" label="JPUBLISHED" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="target_unit_id" type="sql" label="COM_RENTALOTPLUS_UNIT" default="0"
+			query="SELECT `id` AS `value`, `unit_name` AS `target_unit_id` FROM `#__rentalot_plus_units` ORDER BY `ordering`" />
+		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_START_DATE" default="" />
+		<field name="nights_1" type="number" min="0" max="999" />
+		<field name="price_1" type="text" class="ladj-numbers-only input-small" filter="float" />
+		<field name="comment_1" type="text" class="input-large" />
+		<field name="nights_2" type="number" min="0" max="999" />
+		<field name="price_2" type="text" class="ladj-numbers-only input-small" filter="float" />
+		<field name="comment_2" type="text" class="input-large" />
+		<field name="nights_3" type="number" min="0" max="999" />
+		<field name="price_3" type="text" class="ladj-numbers-only input-small" filter="float" />
+		<field name="comment_3" type="text" class="input-large" />
+		<field name="nights_4" type="number" min="0" max="999" />
+		<field name="price_4" type="text" class="ladj-numbers-only input-small" filter="float" />
+		<field name="comment_4" type="text" class="input-large" />
+		<field name="nights_5" type="number" min="0" max="999" />
+		<field name="price_5" type="text" class="ladj-numbers-only input-small" filter="float" />
+		<field name="comment_5" type="text" class="input-large" />
+		<field name="nights_6" type="number" min="0" max="999" />
+		<field name="price_6" type="text" class="ladj-numbers-only input-small" filter="float" />
+		<field name="comment_6" type="text" class="input-large" />
+		<field name="nights_7" type="number" min="0" max="999" />
+		<field name="price_7" type="text" class="ladj-numbers-only input-small" filter="float" />
+		<field name="comment_7" type="text" class="input-large" />
+		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_REPEAT_UNTIL" default="" />
+        <field name="discountable" type="radio" default="1" label="COM_RENTALOTPLUS_DISCOUNTABLE" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+   	</fieldset>    
+</form>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="attribute_name" type="text" label="COM_RENTALOTPLUS_NAME" default="" />
+
+		<field name="icon" type="ladicon" class="lad-field-inline input-xlarge" label="COM_RENTALOTPLUS_ICON" />
+
+		<field name="searchable" type="radio" default="1" label="COM_RENTALOTPLUS_SEARCHABLE" layout="joomla.form.field.radio.switcher"
+			description="COM_RENTALOTPLUS_SEARCHABLE_DESC" >
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
+   	</fieldset>
+
+   	<fieldset name="translatables" label="" class="">
+		<field name="xx_XX_attribute_name" type="text" class="input-xlarge" label="COM_RENTALOTPLUS_NAME" />
+   	</fieldset>
+
+</form>

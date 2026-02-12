@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main">
+
+        <field name="filter_imp_date" type="laddateformat" class="width-auto" default="10" label="COM_RENTALOTPLUS_UPLOAD_DATE_FORMAT" 
+            description="COM_RENTALOTPLUS_UPLOAD_DATE_FORMAT_DESC" >
+            <option value="10"></option>
+            <option value="7"></option>
+            <option value="8"></option>
+            <option value="11"></option>
+            <option value="12"></option>
+            <option value="13"></option>
+            <option value="14"></option>
+            <option value="18"></option>
+        </field>
+
+        <field name="filter_imp_currency" type="list" class="width-auto" label="COM_RENTALOTPLUS_UPLOAD_CURRENCY_FORMAT" default="1" >
+            <option value="0">1234.56</option>
+            <option value="11">1234,56</option>
+            <option value="1">$1,234.56</option>
+            <option value="2">$1.234,56</option>
+            <option value="3">$1 234,56</option>
+            <option value="4">$1 234.56</option>
+            <option value="5">1,234.56$</option>
+            <option value="6">1.234,56$</option>
+            <option value="7">$1234.56</option>
+            <option value="8">$ 1234.56</option>
+            <option value="9">$ 123456</option>
+            <option value="10">123456 $</option>
+        </field>
+
+   		<field name="import_file" type="file" label="COM_RENTALOTPLUS_IMPORT_FILE" />
+
+   	</fieldset>    
+</form>

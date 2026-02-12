@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="extra_name" type="text" label="COM_RENTALOTPLUS_NAME" />
+		<field name="icon" type="ladicon" class="lad-field-inline input-xlarge" label="COM_RENTALOTPLUS_ICON" />
+		<field name="price_type" type="ladextrapricetypes" label="COM_RENTALOTPLUS_PRICE_TYPE" />
+		<field name="price" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_PRICE" />
+		<field name="description" type="textarea" rows="4" label="JGLOBAL_DESCRIPTION" />
+		<field name="min_allowed" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_EXTRA_MIN_LABEL" description="COM_RENTALOTPLUS_EXTRA_MIN_DESC" default="0" />
+		<field name="max_available" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_MAX_AVAIL" description="COM_RENTALOTPLUS_EXTRA_MAX_DESC" default="0" />
+		<field name="default_num" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_EXTRA_DEFAULT_LABEL" description="COM_RENTALOTPLUS_EXTRA_DEFAULT_DESC" default="0" />
+		<field name="unit_list" type="ladunitpicker" label="COM_RENTALOTPLUS_UNITS" />
+   	</fieldset>
+
+   	<fieldset name="translatables" label="" class="">
+		<field name="xx_XX_extra_name" type="text" label="COM_RENTALOTPLUS_NAME" />
+		<field name="xx_XX_description" type="textarea" rows="4" label="JGLOBAL_DESCRIPTION" />
+   	</fieldset>
+
+</form>

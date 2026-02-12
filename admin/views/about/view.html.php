@@ -1,0 +1,153 @@
+<?php
+/********************************************************************
+Product		: Rentalot Plus
+Date        : 28 December 2023
+Copyright	: Les Arbres Design 2009-2023
+Contact		: https://www.lesarbresdesign.info
+Licence		: GNU General Public License
+*********************************************************************/
+defined('_JEXEC') or die('Restricted access');
+
+use Joomla\CMS\MVC\View\HtmlView;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Form\Form;
+use Joomla\CMS\Http\HttpFactory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Toolbar\ToolbarHelper;
+
+Class RentalotplusViewAbout extends HtmlView
+{
+function display($tpl = null)
+{
+	LARP_admin::addSubMenu('about');
+	LARP_admin::viewStart();
+	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_ABOUT'), 'lad.png');
+	ToolbarHelper::apply('save_about');
+		
+// we need a form for the trace controls
+
+	echo '<form method="post" name="adminForm" id="adminForm" class="form-horizontal">';
+	echo HTMLHelper::_('form.token');
+    echo '<input type="hidden" name="option" value="com_rentalotplus">';
+    echo '<input type="hidden" name="task" value="">';
+    echo '<input type="hidden" name="controller" value="about">';
+
+// get the latest version info
+
+    $this->latest_version = '';
+    $this->transaction_status = '';
+    if (!isset($this->purchase_id))
+        $this->purchase_id = '';
+	$this->get_version('rentalotplus', $this->purchase_id);
+    
+// build the about page
+
+	$about['name'] = LARP_COMPONENT_NAME;
+	$about['prefix'] = 'COM_RENTALOTPLUS';
+	$about['current_version'] = LARP_Util::getComponentVersion();
+    $about['latest_version'] = $this->latest_version;
+	$about['reference'] = 'rentalotplus';
+	$about['link_version'] = "https://www.lesarbresdesign.info/version-history/rentalot-plus";
+	$about['link_doc'] = "https://www.lesarbresdesign.info/extensions/rentalot-plus/downloads";
+	$about['link_rating'] = "https://extensions.joomla.org/extension/vertical-markets/booking-a-reservations/rentalot-plus/";
+	$this->draw_about($about);
+	echo '<p></p>';
+	Form::addFieldPath(LARP_FORM_FIELD_PATH);
+	$form = Form::getInstance('about_form', LARP_FORMS_PATH.'/about.xml');
+    $form->bind($this);
+	echo $form->renderField('purchase_id');  
+    if (!empty($this->transaction_status))
+        echo $this->transaction_status;
+	echo $form->renderField('buttons');  
+	echo '</form>';    
+	LARP_admin::viewEnd();
+}
+
+//------------------------------------------------------------------------------
+// draw the about screen - this is the same in all our components
+//
+function draw_about($about)
+{
+	echo '<h3>'.$about['name'].': '.Text::_($about['prefix'].'_HELP_TITLE').'</h3>';
+
+	if (!empty($this->lad_info_notice))
+		echo $this->lad_info_notice;
+	else
+		{
+		echo '<h4>'.Text::_($about['prefix'].'_HELP_RATING').' ';
+		echo HTMLHelper::link($about['link_rating'], 'Joomla Extensions Directory', 'target="_blank"').'</h4>';
+		}
+
+	echo '<table class="table table-striped table-bordered width-auto">';
+	
+	echo '<tr><td>'.Text::_($about['prefix'].'_VERSION').'</td>';
+	echo '<td>'.$about['current_version'].'</td></tr>';
+	
+	if ($about['latest_version'] != '')
+		echo '<tr><td>'.Text::_($about['prefix'].'_LATEST_VERSION').'</td><td>'.$about['latest_version'].'</td></tr>';
+
+	echo '<tr><td>'.Text::_($about['prefix'].'_HELP_CHECK').'</td>';
+	echo '<td>'.HTMLHelper::link($about['link_version'], 'Les Arbres Design - '.$about['name'], 'target="_blank"').'</td></tr>';
+
+	echo '<tr><td>'.Text::_($about['prefix'].'_HELP_DOC').'</td>';
+	echo '<td>'.HTMLHelper::link($about['link_doc'], "www.lesarbresdesign.info", 'target="_blank"').'</td></tr>';
+
+	echo '<tr><td>'.Text::_($about['prefix'].'_HELP_LES_ARBRES').'</td>';
+	echo '<td>'.HTMLHelper::link("https://www.lesarbresdesign.info/", 'Les Arbres Design', 'target="_blank"').'</td></tr>';
+		
+	if (!empty($about['extra']))
+		foreach($about['extra'] as $row)
+			echo '<tr><td>'.$row['left'].'</td><td>'.$row['right'].'</td></tr>';
+
+	echo '</table>';
+}
+	
+//------------------------------------------------------------------------------
+// get the latest version info
+//
+function get_version($product, $purchase_id)
+{
+	$version_file = JPATH_ROOT.'/administrator/components/com_'.$product.'/latest_version.xml';
+	$version_info = '';
+	$filetime = 0;
+	if (file_exists($version_file))
+		$filetime = @filemtime($version_file);
+	if ((time() - $filetime) < 3600)				// version info is valid for one hour
+		$version_info = file_get_contents($version_file);
+	else
+		{
+		$url = 'https://www.lesarbresdesign.info/jupdate?product='.$product.'&src=about';
+		if (strlen($purchase_id) == 32)
+			$url .= '&tid='.$purchase_id;
+		try
+			{
+			$http = HttpFactory::getHttp();
+			$response = $http->get($url, array(), 20);
+			$version_info = $response->body;
+			}
+		catch (RuntimeException $e)
+			{
+			return;
+			}
+		}
+	file_put_contents($version_file, $version_info);
+    $this->latest_version = self::str_between($version_info,'<version>','</version>');
+    $this->transaction_status = self::str_between($version_info,'<lad_transaction_status><![CDATA[',']]></lad_transaction_status>');
+    $this->lad_info_notice = self::str_between($version_info, '<lad_info_notice><![CDATA[', ']]></lad_info_notice>');
+}
+				
+function str_between($string, $start, $end)
+{
+    $string = ' '.$string;
+    $pos = strpos($string, $start);
+    if ($pos == 0)
+        return '';
+    $pos += strlen($start);
+    $len = strpos($string, $end, $pos) - $pos;
+    return substr($string, $pos, $len);
+}
+
+		
+}
+
+			

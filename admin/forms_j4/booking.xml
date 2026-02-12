@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details_1">
+		<field name="unit_id" type="sql" label="COM_RENTALOTPLUS_UNIT" default="0"
+			query="SELECT `id` AS `value`, `unit_name` AS `unit_id` FROM `#__rentalot_plus_units` ORDER BY `ordering`" />
+        <field name="state" type="list" default="1" label="COM_RENTALOTPLUS_BOOKING_STATE" >
+            <option value="0">COM_RENTALOTPLUS_PROVISIONAL</option>
+            <option value="1">COM_RENTALOTPLUS_BOOKED</option>
+            <option value="2">COM_RENTALOTPLUS_INACTIVE</option>
+            <option value="3">COM_RENTALOTPLUS_COMPLETED</option>
+            <option value="9">COM_RENTALOTPLUS_ENQUIRIES</option>
+        </field>
+		<field name="status_details" type="text" label="COM_RENTALOTPLUS_STATUS_DETAIL" />
+		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_ARRIVAL" />
+		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_DEPARTURE" />
+		<field name="num_adults" type="number" min="1" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_ADULTS" />
+		<field name="num_children" type="number" min="0" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_CHILDREN" />
+		<field name="num_babies" type="number" min="0" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_BABIES" />
+		<field name="booking_ref" type="text" label="COM_RENTALOTPLUS_BOOKING_REF" />
+		<field name="date_booked" type="ladcalendar" label="COM_RENTALOTPLUS_DATE_BOOKED" />
+		<field name="voucher_code" type="text" label="COM_RENTALOTPLUS_VOUCHER" />
+		<field name="leadsource_id" type="sql" label="COM_RENTALOTPLUS_LEADSOURCE" default="0"
+			query="SELECT `id` AS `value`, `leadsource_name` AS `leadsource_id` FROM `#__rentalot_plus_leadsources` ORDER BY `leadsource_name`" >
+            <option value="0">JNONE</option>
+        </field>
+		<field name="source" type="list" label="COM_RENTALOTPLUS_CREATED_BY" >
+            <option value="0">COM_RENTALOTPLUS_UNKNOWN</option>
+            <option value="1">COM_RENTALOTPLUS_IMPORTED_FROM_FREE</option>
+            <option value="2">COM_RENTALOTPLUS_ADMINISTRATOR</option>
+            <option value="3">COM_RENTALOTPLUS_ONLINE_BOOKING</option>
+			<option value="4">COM_RENTALOTPLUS_ICAL_IMPORT</option>
+        </field>
+		<field name="language" type="language" client="site" label="JFIELD_LANGUAGE_LABEL" >
+            <option value="">COM_RENTALOTPLUS_DEFAULT</option>
+        </field>
+   	</fieldset>
+		
+	<fieldset name="details_2">
+		<field name="salutation" type="text" label="COM_RENTALOTPLUS_TITLE" class="input-xlarge" />
+		<field name="forenames" type="text" label="COM_RENTALOTPLUS_FORENAMES" class="input-xlarge" />
+		<field name="surname" type="text" label="COM_RENTALOTPLUS_SURNAME" class="input-xlarge" />
+		<field name="email" type="text" label="JGLOBAL_EMAIL" class="input-xlarge" />
+		<field name="address1" type="text" label="COM_RENTALOTPLUS_ADDRESS1" class="input-xlarge" />
+		<field name="address2" type="text" label="COM_RENTALOTPLUS_ADDRESS2" class="input-xlarge" />
+		<field name="city" type="text" label="COM_RENTALOTPLUS_CITY" class="input-xlarge" />
+		<field name="county" type="text" label="COM_RENTALOTPLUS_COUNTY" class="input-xlarge" />
+		<field name="postcode" type="text" label="COM_RENTALOTPLUS_POSTCODE" class="input-xlarge" />
+		<field name="country" type="sql" label="COM_RENTALOTPLUS_COUNTRY" default="0"
+			query="SELECT `country_code` AS `value`, `country_name` AS `country` FROM `#__rentalot_plus_countries` WHERE `published` = 1 ORDER BY `country_name`" >
+            <option value="0">COM_RENTALOTPLUS_SELECT</option>
+        </field>
+		<field name="phone_home" type="text" label="COM_RENTALOTPLUS_HOME_PHONE" class="input-xlarge" />
+		<field name="phone_mobile" type="text" label="COM_RENTALOTPLUS_MOBILE_PHONE" class="input-xlarge" />
+		<field name="_my_booking_link" type="ladinfo" class="input-xlarge lad-break-word" label="COM_RENTALOTPLUS_MY_BOOKING_LINK" default="" />
+   	</fieldset>
+		
+	<fieldset name="notes">
+		<field name="comments" type="textarea" rows="6" label="COM_RENTALOTPLUS_BOOKING_NOTES" />
+		<field name="checkout_details" type="textarea" rows="6" label="COM_RENTALOTPLUS_CHECKOUT_DETAILS" />
+   	</fieldset>
+    
+	<fieldset name="user_defined">
+		<field name="udl1" type="laduserlist" />
+		<field name="udf1" type="text" />
+		<field name="udf2" type="text" />
+		<field name="udf3" type="text" />
+		<field name="udf4" type="text" />
+		<field name="udf5" type="text" />
+   	</fieldset>
+
+	<fieldset name="extras">
+		<field name="_extra_quantity_xx" type="number" min="0" max="999" class="rpj_update ladj-numbers-only width-auto" />
+		<field name="_extra_total_price_xx" type="text" class="rpj_update ladj-numbers-only lad-align-right width-auto" />
+		<field name="_total_extras" type="text" class="input-large" disabled="true" label="COM_RENTALOTPLUS_TOTAL_EXTRAS" />
+   	</fieldset>
+
+	<fieldset name="payments_1">
+		<field name="currency" type="sql" label="COM_RENTALOTPLUS_CURRENCY" default="0"
+			query="SELECT `code` AS `value`, `name` as `currency` FROM `#__rentalot_plus_currencies` WHERE `published` = 1 AND `latest_rate` != 0 ORDER BY `base_currency` DESC, `name`" />
+		<field name="currency_rate" type="text" class="ladj-numbers-only" filter="float" label="COM_RENTALOTPLUS_AGREED_RATE" />
+		<field name="base_price" type="text" label="COM_RENTALOTPLUS_BASE_PRICE" class="rpj_update ladj-numbers-only" filter="float" />
+		<field name="discount" type="text" class="ladj-numbers-only" filter="float" label="COM_RENTALOTPLUS_TOTAL_DISCOUNT" />
+		<field name="extras_price" type="text" label="COM_RENTALOTPLUS_TOTAL_EXTRAS" filter="float" readonly="true" />
+		<field name="tourist_tax" type="text" label="COM_RENTALOTPLUS_TOURIST_TAX" class="rpj_update ladj-numbers-only" filter="float" />
+		<field name="security_price" type="text" label="COM_RENTALOTPLUS_SECURITY_DEPOSIT" class="rpj_update ladj-numbers-only" filter="float" />
+		<field name="_total_price" type="text" class="ladj-numbers-only" filter="float" label="COM_RENTALOTPLUS_TOTAL_DUE" disabled="true" />
+		<field name="_total_payments" type="text" filter="float" label="COM_RENTALOTPLUS_TOTAL_PAYMENTS" disabled="true" />
+		<field name="_outstanding" type="text" label="COM_RENTALOTPLUS_TOTAL_OUTSTANDING" disabled="true" />
+		<field name="deposit_return_amount" type="text" class="ladj-numbers-only" filter="float" label="COM_RENTALOTPLUS_AMOUNT_RETURN" />
+        <field name="deposit_returned" type="radio" default="1" label="COM_RENTALOTPLUS_DEPOSIT_RETURNED" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+   	</fieldset>
+
+   	<fieldset name="payments_list">
+		<field name="payment1_due" type="ladcalendar" class="input-small" label="" />
+		<field name="payment1_amount" type="text" label="" class="rpj_update ladj-numbers-only input-small" filter="float" />
+        <field name="payment1_paid" type="radio" default="0" label="" class="rpj_update" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="payment2_due" type="ladcalendar" class="input-small" label="" />
+		<field name="payment2_amount" type="text" label="" class="rpj_update ladj-numbers-only input-small" filter="float" />
+        <field name="payment2_paid" type="radio" default="0" label="" class="rpj_update" layout="joomla.form.field.radio.switcher">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="payment3_due" type="ladcalendar" class="input-small" label="" />
+		<field name="payment3_amount" type="text" label="" class="rpj_update ladj-numbers-only input-small" filter="float" />
+        <field name="payment3_paid" type="radio" default="0" label="" class="rpj_update" layout="joomla.form.field.radio.switcher">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="payment4_due" type="ladcalendar" class="input-small" label="" />
+		<field name="payment4_amount" type="text" label="" class="rpj_update ladj-numbers-only input-small" filter="float" />
+        <field name="payment4_paid" type="radio" default="0" label="" class="rpj_update" layout="joomla.form.field.radio.switcher">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+   	</fieldset>
+
+	<fieldset name="payments_2">
+		<field name="price_notes" type="textarea" rows="6" label="COM_RENTALOTPLUS_PRICE_NOTES" />
+		<field name="tourist_tax_detail" type="textarea" rows="6" label="COM_RENTALOTPLUS_TOURIST_TAX" />
+   	</fieldset>
+
+</form>

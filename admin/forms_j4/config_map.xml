@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main" class="lad-fieldset">
+        <field name="map_api" type="list" default="1" label="COM_RENTALOTPLUS_TYPE" >
+            <option value="1">Google</option>
+            <option value="2">Mapbox</option>
+        </field>
+		<field name="map_api_key" type="text" label="COM_RENTALOTPLUS_MAP_API_KEY" default="" />
+        <field name="_map_api_link_1" type="ladheading" desc="COM_RENTALOTPLUS_GET_GOOGLE_MAP_KEY" link="https://developers.google.com/maps/documentation/javascript/get-api-key" />
+        <field name="_map_api_link_2" type="ladheading" desc="COM_RENTALOTPLUS_GET_MAPBOX_KEY" link="https://www.mapbox.com/signup" />
+
+		<field name="map_x_size" type="text" label="COM_RENTALOTPLUS_CONFIG_WIDTH" default="100%" description="COM_RENTALOTPLUS_MAPX_SIZE_DESC"/>
+        
+		<field name="map_y_size" type="text" label="COM_RENTALOTPLUS_CONFIG_HEIGHT" default="400px" />
+        
+		<field name="map_zoom" type="number" min="1" max="20" label="COM_RENTALOTPLUS_MAP_ZOOM" default="" />
+        
+        <field name="map_link_enquire" type="radio" default="1" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LABEL"
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field name="map_link_avail" type="list" default="1" label="COM_RENTALOTPLUS_SHOW_BUTTON" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_CHECK_AVAILABILITY</option>
+            <option value="2">COM_RENTALOTPLUS_VIEW_CLASSIC_TITLE</option>
+            <option value="3">COM_RENTALOTPLUS_VIEW_DAILY_TITLE</option>
+            <option value="4">COM_RENTALOTPLUS_VIEW_BLOCK_TITLE</option>
+            <option value="5">COM_RENTALOTPLUS_P_BOOK_NOW</option>
+        </field>
+
+        <field name="map_show_price" type="radio" default="0" label="COM_RENTALOTPLUS_SHOW_PRICES"
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field name="_note1" type="note" label="COM_RENTALOTPLUS_MAP_CENTRE" />
+
+		<field name="map_centre_lat" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_LATITUDE" />
+        
+		<field name="map_centre_long" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_LONGITUDE" />
+        
+   	</fieldset>       
+</form>

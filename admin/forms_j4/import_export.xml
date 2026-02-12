@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+
+   	<fieldset name="export_all" label="COM_RENTALOTPLUS_EXPORT" class="lad-fieldset lad-half lad-border">    
+        <field name="option_set1" type="radio" default="1" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>        
+        <field name="option_set2" type="radio" default="1" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>        
+        <field name="option_set3" type="radio" default="1" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>        
+        <field name="option_set4" type="radio" default="1" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>        
+        <field name="option_set5" type="radio" default="1" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>        
+        <field name="option_set6" type="radio" default="1" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>        
+		<field name="export_all" type="ladbutton" task="export_all" class="btn btn-info" label="COM_RENTALOTPLUS_EXPORT_NOW" text="COM_RENTALOTPLUS_GO" />
+	</fieldset>
+
+   	<fieldset name="sql_import" label="COM_RENTALOTPLUS_IMPORT" class="lad-fieldset lad-half lad-border">    
+        <field name="sql_import_file" type="file" label="_" accept=".sql,.zip" />
+        <field type="spacer" name="space1" />
+		<field name="sql_import" type="ladbutton" task="sql_import" class="btn btn-warning" label="COM_RENTALOTPLUS_IMPORT_NOW" text="COM_RENTALOTPLUS_GO" />
+	</fieldset>
+
+</form>

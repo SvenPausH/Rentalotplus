@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main" class="lad-fieldset width-auto">
+        <field name="notifier_enabled" type="radio" default="1" label="COM_RENTALOTPLUS_ENABLE_NOTIFIER" 
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field name="remind_payments_admin" type="radio" default="0" label="COM_RENTALOTPLUS_CONFIG_PAYMENT_REMINDERS_ADMIN" 
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+		<field name="remind_payments_admin_days_before" type="number" min="-99" max="99" label="COM_RENTALOTPLUS_CONFIG_DAYS_BEFORE" />
+
+        <field name="remind_payments_client" type="radio" default="0" label="COM_RENTALOTPLUS_CONFIG_PAYMENT_REMINDERS_CLIENT" 
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+		<field name="remind_payments_client_days_before" type="number" min="-99" max="99" label="COM_RENTALOTPLUS_CONFIG_DAYS_BEFORE" />
+        
+        <field name="remind_arrival_admin" type="radio" default="0" label="COM_RENTALOTPLUS_CONFIG_ARRIVAL_REMINDERS_ADMIN" 
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+		<field name="remind_arrival_admin_days_before" type="number" min="-99" max="99" label="COM_RENTALOTPLUS_CONFIG_DAYS_BEFORE" />
+        
+        <field name="remind_arrival_client" type="radio" default="0" label="COM_RENTALOTPLUS_CONFIG_ARRIVAL_REMINDERS_CLIENT" 
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+		<field name="remind_arrival_client_days_before" type="number" min="-99" max="99" label="COM_RENTALOTPLUS_CONFIG_DAYS_BEFORE" />
+
+        <field name="remind_departure_admin" type="radio" default="0" label="COM_RENTALOTPLUS_CONFIG_DEPARTURE_REMINDERS_ADMIN" 
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        
+		<field name="remind_departure_admin_days_before" type="number" min="-99" max="99" label="COM_RENTALOTPLUS_CONFIG_DAYS_BEFORE" />
+        
+        <field name="remind_departure_client" type="radio" default="0" label="COM_RENTALOTPLUS_CONFIG_DEPARTURE_REMINDERS_CLIENT" 
+            layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        
+		<field name="remind_departure_client_days_before" type="number" min="-99" max="99" label="COM_RENTALOTPLUS_CONFIG_DAYS_BEFORE" />
+        
+   	</fieldset>       
+</form>

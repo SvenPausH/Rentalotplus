@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main" class="lad-fieldset width-auto">
+        <field name="security_deposit_option" label="COM_RENTALOTPLUS_SECURITY_DEPOSIT" type="list" class="width-auto" default="0" >
+            <option value="0">COM_RENTALOTPLUS_APPORTION_ALL</option>
+            <option value="1">COM_RENTALOTPLUS_FIRST_PAYMENT</option>
+            <option value="2">COM_RENTALOTPLUS_LAST_PAYMENT</option>
+        </field>
+
+		<field name="payment1_amount" type="text" class="ladj-numbers-only" label="" />
+        <field name="payment1_type" label="" type="list" default="0" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_PERCENT</option>
+            <option value="2">COM_RENTALOTPLUS_FIXED_AMOUNT</option>
+            <option value="3">COM_RENTALOTPLUS_FULL_BALANCE</option>
+        </field>
+		<field name="payment1_time" type="number" min="0" max="9999" label="" />
+        <field name="payment1_time_type" label="" type="list" default="2" >
+            <option value="2">COM_RENTALOTPLUS_PAYMENT_IMMEDIATELY</option>
+            <option value="0">COM_RENTALOTPLUS_PAYMENT_DAYS_BEFORE</option>
+            <option value="1">COM_RENTALOTPLUS_PAYMENT_WEEKS_BEFORE</option>
+            <option value="3">COM_RENTALOTPLUS_PAYMENT_DAYS_AFTER</option>
+            <option value="4">COM_RENTALOTPLUS_PAYMENT_WEEKS_AFTER</option>
+        </field>
+
+		<field name="payment2_amount" type="text" class="ladj-numbers-only" label="" />
+        <field name="payment2_type" label="" type="list" default="0" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_PERCENT</option>
+            <option value="2">COM_RENTALOTPLUS_FIXED_AMOUNT</option>
+            <option value="3">COM_RENTALOTPLUS_FULL_BALANCE</option>
+        </field>
+		<field name="payment2_time" type="number" min="0" max="9999" label="" />
+        <field name="payment2_time_type" label="" type="list" default="2" >
+            <option value="2">COM_RENTALOTPLUS_PAYMENT_IMMEDIATELY</option>
+            <option value="0">COM_RENTALOTPLUS_PAYMENT_DAYS_BEFORE</option>
+            <option value="1">COM_RENTALOTPLUS_PAYMENT_WEEKS_BEFORE</option>
+            <option value="3">COM_RENTALOTPLUS_PAYMENT_DAYS_AFTER</option>
+            <option value="4">COM_RENTALOTPLUS_PAYMENT_WEEKS_AFTER</option>
+        </field>
+
+		<field name="payment3_amount" type="text" class="ladj-numbers-only" label="" />
+        <field name="payment3_type" label="" type="list" default="0" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_PERCENT</option>
+            <option value="2">COM_RENTALOTPLUS_FIXED_AMOUNT</option>
+            <option value="3">COM_RENTALOTPLUS_FULL_BALANCE</option>
+        </field>
+		<field name="payment3_time" type="number" min="0" max="9999" label="" />
+        <field name="payment3_time_type" label="" type="list" default="2" >
+            <option value="2">COM_RENTALOTPLUS_PAYMENT_IMMEDIATELY</option>
+            <option value="0">COM_RENTALOTPLUS_PAYMENT_DAYS_BEFORE</option>
+            <option value="1">COM_RENTALOTPLUS_PAYMENT_WEEKS_BEFORE</option>
+            <option value="3">COM_RENTALOTPLUS_PAYMENT_DAYS_AFTER</option>
+            <option value="4">COM_RENTALOTPLUS_PAYMENT_WEEKS_AFTER</option>
+        </field>
+
+		<field name="payment4_amount" type="text" class="ladj-numbers-only" label="" />
+        <field name="payment4_type" label="" type="list" default="0" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_PERCENT</option>
+            <option value="2">COM_RENTALOTPLUS_FIXED_AMOUNT</option>
+            <option value="3">COM_RENTALOTPLUS_FULL_BALANCE</option>
+        </field>
+		<field name="payment4_time" type="number" min="0" max="9999" label="" />
+        <field name="payment4_time_type" label="" type="list" default="2" >
+            <option value="2">COM_RENTALOTPLUS_PAYMENT_IMMEDIATELY</option>
+            <option value="0">COM_RENTALOTPLUS_PAYMENT_DAYS_BEFORE</option>
+            <option value="1">COM_RENTALOTPLUS_PAYMENT_WEEKS_BEFORE</option>
+            <option value="3">COM_RENTALOTPLUS_PAYMENT_DAYS_AFTER</option>
+            <option value="4">COM_RENTALOTPLUS_PAYMENT_WEEKS_AFTER</option>
+        </field>
+   	</fieldset>
+    
+</form>

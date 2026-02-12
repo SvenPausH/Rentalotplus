@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details" label="COM_RENTALOTPLUS_COMMON" class="lad-fieldset-tab">
+        <field name="booked_periods" type="list" default="2" label="COM_RENTALOTPLUS_P_BOOKED_PERIODS_LABEL" >
+            <option value="1">COM_RENTALOTPLUS_P_BOOKED_PERIODS_OPT1</option>
+            <option value="2">COM_RENTALOTPLUS_P_BOOKED_PERIODS_OPT2</option>
+            <option value="3">COM_RENTALOTPLUS_P_BOOKED_PERIODS_OPT3</option>
+        </field>
+		<field name="booked_price_text" type="text" label="COM_RENTALOTPLUS_P_BOOKED_PRICE_TEXT_LABEL" default="" />
+        <field name="show_comments" type="radio" default="0" label="COM_RENTALOTPLUS_SHOW_COMMENTS" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="extra_icon_size" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_EXTRA_ICON_SIZE" default="100" />
+        <field name="extra_icon_border" type="radio" default="0" label="COM_RENTALOTPLUS_BORDER" labelclass="lad-leftindent" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="attrib_icon_size" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_ATTRIB_ICON_SIZE" default="24" />
+        <field name="attrib_icon_border" type="radio" default="0" label="COM_RENTALOTPLUS_BORDER" labelclass="lad-leftindent" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+   	</fieldset>
+    
+   	<fieldset name="block" label="COM_RENTALOTPLUS_VIEW_BLOCK_TITLE" class="lad-fieldset-tab">
+        <field name="block_layout" type="list" default="102" label="JFIELD_ALT_LAYOUT_LABEL" >
+            <option value="full">COM_RENTALOTPLUS_FULL</option>
+            <option value="scroll">COM_RENTALOTPLUS_SCROLL</option>
+        </field>
+
+        <field name="block_show_description" type="list" default="n" label="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_LABEL"
+            description="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_DESC" >
+            <option value="n">JNO</option>
+            <option value="a">COM_RENTALOTPLUS_P_SHOW_TOP</option>
+            <option value="b">COM_RENTALOTPLUS_P_SHOW_BOTTOM</option>
+        </field>
+        <field name="block_show_extras" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_EXTRAS" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="block_book_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_BOOK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="block_book_link" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_BOOK_LINK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="block_enquiry_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="block_enquiry_link" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LINK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+   	</fieldset>
+    
+   	<fieldset name="check" label="COM_RENTALOTPLUS_CHECK_AVAILABILITY" class="lad-fieldset-tab">
+        <field name="sb_show_subtitle" type="radio" default="1" label="COM_RENTALOTPLUS_SHOW_SUBTITLE_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="check_show_description" type="list" default="n" label="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_LABEL"
+            description="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_DESC" >
+            <option value="n">JNO</option>
+            <option value="a">COM_RENTALOTPLUS_P_SHOW_TOP</option>
+            <option value="b">COM_RENTALOTPLUS_P_SHOW_BOTTOM</option>
+        </field>
+        <field name="check_show_extras" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_EXTRAS" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="check_book_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_BOOK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="check_enquiry_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+   	</fieldset>
+    
+   	<fieldset name="classic" label="COM_RENTALOTPLUS_VIEW_CLASSIC_TITLE" class="lad-fieldset-tab">
+        <field name="avail_show_subtitle" type="radio" default="1" label="COM_RENTALOTPLUS_SHOW_SUBTITLE_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="classic_show_description" type="list" default="n" label="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_LABEL"
+            description="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_DESC" >
+            <option value="n">JNO</option>
+            <option value="a">COM_RENTALOTPLUS_P_SHOW_TOP</option>
+            <option value="b">COM_RENTALOTPLUS_P_SHOW_BOTTOM</option>
+        </field>
+        <field name="classic_show_extras" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_EXTRAS" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="classic_book_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_BOOK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="classic_book_link" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_BOOK_LINK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="classic_enquiry_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="classic_enquiry_link" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LINK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="from_column" type="radio" default="1" label="COM_RENTALOTPLUS_P_SHOW_FROM_COLUMN_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="to_column" type="radio" default="1" label="COM_RENTALOTPLUS_P_SHOW_TO_COLUMN_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="week_numbers" type="list" default="0" label="COM_RENTALOTPLUS_P_WEEK_NUMBERS_LABEL" >
+            <option value="0">COM_RENTALOTPLUS_P_WEEK_NUMBERS_OPT0</option>
+            <option value="2">COM_RENTALOTPLUS_P_WEEK_NUMBERS_OPT2</option>
+            <option value="3">COM_RENTALOTPLUS_P_WEEK_NUMBERS_OPT3</option>
+            <option value="6">COM_RENTALOTPLUS_P_WEEK_NUMBERS_OPT6</option>
+            <option value="7">COM_RENTALOTPLUS_P_WEEK_NUMBERS_OPT7</option>
+        </field>
+		<field name="day_offset" type="number" min="0" max="6" label="COM_RENTALOTPLUS_DAY_OFFSET" labelclass="lad-leftindent" default="0" description="COM_RENTALOTPLUS_DAY_OFFSET_DESC" />
+		<field name="state_avail" type="text" label="COM_RENTALOTPLUS_P_STATE_AVAIL_LABEL" default="" />
+		<field name="state_prov" type="text" label="COM_RENTALOTPLUS_P_STATE_PROV_LABEL" default="" />
+		<field name="state_booked" type="text" label="COM_RENTALOTPLUS_P_STATE_BOOKED_LABEL" default="" />
+   	</fieldset>
+    
+   	<fieldset name="daily" label="COM_RENTALOTPLUS_VIEW_DAILY_TITLE" class="lad-fieldset-tab">
+        <field name="daily_columns" type="list" default="102" label="JFIELD_ALT_LAYOUT_LABEL"
+            description="COM_RENTALOTPLUS_P_DAILY_COLUMNS_DESC" >
+            <option value="99">COM_RENTALOTPLUS_FULL</option>
+            <option value="200">COM_RENTALOTPLUS_SCROLL</option>
+            <option value="0">COM_RENTALOTPLUS_CONDENSED</option>
+        </field>
+        <field name="daily_show_subtitle" type="radio" default="1" label="COM_RENTALOTPLUS_SHOW_SUBTITLE_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="daily_show_description" type="list" default="n" label="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_LABEL"
+            description="COM_RENTALOTPLUS_P_SHOW_DESCRIPTION_DESC" >
+            <option value="n">JNO</option>
+            <option value="a">COM_RENTALOTPLUS_P_SHOW_TOP</option>
+            <option value="b">COM_RENTALOTPLUS_P_SHOW_BOTTOM</option>
+        </field>
+        <field name="daily_show_extras" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_EXTRAS" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="daily_book_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_BOOK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="daily_enquiry_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="daily_show_key" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_DAILY_KEY_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="daily_currency_symbol" type="radio" default="1" label="COM_RENTALOTPLUS_P_AVAIL_SYMBOL_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="avail_tooltips" type="radio" default="1" label="COM_RENTALOTPLUS_P_AVAIL_TOOLTIPS_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="avail_clickable" type="list" default="1" label="COM_RENTALOTPLUS_TOOLTIP_CLICK" >
+            <option value="0">JNO</option>
+            <option value="1">COM_RENTALOTPLUS_YES_SHOW_PRICE</option>
+            <option value="2">COM_RENTALOTPLUS_YES_NO_PRICE</option>
+        </field>
+        <field name="avail_daily_prices" type="radio" default="0" label="COM_RENTALOTPLUS_SHOW_PRICES" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="daily_changeover" type="list" default="0" label="COM_RENTALOTPLUS_P_AVAIL_DAILY_CHANGEOVER_LABEL" >
+            <option value="0">JNO</option>
+            <option value="2">JYES</option>
+            <option value="1">COM_RENTALOTPLUS_MORE_THAN_ONE_NIGHT</option>
+        </field>
+		<field name="avail_daylength" type="number" min="1" max="12" label="COM_RENTALOTPLUS_P_AVAIL_DAY_LENGTH_LABEL" default="1" />
+		<field name="avail_maxcalendars" type="number" min="0" max="99" label="COM_RENTALOTPLUS_P_AVAIL_MAX_MONTHS_LABEL" default="0" description="COM_RENTALOTPLUS_P_AVAIL_MAX_MONTHS_DESC" />
+   	</fieldset>
+    
+   	<fieldset name="search" label="COM_RENTALOTPLUS_VIEW_USEARCH_TITLE" class="lad-fieldset-tab">
+		<field name="usearch_panel_title" type="text" label="COM_RENTALOTPLUS_SEARCH_PANEL_TITLE" default="" />
+        <field name="usearch_title" type="radio" default="0" label="COM_RENTALOTPLUS_CLICKABLE_TITLES" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="usearch_book_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_BOOK_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="usearch_enq_button" type="radio" default="0" label="COM_RENTALOTPLUS_P_SHOW_ENQUIRY_LABEL" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="usearch_show_price" type="radio" default="0" label="COM_RENTALOTPLUS_SHOW_PRICES" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="usearch_max_results" type="number" min="0" max="999" label="COM_RENTALOTPLUS_MAX_RESULTS" default="0" />
+        <field name="usearch_type" type="list" default="0" label="COM_RENTALOTPLUS_P_USEARCH_TYPE_LABEL"
+            description="COM_RENTALOTPLUS_P_USEARCH_TYPE_DESC" >
+            <option value="0">COM_RENTALOTPLUS_SEARCH_ANY</option>
+            <option value="1">COM_RENTALOTPLUS_SEARCH_ALL</option>
+        </field>
+        <field name="usearch_order" type="list" default="0" label="COM_RENTALOTPLUS_ORDER_BY" >
+            <option value="0">COM_RENTALOTPLUS_ORDERING</option>
+            <option value="1">COM_RENTALOTPLUS_RANDOM</option>
+        </field>
+   	</fieldset>    
+    
+   	<fieldset name="translatables" label="" class="">
+		<field name="xx_XX_booked_price_text" type="text" label="COM_RENTALOTPLUS_P_BOOKED_PRICE_TEXT_LABEL" default="" />
+		<field name="xx_XX_state_avail" type="text" label="COM_RENTALOTPLUS_P_STATE_AVAIL_LABEL" default="" />
+		<field name="xx_XX_state_prov" type="text" label="COM_RENTALOTPLUS_P_STATE_PROV_LABEL" default="" />
+		<field name="xx_XX_state_booked" type="text" label="COM_RENTALOTPLUS_P_STATE_BOOKED_LABEL" default="" />
+		<field name="xx_XX_usearch_panel_title" type="text" label="COM_RENTALOTPLUS_SEARCH_PANEL_TITLE" default="" />
+   	</fieldset>
+</form>

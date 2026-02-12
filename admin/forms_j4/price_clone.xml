@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+        <field name="_note11" type="note" label="COM_RENTALOTPLUS_SOURCE" />
+
+		<field name="source_unit_id" type="sql" label="COM_RENTALOTPLUS_UNIT" default="0"
+			query="SELECT `id` AS `value`, `unit_name` AS `source_unit_id` FROM `#__rentalot_plus_units` ORDER BY `ordering`" />
+		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_START_DATE" />
+		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_END_DATE" />
+
+        <field name="_note12" type="note" label="COM_RENTALOTPLUS_TARGET" />
+
+		<field name="target_unit_id" type="sql" label="COM_RENTALOTPLUS_UNIT" default="0"
+			query="SELECT `id` AS `value`, `unit_name` AS `target_unit_id` FROM `#__rentalot_plus_units` ORDER BY `ordering`" />
+		<field name="target_date" type="ladcalendar" label="COM_RENTALOTPLUS_START_DATE" />
+		<field name="price_multiplier" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_PRICE_MULTIPLIER" default="1.00" filter="float" />
+        <field name="published" type="list" default="3" label="JPUBLISHED" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+            <option value="3">COM_RENTALOTPLUS_COPY</option>
+        </field>
+        <field name="discountable" type="list" default="3" label="COM_RENTALOTPLUS_DISCOUNTABLE" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+            <option value="3">COM_RENTALOTPLUS_COPY</option>
+        </field>
+        <field name="comment" type="list" default="3" label="COM_RENTALOTPLUS_COMMENT" >
+            <option value="0">JNO</option>
+            <option value="3">COM_RENTALOTPLUS_COPY</option>
+        </field>
+   	</fieldset>    
+</form>

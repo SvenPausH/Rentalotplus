@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<metadata>
+
+<layout title="COM_RENTALOTPLUS_VIEW_DAILY_TITLE">
+	<message>COM_RENTALOTPLUS_VIEW_DAILY_DESC</message>
+</layout>
+
+<fields name="params">
+<fieldset name="basic" addfieldpath="/administrator/components/com_rentalotplus/fields">
+
+	<field name="page_hdr" type="text" class="input-xlarge" default="" label="COM_RENTALOTPLUS_P_PAGE_TITLE_LABEL" description="COM_RENTALOTPLUS_P_PAGE_TITLE_LABEL" />
+
+	<field name="unit_id" type="ladunit" default="0" label="COM_RENTALOTPLUS_UNIT" >
+		<option value="0">JALL</option>
+    </field>
+
+	<field name="date_from" type="text" default="0" label="COM_RENTALOTPLUS_START_DATE" description="COM_RENTALOTPLUS_P_DATE_FROM_DESC" />
+
+	<field name="date_to" type="text" default="0" label="COM_RENTALOTPLUS_END_DATE" description="COM_RENTALOTPLUS_P_DATE_TO_DESC" />
+
+    <field name="top_text" label="COM_RENTALOTPLUS_P_TEXT_ABOVE_LABEL" type="editor" rows="10" cols="100" height="250"
+        filter="safehtml" buttons="true" hide="pagebreak,article,module,menu,contact,readmore"
+	    description="COM_RENTALOTPLUS_P_TEXT_ABOVE_DESC" />            
+
+    <field name="bottom_text" label="COM_RENTALOTPLUS_P_TEXT_BELOW_LABEL" type="editor" rows="10" cols="100" height="250"
+        filter="safehtml" buttons="true" hide="pagebreak,article,module,menu,contact,readmore"
+	    description="COM_RENTALOTPLUS_P_TEXT_BELOW_DESC" />            
+
+</fieldset>
+</fields>
+</metadata>

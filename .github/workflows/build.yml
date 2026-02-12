@@ -1,0 +1,73 @@
+name: Build Rentalot Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:  # Ermöglicht manuelles Auslösen
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Get version from tag
+        id: get_version
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION=${GITHUB_REF#refs/tags/v}
+          else
+            VERSION="dev-$(date +%Y%m%d-%H%M%S)"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+      
+      - name: Create package directory
+        run: |
+          mkdir -p package/com_rentalot_plus_${{ steps.get_version.outputs.version }}
+          cp -r admin media site install.php rentalotplus.xml package/com_rentalot_plus_${{ steps.get_version.outputs.version }}/
+      
+      - name: Create ZIP package
+        run: |
+          cd package
+          zip -r ../com_rentalot_plus_${{ steps.get_version.outputs.version }}.zip com_rentalot_plus_${{ steps.get_version.outputs.version }}
+          cd ..
+      
+      - name: Create Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: com_rentalot_plus_${{ steps.get_version.outputs.version }}.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Upload artifact (for non-tag builds)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v3
+        with:
+          name: com_rentalot_plus_${{ steps.get_version.outputs.version }}
+          path: com_rentalot_plus_${{ steps.get_version.outputs.version }}.zip
+```
+
+Die Workflow-Datei erstellt genau die Struktur, die du beschrieben hast:
+- `admin/` → wird von Joomla nach `/administrator/components/com_rentalotplus/` installiert
+- `media/` → wird nach `/media/com_rentalotplus/` installiert  
+- `site/` → wird nach `/components/com_rentalotplus/` installiert
+
+Das `rentalot.xml` Manifest definiert diese Zuordnungen. 
+
+**Dein Git-Repository sollte also folgende Struktur haben:**
+```
+/admin          # Backend-Dateien
+/media          # CSS, JS, Bilder
+/site           # Frontend-Dateien
+install.php     # Installationsskript
+rentalot.xml    # Manifest
+README.md
+.gitignore
+/.github
+  /workflows
+    build.yml

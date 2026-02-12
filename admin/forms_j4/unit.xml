@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="unit_name" type="text" label="COM_RENTALOTPLUS_UNIT_NAME" />
+		<field name="max_people" type="number" min="0" max="999" label="COM_RENTALOTPLUS_MAX_PEOPLE" />
+		<field name="latitude" type="text" label="COM_RENTALOTPLUS_LATITUDE" />
+		<field name="longitude" type="text" label="COM_RENTALOTPLUS_LONGITUDE" />
+        <field name="bookable_online" type="radio" default="1" label="COM_RENTALOT_PLUS_BOOKABLE_ONLINE" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="account_group" type="text" label="COM_RENTALOTPLUS_ACCOUNT_GROUP" description="COM_RENTALOTPLUS_UNIT_ACCOUNT_GROUP_DESC" />
+		<field name="min_nights" type="number" min="0" max="999" label="COM_RENTALOTPLUS_MIN_NIGHTS" />
+		<field name="max_nights" type="number" min="0" max="999" label="COM_RENTALOTPLUS_MAX_NIGHTS" />
+		<field name="security_deposit" type="text" label="COM_RENTALOTPLUS_SECURITY_DEPOSIT" />
+        <field name="booking_terms_template" type="ladtemplatelist" default="optional" categories="8,16"
+            label="COM_RENTALOTPLUS_TERMS_AND_CONDITIONS" description="COM_RENTALOTPLUS_TERMS_TEMPLATE_UNIT_DESC" >
+            <option value="0">JNONE</option>
+        </field>
+        <field name="_note1" type="note" label="COM_RENTALOTPLUS_OCCUPANCY_ADJUSTMENT" />
+        <field name="uopa_basis" type="list" default="0" label="COM_RENTALOTPLUS_BASIS" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_PERCENT_PER_BOOKING</option>
+            <option value="2">COM_RENTALOTPLUS_PERCENT_PER_PERSON</option>
+            <option value="8">COM_RENTALOTPLUS_PERCENT_PER_NIGHT</option>
+            <option value="3">COM_RENTALOTPLUS_PERCENT_PER_PERSON_PER_NIGHT</option>
+            <option value="4">COM_RENTALOTPLUS_FIXED_PER_BOOKING</option>
+            <option value="5">COM_RENTALOTPLUS_FIXED_PER_NIGHT</option>
+            <option value="6">COM_RENTALOTPLUS_FIXED_PER_PERSON</option>
+            <option value="7">COM_RENTALOTPLUS_FIXED_PER_PERSON_PER_NIGHT</option>
+        </field>
+		<field name="uopa_base" type="number" min="0" max="999" label="COM_RENTALOTPLUS_UNIT_PEOPLE_BASE" filter="int" />
+		<field name="uopa_amount" type="text" label="COM_RENTALOTPLUS_AMOUNT" filter="float" />
+        <field name="_note2" type="note" label="COM_RENTALOTPLUS_UNIT_OVERRIDE_PERIODS" />
+   	</fieldset>
+
+   	<fieldset name="period_data">
+		<field name="dd_from_1" type="number" min="1" max="31" />
+        <field name="mm_from_1" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="dd_to_1" type="number" min="1" max="31" />
+        <field name="mm_to_1" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="min_nights_1" type="number" min="0" max="999" />
+		<field name="max_nights_1" type="number" min="0" max="999" />
+		<field name="security_deposit_1" type="text" />
+
+		<field name="dd_from_2" type="number" min="1" max="31" />
+        <field name="mm_from_2" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="dd_to_2" type="number" min="1" max="31" />
+        <field name="mm_to_2" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="min_nights_2" type="number" min="0" max="999" />
+		<field name="max_nights_2" type="number" min="0" max="999" />
+		<field name="security_deposit_2" type="text" />
+
+		<field name="dd_from_3" type="number" min="1" max="31" />
+        <field name="mm_from_3" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="dd_to_3" type="number" min="1" max="31" />
+        <field name="mm_to_3" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="min_nights_3" type="number" min="0" max="999" />
+		<field name="max_nights_3" type="number" min="0" max="999" />
+		<field name="security_deposit_3" type="text" />
+
+		<field name="dd_from_4" type="number" min="1" max="31" />
+        <field name="mm_from_4" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="dd_to_4" type="number" min="1" max="31" />
+        <field name="mm_to_4" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="min_nights_4" type="number" min="0" max="999" />
+		<field name="max_nights_4" type="number" min="0" max="999" />
+		<field name="security_deposit_4" type="text" />
+
+		<field name="dd_from_5" type="number" min="1" max="31" />
+        <field name="mm_from_5" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="dd_to_5" type="number" min="1" max="31" />
+        <field name="mm_to_5" type="list" default="1" >
+            <option value="1">JANUARY</option>
+            <option value="2">FEBRUARY</option>
+            <option value="3">MARCH</option>
+            <option value="4">APRIL</option>
+            <option value="5">MAY</option>
+            <option value="6">JUNE</option>
+            <option value="7">JULY</option>
+            <option value="8">AUGUST</option>
+            <option value="9">SEPTEMBER</option>
+            <option value="10">OCTOBER</option>
+            <option value="11">NOVEMBER</option>
+            <option value="12">DECEMBER</option>
+        </field>
+		<field name="min_nights_5" type="number" min="0" max="999" />
+		<field name="max_nights_5" type="number" min="0" max="999" />
+		<field name="security_deposit_5" type="text" />
+   	</fieldset>
+
+   	<fieldset name="long_description">
+        <field name="description" label="COM_RENTALOTPLUS_LONG_DESCRIPTION" type="editor" rows="10" cols="100"
+            filter="raw" buttons="true" hide="pagebreak,article,module,menu,contact" />            
+   	</fieldset>
+
+   	<fieldset name="short_description">
+        <field name="short_description" type="ladhtml" filter="raw" />            
+   	</fieldset>
+
+   	<fieldset name="translatables" class="">
+		<field name="xx_XX_unit_name" type="text" label="COM_RENTALOTPLUS_UNIT_NAME" />
+        <field name="xx_XX_description" label ="COM_RENTALOTPLUS_LONG_DESCRIPTION" type="editor" rows="10" cols="100"
+            filter="raw" buttons="true" hide="pagebreak,article,module,menu,contact" />            
+		<field name="xx_XX_short_description" type="ladhtml" label="COM_RENTALOTPLUS_SHORT_DESCRIPTION" filter="raw" />
+   	</fieldset>
+    
+</form>

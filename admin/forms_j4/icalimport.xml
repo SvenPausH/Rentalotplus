@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="sync_name" type="text" class="input-xlarge" label="COM_RENTALOTPLUS_NAME" default="" />
+        <field name="published" type="radio" default="0" label="JPUBLISHED" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="url" type="text" class="input-xxlarge" label="COM_RENTALOTPLUS_IMPORT_URL" default="" />
+		<field name="timeout" type="number" min="5" max="86400" label="COM_RENTALOTPLUS_TIMEOUT" default="20" description="COM_RENTALOTPLUS_TIMEOUT_DESC" />
+		<field name="unit_list" type="sql" label="COM_RENTALOTPLUS_UNIT" default="0"
+            query="SELECT `id` AS `value`, `unit_name` AS `unit_list` FROM `#__rentalot_plus_units` ORDER BY `ordering`" >
+            <option value="0">COM_RENTALOTPLUS_FROM_LOCATION</option>
+        </field>
+        <field name="name_option" type="list" default="1" label="COM_RENTALOTPLUS_GUEST_NAME" >
+            <option value="1">COM_RENTALOTPLUS_FROM_SUMMARY</option>
+            <option value="2">COM_RENTALOTPLUS_FROM_DESCRIPTION</option>
+            <option value="3">COM_RENTALOTPLUS_FROM_PRODID</option>
+            <option value="4">COM_RENTALOTPLUS_TASK_NAME</option>
+            <option value="5">COM_RENTALOTPLUS_IMPORTED</option>
+        </field>
+		<field name="name_filter" type="text" label="COM_RENTALOTPLUS_FILTER_TEXT" description="COM_RENTALOTPLUS_FILTER_TEXT_INFO" default="" />
+		<field name="ignore_filter" type="text" label="COM_RENTALOTPLUS_IGNORE" description="COM_RENTALOTPLUS_IGNORE_FILTER_TEXT_INFO" default="" />
+        <field name="del_bookings" type="list" default="0" label="COM_RENTALOTPLUS_SYNC_DEL_BOOKINGS" >
+            <option value="0">JNO</option>
+            <option value="1">COM_RENTALOTPLUS_ALL_BOOKINGS</option>
+            <option value="2">COM_RENTALOTPLUS_ALL_FUTURE_BOOKINGS</option>
+            <option value="3">COM_RENTALOTPLUS_ALL_SELECTED</option>
+            <option value="4">COM_RENTALOTPLUS_ALL_FUTURE_SELECTED</option>
+        </field>
+        <field name="multi_cons" type="radio" default="0" label="COM_RENTALOTPLUS_MULTIDAY_CONSOLIDATION" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="leadsource_id" type="sql" label="COM_RENTALOTPLUS_LEADSOURCE" default="0"
+			query="SELECT `id` AS `value`, `leadsource_name` AS `leadsource_id` FROM `#__rentalot_plus_leadsources` ORDER BY `leadsource_name`" >
+            <option value="0">JNONE</option>
+        </field>
+		<field name="last_time" type="text" label="COM_RENTALOTPLUS_LAST_RUN_TIME" disabled="true" default="" />
+   	</fieldset>
+    
+</form>

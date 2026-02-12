@@ -1,0 +1,36 @@
+/* Rentalot Plus blue theme, version 21.00 */
+
+/* Headings */
+
+div.rp_page h3         {font-family:'Trebuchet MS';font-size:1.5em; color:#3f7aa6}
+div.rp_form_wrapper h3 {font-family:'Trebuchet MS';font-size:1.5em; color:#3f7aa6}
+div.rp_book1_wrapper h3, div.rp_book2_wrapper h3 {background-color:white;color:#3f7aa6;border-top:1px solid #3f7aa6;border-bottom:1px solid #3f7aa6;padding:1px 2px}
+div.rp_extras_wrapper  {background-color:#3f7aa6}
+div.rp_extras_wrapper h3 {color:white}
+.rpd_month {background-color:#3f7aa6}
+
+/* Search */
+
+div.rps_panel h3 {color:white}
+div.rps_panel {background-color:#3f7aa6}
+div.rps_panel_inner input.rps_button {background-color:#eeb88c}
+div.rps_panel_inner input.rps_button:hover, div.rps_panel_inner input.rps_button:focus  {background:#f98e6d}
+div.rps_panel div.rp_ne button:hover {background-color:#3f7aa6}
+div.rps_attrib label {color:white}
+div.rps_panel_field input {border-color:#a8abad !important}
+span.rp_uh_name, span.rp_uh_name a {font-family:'Trebuchet MS';color:#29ABE2}
+div.rps_error {color:#FFEB3B}
+div.rps_panel div.rp_error_large {color:#FFEB3B}
+
+/* Classic */
+
+.rpc_table th {background-color:#549bd4}
+
+/* Daily */
+
+.rpd_changeover span {background-color:transparent;border:1px solid#5f5f5f}
+
+/* Buttons */
+
+input.rp_button.rp_book {background-color:#e46f4b;color:white}
+input.rp_button.rp_book:hover, input.rp_button.rp_book:focus {background:#f98e6d;color:white}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main" label="COM_RENTALOTPLUS_DETAILS" class="lad-fieldset-tab">
+        <field name="category" type="list" default="1" label="COM_RENTALOTPLUS_TYPE" >
+            <option value="0">COM_RENTALOTPLUS_SELECT</option>
+            <option value="8">COM_RENTALOTPLUS_CONFIG_TEMPLATE_USER</option>
+            <option value="16">COM_RENTALOTPLUS_MY_BOOKING_TEMPLATE</option>
+        </field>
+
+		<field name="name" type="text" class="rpj_all rpj_name" label="COM_RENTALOTPLUS_NAME" />
+
+		<field name="description" type="text" class="rpj_all rpj_desc" label="JGLOBAL_DESCRIPTION" />
+
+		<field name="_description" type="ladinfo" class="rpj_all rpj__desc" label="JGLOBAL_DESCRIPTION" />
+
+        <field name="auto" type="radio" default="1" label="JGLOBAL_AUTO" class="btn-group btn-group-yesno rpj_all rpj_auto">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+		<field name="subject" type="text" class="rpj_all rpj_subj" label="COM_RENTALOTPLUS_CONFIG_EMAIL_SUBJECT" />
+
+        <field name="template_text" type="editor" rows="10" cols="100" label="COM_RENTALOTPLUS_TEMPLATE_TEXT"
+            filter="raw" buttons="true" hide="pagebreak,article,module,menu,contact" />            
+
+   	</fieldset>
+        
+   	<fieldset name="translatables" label="" class="">
+		<field name="xx_XX_name" type="text" class="rpj_all rpj_name" label="COM_RENTALOTPLUS_NAME" />
+		<field name="xx_XX_subject" type="text" class="rpj_all rpj_subj" label="COM_RENTALOTPLUS_CONFIG_EMAIL_SUBJECT" />
+        <field name="xx_XX_template_text" type="editor" rows="10" cols="100" label="COM_RENTALOTPLUS_TEMPLATE_TEXT"
+            filter="raw" buttons="true" hide="pagebreak,article,module,menu,contact" />            
+   	</fieldset>
+
+</form>

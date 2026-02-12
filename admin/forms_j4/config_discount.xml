@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="multi_period" label="COM_RENTALOTPLUS_MULTI_DISCOUNT" class="lad-fieldset lad-border lad-half">
+		<field name="num_periods_xx" type="number" min="1" max="999" class="width-auto" />
+		<field name="amount_xx" type="text" class="ladj-numbers-only lad-align-right width-auto" />
+        <field name="type_xx" type="list" class="width-auto" >
+            <option value="0">COM_RENTALOTPLUS_PERCENT</option>
+            <option value="1">COM_RENTALOTPLUS_FIXED_AMOUNT</option>
+        </field>
+   	</fieldset>
+
+   	<fieldset name="early_booking" label="COM_RENTALOTPLUS_EARLY_DISCOUNT" class="lad-fieldset lad-border lad-half">
+		<field name="early_discount_days_01" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_PAYMENT_DAYS_BEFORE" />
+		<field name="early_discount_amount_01" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_AMOUNT" />
+        <field name="early_discount_type_01" type="list" default="2" label="COM_RENTALOTPLUS_TYPE" >
+            <option value="0">COM_RENTALOTPLUS_PERCENT</option>
+            <option value="1">COM_RENTALOTPLUS_FIXED_AMOUNT</option>
+        </field>
+   	</fieldset>
+</form>

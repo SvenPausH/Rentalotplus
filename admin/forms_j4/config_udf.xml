@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main" class="lad-fieldset">
+    
+        <field name="udf_list_opt" label="COM_RENTALOTPLUS_CONFIG_LIST_FIELD" type="list" default="0" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="1">COM_RENTALOTPLUS_ADMIN_ONLY</option>
+            <option value="2">COM_RENTALOTPLUS_ENQUIRIES_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_ENQUIRIES_MANDATORY</option>
+            <option value="4">COM_RENTALOTPLUS_BOOKINGS_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_BOOKINGS_MANDATORY</option>
+            <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
+            <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
+        </field>
+		<field name="udf_list_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+		<field name="udf_list_list" type="textarea" rows="4" label="COM_RENTALOTPLUS_CONFIG_LIST_ITEMS" labelclass="lad-leftindent"
+            description="COM_RENTALOTPLUS_CONFIG_LIST_ITEMS_DESC" />
+            
+        <field name="udf_opt1" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="1">COM_RENTALOTPLUS_ADMIN_ONLY</option>
+            <option value="2">COM_RENTALOTPLUS_ENQUIRIES_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_ENQUIRIES_MANDATORY</option>
+            <option value="4">COM_RENTALOTPLUS_BOOKINGS_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_BOOKINGS_MANDATORY</option>
+            <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
+            <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
+        </field>
+		<field name="udf_prompt1" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT"  labelclass="lad-leftindent"/>
+            
+        <field name="udf_opt2" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="1">COM_RENTALOTPLUS_ADMIN_ONLY</option>
+            <option value="2">COM_RENTALOTPLUS_ENQUIRIES_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_ENQUIRIES_MANDATORY</option>
+            <option value="4">COM_RENTALOTPLUS_BOOKINGS_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_BOOKINGS_MANDATORY</option>
+            <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
+            <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
+        </field>
+		<field name="udf_prompt2" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+            
+        <field name="udf_opt3" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="1">COM_RENTALOTPLUS_ADMIN_ONLY</option>
+            <option value="2">COM_RENTALOTPLUS_ENQUIRIES_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_ENQUIRIES_MANDATORY</option>
+            <option value="4">COM_RENTALOTPLUS_BOOKINGS_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_BOOKINGS_MANDATORY</option>
+            <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
+            <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
+        </field>
+		<field name="udf_prompt3" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+            
+        <field name="udf_opt4" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="1">COM_RENTALOTPLUS_ADMIN_ONLY</option>
+            <option value="2">COM_RENTALOTPLUS_ENQUIRIES_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_ENQUIRIES_MANDATORY</option>
+            <option value="4">COM_RENTALOTPLUS_BOOKINGS_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_BOOKINGS_MANDATORY</option>
+            <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
+            <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
+        </field>
+		<field name="udf_prompt4" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+            
+        <field name="udf_opt5" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="1">COM_RENTALOTPLUS_ADMIN_ONLY</option>
+            <option value="2">COM_RENTALOTPLUS_ENQUIRIES_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_ENQUIRIES_MANDATORY</option>
+            <option value="4">COM_RENTALOTPLUS_BOOKINGS_OPTIONAL</option>
+            <option value="5">COM_RENTALOTPLUS_BOOKINGS_MANDATORY</option>
+            <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
+            <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
+        </field>
+		<field name="udf_prompt5" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+   	</fieldset>
+    
+   	<fieldset name="translatables" label="" class="">
+		<field name="xx_XX_udf_list_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_list_list" type="textarea" cols="60" rows="4" label="COM_RENTALOTPLUS_CONFIG_LIST_ITEMS" />
+		<field name="xx_XX_udf_prompt1" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt2" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt3" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt4" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt5" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+   	</fieldset>
+</form>

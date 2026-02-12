@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<metadata>
+<layout title="COM_RENTALOTPLUS_VIEW_USEARCH_TITLE">
+	<message>COM_RENTALOTPLUS_VIEW_USEARCH_DESC</message>
+</layout>
+
+<fields name="params">
+<fieldset name="basic">
+
+	<field name="page_hdr" type="text" class="input-xlarge" default="" label="COM_RENTALOTPLUS_P_PAGE_TITLE_LABEL" description="" />
+
+	<field name="search_panel" type="list" default="yes" label="COM_RENTALOTPLUS_P_SHOW_SEARCH_LABEL">
+		<option value="no">JNO</option>
+		<option value="yes">JYES</option>
+	</field>
+
+    <field name="top_text" label="COM_RENTALOTPLUS_P_TEXT_ABOVE_LABEL" type="editor" rows="10" cols="100" height="250"
+        filter="safehtml" buttons="true" hide="pagebreak,article,module,menu,contact,readmore"
+	    description="COM_RENTALOTPLUS_P_TEXT_ABOVE_DESC" />            
+
+</fieldset>
+</fields>
+</metadata>

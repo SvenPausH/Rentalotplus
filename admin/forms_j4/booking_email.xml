@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main">
+
+        <field name="template_id" type="ladtemplatelist" class="width-auto ladj-change-submit" default="0" categories="8,9"
+            label="COM_RENTALOTPLUS_TEMPLATE" >
+            <option value="0">COM_RENTALOTPLUS_SELECT</option>
+        </field>
+
+		<field name="language_tag" type="language" class="width-auto ladj-change-submit" client="site" label="JFIELD_LANGUAGE_LABEL" >
+            <option value="0">COM_RENTALOTPLUS_DEFAULT</option>
+        </field>
+
+		<field name="email_to" type="text" label="COM_RENTALOTPLUS_EMAIL_TO" />
+
+        <field name="copy_admin" type="radio" default="1" label="COM_RENTALOTPLUS_COPY_TO_ADMIN" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+		<field name="subject" type="text" label="COM_RENTALOTPLUS_SUBJECT" />
+
+        <field name="body" type="editor" rows="10" cols="100" label="COM_RENTALOTPLUS_TEXT"
+            filter="raw" buttons="true" hide="pagebreak,article,module,menu,contact" />            
+   	</fieldset>
+
+</form>

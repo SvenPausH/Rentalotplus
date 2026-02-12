@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="accommodation_tax" label="COM_RENTALOTPLUS_ACCOMMODATION_TAX" class="lad-fieldset lad-border">
+		<field name="accommodation_tax_description" type="text" label="JGLOBAL_DESCRIPTION" default="" />
+		<field name="accommodation_tax_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_AMOUNT" default="" />
+   	</fieldset>
+
+   	<fieldset name="extras_tax" label="COM_RENTALOTPLUS_EXTRA_TAX" class="lad-fieldset lad-border">
+		<field name="extras_tax_description" type="text" label="JGLOBAL_DESCRIPTION" default="" />
+		<field name="extras_tax_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_AMOUNT" default="" />
+   	</fieldset>
+
+	<fieldset name="clear" class="lad-fieldset">>
+	</fieldset>
+
+   	<fieldset name="tourist_tax" label="COM_RENTALOTPLUS_TOURIST_TAX" class="lad-fieldset lad-border">
+		<field name="ttax_name" type="text" label="COM_RENTALOTPLUS_NAME" default="" />
+
+		<field name="ttax_description" type="text" label="JGLOBAL_DESCRIPTION" default="" />
+
+        <field name="ttax_basis" type="list" default="1" label="COM_RENTALOTPLUS_BASIS" >
+            <option value="0">JNONE</option>
+            <option value="1">COM_RENTALOTPLUS_PERCENT_PER_BOOKING</option>
+            <option value="2">COM_RENTALOTPLUS_PERCENT_PER_PERSON</option>
+            <option value="8">COM_RENTALOTPLUS_PERCENT_PER_NIGHT</option>
+            <option value="3">COM_RENTALOTPLUS_PERCENT_PER_PERSON_PER_NIGHT</option>
+            <option value="4">COM_RENTALOTPLUS_FIXED_PER_BOOKING</option>
+            <option value="5">COM_RENTALOTPLUS_FIXED_PER_NIGHT</option>
+            <option value="6">COM_RENTALOTPLUS_FIXED_PER_PERSON</option>
+            <option value="7">COM_RENTALOTPLUS_FIXED_PER_PERSON_PER_NIGHT</option>
+		</field>
+
+        <field name="ttax_include_tax" type="radio" default="0" label="COM_RENTALOTPLUS_INCLUDE_TAX" 
+			layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field name="ttax_include_extras" type="radio" default="0" label="COM_RENTALOTPLUS_INCLUDE_EXTRAS" 
+			layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+		<field name="ttax_max_nights" type="number" min="0" max="999" label="COM_RENTALOTPLUS_MAX_NIGHTS_CHARGED" default="" />
+
+		<field name="ttax_booking_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_BOOKING" default="" />
+
+		<field name="ttax_adult_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_ADULTS" default="" />
+		<field name="ttax_child_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_CHILDREN" default="" />
+		<field name="ttax_baby_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_BABIES" default="" />
+
+        <field name="_note2" type="note" label="COM_RENTALOTPLUS_PEOPLE_INCLUDED" />
+		<field name="ttax_adults_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_ADULTS" default="" />
+		<field name="ttax_children_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_CHILDREN" default="" />
+		<field name="ttax_babies_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_BABIES" default="" />
+   	</fieldset>
+
+   	<fieldset name="translatables">
+		<field name="xx_XX_accommodation_tax_description" type="text" label="COM_RENTALOTPLUS_ACCOMMODATION_TAX_DESC" default="" />
+		<field name="xx_XX_extras_tax_description" type="text" label="COM_RENTALOTPLUS_EXTRA_TAX_DESC" default="" />
+		<field name="xx_XX_ttax_name" type="text" label="COM_RENTALOTPLUS_TOURIST_TAX_NAME" default="" />
+		<field name="xx_XX_ttax_description" type="text" label="COM_RENTALOTPLUS_TOURIST_TAX_DESC" default="" />
+   	</fieldset>
+
+</form>

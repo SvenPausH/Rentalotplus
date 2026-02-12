@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="names" label="COM_RENTALOTPLUS_NAME" class="lad-fieldset lad-border lad-half">
+		<field name="front_unit_name" type="text" label="COM_RENTALOTPLUS_FRONT_UNIT_NAME" default="" />
+		<field name="front_extras_name" type="text" label="COM_RENTALOTPLUS_FRONT_EXTRA_NAME" default="" />
+   	</fieldset>
+    
+   	<fieldset name="email" label="JGLOBAL_EMAIL" class="lad-fieldset lad-border lad-half">
+		<field name="email_to" type="text" label="COM_RENTALOTPLUS_CONFIG_EMAIL_TO" default="" />
+		<field name="email_cc" type="text" label="COM_RENTALOTPLUS_CONFIG_EMAIL_CC" default="" />
+        <field name="date_format_email" type="laddateformat" default="1" label="COM_RENTALOTPLUS_CONFIG_DATE_FORMAT_EMAIL" >
+            <option value="1"></option>
+            <option value="2"></option>
+            <option value="3"></option>
+            <option value="4"></option>
+            <option value="5"></option>
+            <option value="6"></option>
+            <option value="7"></option>
+            <option value="8"></option>
+            <option value="9"></option>
+            <option value="10"></option>
+            <option value="11"></option>
+            <option value="12"></option>
+            <option value="18"></option>
+        </field>
+   	</fieldset>
+    
+   	<fieldset name="dates" label="COM_RENTALOTPLUS_DATES" class="lad-fieldset lad-border lad-half">
+        <field name="date_selection_option" type="laddateinputtypes" default="0" label="COM_RENTALOTPLUS_SITE_DATE_SELECTION" />
+        <field name="date_format_input" type="laddateformat" default="1" label="COM_RENTALOTPLUS_CONFIG_DATE_FORMAT_INPUT" >
+            <option value="7"></option>
+            <option value="8"></option>
+            <option value="10"></option>
+            <option value="11"></option>
+            <option value="12"></option>
+            <option value="18"></option>
+        </field>
+        <field name="date_format" type="laddateformat" default="1" label="COM_RENTALOTPLUS_CONFIG_DATE_FORMAT_SITE" >
+            <option value="1"></option>
+            <option value="2"></option>
+            <option value="3"></option>
+            <option value="4"></option>
+            <option value="5"></option>
+            <option value="6"></option>
+            <option value="7"></option>
+            <option value="8"></option>
+            <option value="9"></option>
+            <option value="10"></option>
+            <option value="11"></option>
+            <option value="12"></option>
+            <option value="18"></option>
+        </field>
+        <field name="front_calendar" type="list" default="1" label="COM_RENTALOTPLUS_CONFIG_DATE_PICKER" >
+            <option value="100">COM_RENTALOTPLUS_GREY</option>
+            <option value="101">COM_RENTALOTPLUS_SUNNY</option>
+            <option value="103">COM_RENTALOTPLUS_BLUE</option>
+            <option value="104">COM_RENTALOTPLUS_BLACK</option>
+            <option value="105">COM_RENTALOTPLUS_GREEN</option>
+            <option value="106">COM_RENTALOTPLUS_BROWN</option>
+            <option value="107">COM_RENTALOTPLUS_RED</option>
+            <option value="108">COM_RENTALOTPLUS_ORANGE</option>
+        </field>
+		<field name="date_picker_size" type="number" min="5" max="20" label="COM_RENTALOTPLUS_DATE_PICKER_SIZE" default="12" />
+        <field name="daily_startday" type="list" default="0" label="COM_RENTALOTPLUS_P_DAILY_STARTDAY_LABEL" >
+            <option value="0">SUNDAY</option>
+            <option value="1">MONDAY</option>
+            <option value="2">TUESDAY</option>
+            <option value="3">WEDNESDAY</option>
+            <option value="4">THURSDAY</option>
+            <option value="5">FRIDAY</option>
+            <option value="6">SATURDAY</option>
+        </field>
+        <field name="admin_date_format_input" type="laddateformat" default="1" label="COM_RENTALOTPLUS_CONFIG_ADMIN_DATE_FORMAT_INPUT" >
+            <option value="7"></option>
+            <option value="8"></option>
+            <option value="10"></option>
+            <option value="11"></option>
+            <option value="12"></option>
+            <option value="18"></option>
+        </field>
+        <field name="time_zone" type="ladtimezone" default="0" label="COM_RENTALOTPLUS_TIME_ZONE" description="COM_RENTALOTPLUS_TIME_ZONE_DESC">
+            <option value="0">COM_RENTALOTPLUS_SERVER_TIME</option>
+        </field>
+   	</fieldset>
+    
+   	<fieldset name="other" label="COM_RENTALOTPLUS_OTHER" class="lad-fieldset lad-border lad-half">
+		<field name="button_class" type="text" label="COM_RENTALOTPLUS_BUTTON_CLASS" default="" />
+        <field name="daily_stats" type="list" default="30" label="COM_RENTALOTPLUS_CONFIG_DAILY_STATS" >
+            <option value="0">COM_RENTALOTPLUS_DAILY_STATS_NONE</option>
+            <option value="10">COM_RENTALOTPLUS_DAILY_STATS_1_MONTH</option>
+            <option value="20">COM_RENTALOTPLUS_DAILY_STATS_1_YEAR</option>
+            <option value="30">COM_RENTALOTPLUS_DAILY_STATS_2_YEAR</option>
+            <option value="100">COM_RENTALOTPLUS_DAILY_STATS_FOREVER</option>
+        </field>
+        <field name="site_access" type="list" default="0" label="COM_RENTALOTPLUS_CONFIG_SITE_ACCESS" >
+            <option value="0">COM_RENTALOTPLUS_PUBLIC</option>
+            <option value="1">COM_RENTALOTPLUS_REGISTERED_ONLY</option>
+        </field>
+        <field name="export_format" type="list" default="0" label="COM_RENTALOTPLUS_CONFIG_EXPORT_FORMAT" >
+            <option value="0">COM_RENTALOTPLUS_CSV</option>
+            <option value="1">COM_RENTALOTPLUS_TSV</option>
+        </field>
+        <field name="admin_email_language" type="language" client="administrator" default="en-GB" label="COM_RENTALOTPLUS_ADMIN_EMAIL_LANG" />
+   	</fieldset>
+    
+   	<fieldset name="translatables" label="" class="">
+		<field name="xx_XX_front_unit_name" type="text" label="COM_RENTALOTPLUS_FRONT_UNIT_NAME" default="" />
+		<field name="xx_XX_front_extras_name" type="text" label="COM_RENTALOTPLUS_FRONT_EXTRA_NAME" default="" />
+   	</fieldset>
+
+</form>

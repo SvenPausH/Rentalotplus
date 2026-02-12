@@ -1,0 +1,27 @@
+.lad_modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(52, 54, 66, 0.9);
+  z-index: 12000;
+  overflow-y: auto;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s linear, visibility 0.3s linear;
+}
+.lad_modal.is-visible {visibility:visible;opacity:1;transition:opacity 0.3s linear, visibility 0.3s linear}
+
+.lad_modal-container {position:relative;width:90%;max-width:750px;margin:3em auto;cursor:auto;border-radius:3px}
+
+.lad_modal iframe {width:99%;max-width:100%;height:450px;background-color:white;border:none;border-radius:3px}
+
+@media only screen and (min-width: 600px) {
+  .lad_modal-container {
+    margin: 3em auto;
+  }
+}
+
+.lad_form {padding:1em}

@@ -1,0 +1,60 @@
+/* Rentalot Plus green theme, version 21.00 */
+
+/* Headings */
+
+div.rp_page h3         {font-family:'Trebuchet MS';font-size:1.5em; color:#4b7325}
+div.rp_form_wrapper h3 {font-family:'Trebuchet MS';font-size:1.5em; color:#4b7325}
+div.rp_book1_wrapper h3, div.rp_book2_wrapper h3 {background-color:white;color:#4b7325;border-top:1px solid gray;border-bottom:1px solid gray;padding:1px 2px}
+div.rp_extras_wrapper  {background-color:#4b7325}
+div.rp_extras_wrapper h3 {color:white}
+
+/* Search */
+
+div.rps_panel h3 {color:white}
+div.rps_panel  {background-color:#5f986f}
+div.rps_panel_inner input.rps_button {font-weight:normal;background-color:#eeb88c}
+div.rps_attrib label {color:white}
+div.rps_panel_field input {border-color:#a8abad !important}
+span.rp_uh_name, span.rp_uh_name a {font-family:'Trebuchet MS';color:#4b7325}
+.rp_uh_sleeps {color:#585858}
+div.rps_panel_inner input.rps_button  {background-color:#cf5a5e}
+div.rps_panel_inner input.rps_button:hover, div.rps_panel_inner input.rps_button:focus  {background:#f98e6d}
+input.rps_button:hover, .rps_button:focus  {background:#f98e6d; color:white}
+div.rps_error {color:#FFEB3B}
+div.rps_panel div.rp_error_large {color:#FFEB3B}
+
+/* Classic */
+
+.rpc_table th {background-color:#4b7325}
+.rpc_table tr.even {background-color:#fffce2}
+span.rpc_book_icon:before {color:#4b7325}
+span.rpc_enq_icon:before {color:#4b7325}
+
+/* Daily */
+
+.rpd_month       {background-color:#4b7325}
+.rpd_table .rpd_days {background-color:whitesmoke;color:#001661}
+.rpd_blank       {background-color:white}
+.rpd_available   {background-color:#bbcb9d}
+.rpd_provisional {background-color:#eba769}
+.rpd_unavailable {background-color:#e695af}
+.rpd_available-to-provisional   {background:#bbcb9d linear-gradient(135deg, transparent 0 50%, #eba769 50% 100%)}
+.rpd_available-to-unavailable   {background:#bbcb9d linear-gradient(135deg, transparent 0 50%, #e695af 50% 100%)}
+.rpd_provisional_to_available   {background:#eba769 linear-gradient(135deg, transparent 0 50%, #bbcb9d 50% 100%)}
+.rpd_provisional-to-unavailable {background:#eba769 linear-gradient(135deg, transparent 0 50%, #e695af 50% 100%)}
+.rpd_unavailable-to-provisional {background:#e695af linear-gradient(135deg, transparent 0 50%, #eba769 50% 100%)}
+.rpd_unavailable_to_available   {background:#e695af linear-gradient(135deg, transparent 0 50%, #bbcb9d 50% 100%)}
+.rpd_changeover span {background-color:transparent;border:1px solid#696969}
+
+/* Buttons */
+
+input.rp_button {background-color:#5f986f;color:white}
+input.rp_button:hover, input.rp_button:focus {background:#518124;color:white}
+input.rp_button.rp_book {background-color:#e46f4b;color:white}
+input.rp_button.rp_book:hover, input.rp_button.rp_book:focus {background:#f98e6d;color:white}
+div.rp_ne button:hover {background-color:#5f986f;color:white}
+div.rps_panel div.rp_ne button:hover {background-color:#5f986f}
+
+/* Checkboxes */
+
+label.rp_cb::after {border-color:#4b7325}

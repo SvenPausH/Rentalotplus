@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="sync_name" type="text" class="input-xlarge" label="COM_RENTALOTPLUS_NAME" default="" />
+        <field name="published" type="radio" default="0" label="JPUBLISHED" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="name_option" type="list" default="1" label="COM_RENTALOTPLUS_GUEST_NAME" >
+            <option value="0">COM_RENTALOTPLUS_NAME_FULL</option>
+            <option value="1">COM_RENTALOTPLUS_NAME_INITIALS</option>
+            <option value="2">COM_RENTALOTPLUS_BOOKING_REF</option>
+        </field>
+		<field name="unit_list" type="ladunitpicker" label="COM_RENTALOTPLUS_UNITS" />
+        <field name="state" type="list" default="1" label="COM_RENTALOTPLUS_INCLUDE_STATUS" >
+            <option value="-1">COM_RENTALOTPLUS_ALL_STATUSES</option>
+            <option value="-2">COM_RENTALOTPLUS_PROV_BOOKED</option>
+            <option value="0">COM_RENTALOTPLUS_PROVISIONAL</option>
+            <option value="1">COM_RENTALOTPLUS_BOOKED</option>
+            <option value="2">COM_RENTALOTPLUS_INACTIVE</option>
+            <option value="3">COM_RENTALOTPLUS_COMPLETED</option>
+        </field>
+        <field name="inc_bookings" type="list" default="0" label="COM_RENTALOTPLUS_INCLUDE_BOOKINGS" >
+            <option value="0">JALL</option>
+            <option value="1">COM_RENTALOTPLUS_MADE_BY_RP</option>
+        </field>
+		<field name="secret_key" type="text" label="COM_RENTALOTPLUS_KEY" default="" />
+		<field name="last_time" type="text" label="COM_RENTALOTPLUS_LAST_RUN_TIME" readonly="true" default="" />
+		<field name="url" type="ladinfo" class="input-xxlarge lad-break-word" label="COM_RENTALOTPLUS_EXPORT_URL" default="" />
+		<field name="notes" type="textarea" class="input-xxlarge" rows="5" label="COM_RENTALOTPLUS_NOTES" default="" />
+   	</fieldset>
+    
+</form>

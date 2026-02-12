@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+
+		<field name="country_code" type="text" class="input-small" label="COM_RENTALOTPLUS_CODE" default="" />
+
+        <field name="_country_code_link" type="ladheading" desc="COM_RENTALOTPLUS_ISO_COUNTRY_CODES" 
+			link="https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2" />
+
+		<field name="country_name" type="text" class="input-xlarge" label="COM_RENTALOTPLUS_NAME" default="" />
+		
+   	</fieldset>
+    
+</form>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="main" class="lad-fieldset width-auto">
+        <field name="_heading" type="ladheading" desc="COM_RENTALOTPLUS_DAYS" />
+		<field name="dr_anonymise_bookings" type="number" min="0" max="99999" label="COM_RENTALOTPLUS_ANONYMISE_BOOKINGS" default="0" />
+		<field name="dr_delete_bookings" type="number" min="0" max="99999" label="COM_RENTALOTPLUS_DELETE_BOOKINGS" default="0" />
+		<field name="dr_delete_booking_documents" type="number" min="0" max="99999" label="COM_RENTALOTPLUS_DELETE_BOOKING_DOCUMENTS" default="0" />
+		<field name="dr_anonymise_enquiries" type="number" min="0" max="99999" label="COM_RENTALOTPLUS_ANONYMISE_ENQUIRIES" default="0" />
+		<field name="dr_delete_enquiries" type="number" min="0" max="99999" label="COM_RENTALOTPLUS_DELETE_ENQUIRIES" default="0" />
+		<field name="dr_delete_prices" type="number" min="0" max="99999" label="COM_RENTALOTPLUS_DELETE_PRICES" default="0" />
+		<field name="dr_delete_logs" type="number" min="0" max="99999" label="COM_RENTALOTPLUS_DELETE_LOGS" default="365" />
+   	</fieldset>       
+</form>

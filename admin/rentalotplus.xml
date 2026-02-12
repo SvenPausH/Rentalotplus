@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" version="3.10.0" method="upgrade">
+	<name>Rentalot Plus</name>
+	<creationDate>23 August 2024</creationDate>
+	<author>Les Arbres Design</author>
+	<copyright>Les Arbres Design 2009-2024</copyright>
+	<license>GNU/GPL</license>
+	<authorUrl>www.lesarbresdesign.info</authorUrl>
+	<version>22.01</version>
+	<description>Rental management system for small businesses</description>
+ 
+<scriptfile>install.php</scriptfile>
+        
+<files folder="site">
+		<filename>rentalotplus.php</filename>
+		<filename>payment_update.php</filename>
+		<filename>router.php</filename>
+		<filename>index.html</filename>
+		<folder>controllers</folder>
+		<folder>models</folder>
+		<folder>views</folder>
+</files>
+
+<media folder="media" destination="com_rentalotplus">
+		<folder>css</folder>
+		<folder>js</folder>
+		<folder>icons</folder>
+		<folder>images</folder>
+	</media>
+
+<administration>
+	<menu>RentalotPlus</menu>
+	<submenu>
+		<menu controller="booking">COM_RENTALOTPLUS_BOOKINGS</menu>
+		<menu controller="price">COM_RENTALOTPLUS_PRICES</menu>
+		<menu controller="enquiry">COM_RENTALOTPLUS_ENQUIRIES</menu>
+		<menu controller="sync">COM_RENTALOTPLUS_BOOK_SYNC</menu>
+		<menu controller="report">COM_RENTALOTPLUS_REPORTS</menu>
+		<menu controller="config">COM_RENTALOTPLUS_CONFIGURATION</menu>
+		<menu controller="log">COM_RENTALOTPLUS_SYSTEM_LOG</menu>
+		<menu controller="impex">COM_RENTALOTPLUS_IMPORT_EXPORT</menu>
+		<menu controller="about">COM_RENTALOTPLUS_ABOUT</menu>
+	</submenu>
+
+	<files folder="admin">
+		<filename>rentalotplus.php</filename>
+		<filename>config.xml</filename>
+		<filename>index.html</filename>
+		<folder>controllers</folder>
+		<folder>models</folder>
+		<folder>forms_j4</folder>
+		<folder>fields</folder>
+		<folder>tables</folder>
+		<folder>views</folder>
+		<folder>helpers</folder>
+		<folder>assets</folder>
+    	<folder>language</folder>
+	</files>
+	
+</administration>
+
+<updateservers>
+    <server type="extension" priority="2" name="Rentalot Plus Component"><![CDATA[https://www.lesarbresdesign.info/jupdate?product=rentalotplus]]></server>
+</updateservers>
+
+</extension>

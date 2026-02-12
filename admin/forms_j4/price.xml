@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="id" type="hidden" />
+        <field name="published" type="radio" default="1" label="JPUBLISHED" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="unit_id" type="sql" query="SELECT `id` AS `value`,`unit_name` AS `unit_id` FROM `#__rentalot_plus_units` ORDER BY `ordering`" label="COM_RENTALOTPLUS_UNIT" default="0" />
+		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_ARRIVAL_DATE" default="" />
+		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_DEPARTURE_DATE" default="" />
+		<field name="advertised_price" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_PRICE" default="" filter="float" />
+        <field name="discountable" type="radio" default="1" label="COM_RENTALOTPLUS_DISCOUNTABLE" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="comment" type="text" label="COM_RENTALOTPLUS_COMMENT" default="" />
+   	</fieldset>    
+</form>

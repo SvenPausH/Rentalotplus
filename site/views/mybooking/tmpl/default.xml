@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<metadata>
+<layout title="COM_RENTALOTPLUS_VIEW_MYBOOKING">
+	<message>COM_RENTALOTPLUS_VIEW_MYBOOKING_DESC</message>
+</layout>
+
+<fields name="params">
+<fieldset name="basic">
+
+	<field name="page_hdr" type="text" class="input-xlarge" default="" label="COM_RENTALOTPLUS_P_PAGE_TITLE_LABEL" description="COM_RENTALOTPLUS_P_PAGE_TITLE_LABEL" />
+
+    <field name="top_text" label="COM_RENTALOTPLUS_P_TEXT_ABOVE_LABEL" type="editor" rows="10" cols="100" height="250"
+        filter="safehtml" buttons="true" hide="pagebreak,article,module,menu,contact,readmore"
+	    description="COM_RENTALOTPLUS_P_TEXT_ABOVE_DESC" />            
+
+    <field name="bottom_text" label="COM_RENTALOTPLUS_P_TEXT_BELOW_LABEL" type="editor" rows="10" cols="100" height="250"
+        filter="safehtml" buttons="true" hide="pagebreak,article,module,menu,contact,readmore"
+	    description="COM_RENTALOTPLUS_P_TEXT_BELOW_DESC" />       
+
+</fieldset>
+</fields>
+</metadata>

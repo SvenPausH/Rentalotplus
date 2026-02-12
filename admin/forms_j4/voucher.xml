@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="description" type="text" label="JGLOBAL_DESCRIPTION" />
+		<field name="voucher_code" type="text" label="COM_RENTALOTPLUS_CODE" />
+		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_START_DATE" />
+		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_END_DATE" />
+        <field name="voucher_type" type="list" default="0" label="COM_RENTALOTPLUS_VOUCHER_TYPE" >
+            <option value="0">COM_RENTALOTPLUS_PERCENT</option>
+            <option value="1">COM_RENTALOTPLUS_FIXED_AMOUNT</option>
+        </field>
+		<field name="amount" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_AMOUNT" />
+		<field name="max_uses" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_VOUCHER_MAX_USES" description="COM_RENTALOTPLUS_MAX_AVAIL_DESC" default="0" />
+		<field name="times_used" type="text" label="COM_RENTALOTPLUS_VOUCHER_TIMES_USED" disabled="true" />
+   	</fieldset>
+
+</form>
