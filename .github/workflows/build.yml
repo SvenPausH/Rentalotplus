@@ -32,14 +32,14 @@ jobs:
       - name: Create ZIP package
         run: |
           cd package
-          zip -r ../com_rentalot_plus_${{ steps.get_version.outputs.version }}.zip com_rentalot_plus_${{ steps.get_version.outputs.version }}
+          zip -r ../com_rentalotplus_${{ steps.get_version.outputs.version }}.zip com_rentalot_plus_${{ steps.get_version.outputs.version }}
           cd ..
       
       - name: Create Release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v1
         with:
-          files: com_rentalot_plus_${{ steps.get_version.outputs.version }}.zip
+          files: com_rentalotplus_${{ steps.get_version.outputs.version }}.zip
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -48,26 +48,26 @@ jobs:
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v3
         with:
-          name: com_rentalot_plus_${{ steps.get_version.outputs.version }}
-          path: com_rentalot_plus_${{ steps.get_version.outputs.version }}.zip
-```
+          name: com_rentalotplus_${{ steps.get_version.outputs.version }}
+          path: com_rentalotplus_${{ steps.get_version.outputs.version }}.zip
+#```
 
-Die Workflow-Datei erstellt genau die Struktur, die du beschrieben hast:
-- `admin/` → wird von Joomla nach `/administrator/components/com_rentalotplus/` installiert
-- `media/` → wird nach `/media/com_rentalotplus/` installiert  
-- `site/` → wird nach `/components/com_rentalotplus/` installiert
+#Die Workflow-Datei erstellt genau die Struktur, die du beschrieben hast:
+#- `admin/` → wird von Joomla nach `/administrator/components/com_rentalotplus/` installiert
+#- `media/` → wird nach `/media/com_rentalotplus/` installiert  
+#- `site/` → wird nach `/components/com_rentalotplus/` installiert
 
-Das `rentalot.xml` Manifest definiert diese Zuordnungen. 
+#Das `rentalot.xml` Manifest definiert diese Zuordnungen. 
 
-**Dein Git-Repository sollte also folgende Struktur haben:**
-```
-/admin          # Backend-Dateien
-/media          # CSS, JS, Bilder
-/site           # Frontend-Dateien
-install.php     # Installationsskript
-rentalot.xml    # Manifest
-README.md
-.gitignore
-/.github
-  /workflows
-    build.yml
+#**Dein Git-Repository sollte also folgende Struktur haben:**
+#```
+#/admin          # Backend-Dateien
+#/media          # CSS, JS, Bilder
+#/site           # Frontend-Dateien
+#install.php     # Installationsskript
+#rentalot.xml    # Manifest
+#README.md
+#.gitignore
+#/.github
+#  /workflows
+#    build.yml
