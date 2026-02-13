@@ -108,9 +108,13 @@ static function make_date_field($config_data, $field_type, $date_value, $instanc
 //---------------------------------------------------------------------------------------------
 // Make a date picker field for the BACK END
 //
-static function make_calendar_field($date_value, $field_name, $date_format, $extra_class='')
+static function make_calendar_field($date_value, $field_name, $date_format, $extra_class='', $first_day=null)
 {
-	self::init_jQuery_datepicker('blue', '', $date_format, 0, 14, false);
+    // Wenn kein first_day übergeben wurde, aus Komponenten-Config holen
+    if ($first_day === null) {
+		$first_day = (int)LARP_Util::get_config_value('daily_startday');
+    }	
+	self::init_jQuery_datepicker('blue', '', $date_format, $first_day, 14, false);
 	$class = 'rp-date-picker form-control lad-input-inline '.$extra_class;
     $html = '<input type="text" name="'.$field_name.'" id="'.$field_name.'" value="'.$date_value.'" autocomplete="off" class="'.$class.'">';
     return $html;
