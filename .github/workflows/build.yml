@@ -26,7 +26,7 @@ jobs:
       
       - name: Create package directory
         run: |
-          mkdir -p package/com_rentalot_plus_${{ steps.get_version.outputs.version }}
+          mkdir -p package/com_rentalotplus_${{ steps.get_version.outputs.version }}
           cp -r admin media site install.php rentalotplus.xml package/com_rentalot_plus_${{ steps.get_version.outputs.version }}/
       
       - name: Create ZIP package
