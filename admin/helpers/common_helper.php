@@ -1364,4 +1364,43 @@ static function getUser()
 	return $user;
 }
 
+// Hole gebuchte Daten für ein bestimmtes Objekt
+static function get_booked_dates($property_id, $start_date = null, $end_date = null)
+{
+    $db = Factory::getDbo();
+    $query = $db->getQuery(true);
+    
+    // Wenn kein Datumsbereich angegeben, hole nächste 12 Monate
+    if (!$start_date) {
+        $start_date = date('Y-m-d');
+    }
+    if (!$end_date) {
+        $end_date = date('Y-m-d', strtotime('+12 months'));
+    }
+    
+    $query->select('DATE(b.date_from) as date_from, DATE(b.date_to) as date_to')
+          ->from($db->quoteName('#__rentalotplus_bookings', 'b'))
+          ->where($db->quoteName('b.property_id') . ' = ' . (int)$property_id)
+          ->where($db->quoteName('b.date_to') . ' >= ' . $db->quote($start_date))
+          ->where($db->quoteName('b.date_from') . ' <= ' . $db->quote($end_date))
+          ->where($db->quoteName('b.status') . ' IN (1, 2)'); // Nur aktive Buchungen
+    
+    $db->setQuery($query);
+    $bookings = $db->loadObjectList();
+    
+    // Erstelle Array mit allen gebuchten Einzeltagen
+    $booked_dates = array();
+    foreach ($bookings as $booking) {
+        $current = strtotime($booking->date_from);
+        $end = strtotime($booking->date_to);
+        
+        while ($current <= $end) {
+            $booked_dates[] = date('Y-m-d', $current);
+            $current = strtotime('+1 day', $current);
+        }
+    }
+    
+    return array_unique($booked_dates);
+}
+
 }

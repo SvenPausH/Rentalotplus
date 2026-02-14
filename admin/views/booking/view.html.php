@@ -52,8 +52,10 @@ function display($tpl = NULL)
 	$search = $app->getUserStateFromRequest(LARP_COMPONENT.'.search','search','','string');
 	$bookingStateFilterList = LARP_admin::bookingStateFilterList();
 	$state_filter_html = LARP_admin::make_list('booking_filter_b_state', $filter_b_state, $bookingStateFilterList, 'ladj-change-submit');
-	$start_date_html   = LARP_date_picker::make_calendar_field($filter_start_date, 'booking_filter_start_date', $this->config_data->admin_date_format_input);
-	$end_date_html     = LARP_date_picker::make_calendar_field($filter_end_date, 'booking_filter_end_date', $this->config_data->admin_date_format_input);
+	$start_date_html   = LARP_date_picker::make_calendar_field($filter_start_date, 'booking_filter_start_date', $this->config_data->admin_date_format_input, '', null, 'arrival');
+    $end_date_html     = LARP_date_picker::make_calendar_field($filter_end_date, 'booking_filter_end_date', $this->config_data->admin_date_format_input, '', null, 'departure');
+	//$start_date_html   = LARP_date_picker::make_calendar_field($filter_start_date, 'booking_filter_start_date', $this->config_data->admin_date_format_input);
+	//$end_date_html     = LARP_date_picker::make_calendar_field($filter_end_date, 'booking_filter_end_date', $this->config_data->admin_date_format_input);
 	$unit_filter_html  = LARP_admin::make_list('booking_filter_unit', $filter_unit, $this->unit_list, 'ladj-change-submit');
 	
 // if we only have one unit, don't show the unit selector or the unit column
