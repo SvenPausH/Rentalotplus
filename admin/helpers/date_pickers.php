@@ -10,6 +10,7 @@ defined('_JEXEC') or die('Restricted Access');
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\HTML\HTMLHelper;
 
 define("LARP_DATEFROM", 0);					// make a datefrom field
@@ -37,35 +38,39 @@ class LARP_date_picker
 //---------------------------------------------------------------------------------------------
 // Load the JQuery date picker on the back end or the front end
 //
-static function init_jQuery_datepicker($theme, $instance, $date_format, $startday, $date_picker_size, $mindate)
+static function init_jQuery_datepicker($theme, $instance, $date_format, $startday, $date_picker_size, $mindate, $field_type='arrival')
 {
-     static $date_picker_loaded;
-    if (isset($date_picker_loaded)) {
-        error_log("Datepicker already loaded - skipping");  // DEBUG
+    static $date_picker_loaded;
+    if (isset($date_picker_loaded))
         return;
-    }
-    error_log("Loading datepicker with theme: $theme");  // DEBUG
     $date_picker_loaded = true;
     
-    $document = Factory::getDocument();
+    $app = Factory::getApplication();
+    $document = Factory::getDocument();  // <- Direkt so!
     $doc_type = $document->getType();
+    
     if ($doc_type == 'raw')
         return;
     
-    // Load CSS
+    // WebAssetManager (Joomla 4+)
+    $wa = $document->getWebAssetManager();
+    
+   // Load CSS - alte Methode, funktioniert stabil
     $css_url = LARP_SITE_ASSETS_URL.'js/jquery/themes/jquery-ui.structure.css';
     $document->addStyleSheet($css_url);
     $css_url = LARP_SITE_ASSETS_URL.'js/jquery/themes/'.$theme.'/jquery-ui.theme.css';
     $document->addStyleSheet($css_url);
     
     // Load jQuery and jQuery datepicker Javascript
-    $no_of_months = 1; //$date_picker_size;
+    $no_of_months = 1;
     $show_button_panel = false;
-    HTMLHelper::_('jquery.framework');
-    $document->addScript(LARP_SITE_ASSETS_URL.'js/jquery/jquery.ui.core.min.js');
-    $document->addScript(LARP_SITE_ASSETS_URL.'js/jquery/jquery.ui.datepicker.min.js?v=1.12.1');
     
-    // Date format für JavaScript
+    HTMLHelper::_('jquery.framework');
+    
+    $wa->registerAndUseScript('jquery-ui-core', LARP_SITE_ASSETS_URL.'js/jquery/jquery.ui.core.min.js', [], ['defer' => false], ['jquery']);
+    $wa->registerAndUseScript('jquery-ui-datepicker', LARP_SITE_ASSETS_URL.'js/jquery/jquery.ui.datepicker.min.js?v=1.12.1', [], ['defer' => false], ['jquery-ui-core']);
+    
+    // Date format
     $date_format_string = constant("JS_DATE_FORMAT_".$date_format);
     
     $options = array(
@@ -85,23 +90,28 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
         $options['minDate'] = 0;
     
     $json_options = json_encode($options);
+    
+    // JSON-Optionen - bleibt als addCustomTag für Kompatibilität
     $document->addCustomTag('<script type="application/json" id="rp-script-date-options">'.$json_options.'</script>');
     
-    // AJAX-Script für gebuchte Daten
-    $token = Factory::getSession()->getFormToken();
+    // Token - kompatibel für Joomla 5/6
+    $session = method_exists($app, 'getSession') ? $app->getSession() : Factory::getSession();
+    $token = $session->getFormToken();
+    
     $script = "
-    <script type='text/javascript'>
-    jQuery(document).ready(function($) {
-        console.log('Rentalot Datepicker Init Start');
-        var rpDateOptions = JSON.parse($('#rp-script-date-options').html());
+    jQuery(document).ready(function(\$) {
+        var rpDateOptions = JSON.parse(\$('#rp-script-date-options').html());
         var bookedDates = [];
-        var bookedRanges = [];  // <- NEU: Speichere Buchungszeiträume
-        var propertyId = $('#unit_id').val() || $('select[name=\"unit_id\"]').val() || 0;
+        var bookedRanges = [];
         
-        console.log('Unit ID:', propertyId);
+        \$('#date_from, #booking_filter_start_date, [name=\"date_from\"], [name*=\"start_date\"]').attr('data-field-type', 'arrival');
+        \$('#date_to, #booking_filter_end_date, [name=\"date_to\"], [name*=\"end_date\"]').attr('data-field-type', 'departure');
+        \$('#date_booked, [name=\"date_booked\"], [name*=\"payment\"]').attr('data-field-type', 'free');
+        
+        var propertyId = \$('#unit_id').val() || \$('select[name=\"unit_id\"]').val() || 0;
         
         if (propertyId > 0) {
-            $.ajax({
+            \$.ajax({
                 url: 'components/com_rentalotplus/ajax_bookings.php',
                 type: 'POST',
                 data: {
@@ -112,13 +122,12 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
                 success: function(response) {
                     if (response.success) {
                         bookedDates = Object.values(response.dates);
-                        bookedRanges = response.ranges || [];  // <- NEU: Hole Ranges
-                        console.log('Booked dates:', bookedDates);
-                        console.log('Booked ranges:', bookedRanges);
+                        bookedRanges = response.ranges || [];
                     }
                     initDatepickers();
                 },
                 error: function(xhr, status, err) {
+                    console.error('AJAX Error:', status, err);
                     initDatepickers();
                 }
             });
@@ -126,83 +135,74 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
             initDatepickers();
         }
         
-		function initDatepickers() {
-			\$('#date_from, #booking_filter_start_date, [name=\"date_from\"], [name*=\"start_date\"]').attr('data-field-type', 'arrival');
-			\$('#date_to, #booking_filter_end_date, [name=\"date_to\"], [name*=\"end_date\"]').attr('data-field-type', 'departure');
-			\$('#date_booked, [name=\"date_booked\"], [name*=\"payment\"]').attr('data-field-type', 'free');
-
-			\$('.rp-date-picker').datepicker('destroy');
-			rpDateOptions.numberOfMonths = 1;
-			rpDateOptions.showButtonPanel = false;
-			
-			\$('.rp-date-picker').each(function() {
-				var \$field = \$(this);
-				var fieldType = \$field.data('field-type') || 'arrival';
-				var options = $.extend({}, rpDateOptions);
-				
-				// NEU: Für Abreise-Felder
-				if (fieldType === 'departure') {
-					var fieldName = \$field.attr('name');
-					var fieldId = \$field.attr('id');
-					
-					// Finde das zugehörige Anreise-Feld
-					var arrivalFieldName = fieldName.replace('end_date', 'start_date').replace('date_to', 'date_from');
-					var \$arrivalField = \$('[name=\"' + arrivalFieldName + '\"]');
-					
-					if (\$arrivalField.length) {
-						// Wenn Anreise-Feld einen Wert hat, nutze diesen
-						var arrivalDate = \$arrivalField.datepicker('getDate');
-						if (arrivalDate) {
-							options.defaultDate = arrivalDate;
-							options.minDate = arrivalDate;
-						}
-						
-						// Update Abreise-Picker wenn Anreise geändert wird
-						\$arrivalField.on('change', function() {
-							var newArrivalDate = \$(this).datepicker('getDate');
-							if (newArrivalDate) {
-								\$field.datepicker('option', 'defaultDate', newArrivalDate);
-								\$field.datepicker('option', 'minDate', newArrivalDate);
-							}
-						});
-					}
-				}
-				
-				options.beforeShowDay = function(date) {
-					var dateString = \$.datepicker.formatDate('yy-mm-dd', date);
-					
-					var isBlocked = false;
-					for (var i = 0; i < bookedRanges.length; i++) {
-						var range = bookedRanges[i];
-						var checkIn = range.check_in;
-						var checkOut = range.check_out;
-						
-						if (fieldType === 'arrival') {
-							if (dateString > checkIn && dateString < checkOut) {
-								isBlocked = true;
-								break;
-							}
-						} else if (fieldType === 'departure') {
-							if (dateString > checkIn && dateString < checkOut) {
-								isBlocked = true;
-								break;
-							}
-						}
-					}
-					
-					if (isBlocked) {
-						return [false, 'booked-date ui-state-disabled', 'Bereits gebucht'];
-					}
-					return [true, '', ''];
-				};
-				
-				\$field.datepicker(options);
-			});
-		}
-		// end initDatepickers	
+        function initDatepickers() {
+            \$('.rp-date-picker').datepicker('destroy');
+            rpDateOptions.numberOfMonths = 1;
+            rpDateOptions.showButtonPanel = false;
+            
+            \$('.rp-date-picker').each(function() {
+                var \$field = \$(this);
+                var fieldType = \$field.data('field-type') || 'arrival';
+                var options = \$.extend({}, rpDateOptions);
+                
+                if (fieldType === 'departure') {
+                    var fieldName = \$field.attr('name');
+                    var arrivalFieldName = fieldName.replace('end_date', 'start_date').replace('date_to', 'date_from');
+                    var \$arrivalField = \$('[name=\"' + arrivalFieldName + '\"]');
+                    
+                    if (\$arrivalField.length) {
+                        var arrivalDate = \$arrivalField.datepicker('getDate');
+                        if (arrivalDate) {
+                            options.defaultDate = arrivalDate;
+                            options.minDate = arrivalDate;
+                        }
+                        
+                        \$arrivalField.on('change', function() {
+                            var newArrivalDate = \$(this).datepicker('getDate');
+                            if (newArrivalDate) {
+                                \$field.datepicker('option', 'defaultDate', newArrivalDate);
+                                \$field.datepicker('option', 'minDate', newArrivalDate);
+                            }
+                        });
+                    }
+                }
+                
+                options.beforeShowDay = function(date) {
+                    if (fieldType === 'free') {
+                        return [true, '', ''];
+                    }
+                    
+                    var dateString = \$.datepicker.formatDate('yy-mm-dd', date);
+                    var isBlocked = false;
+                    
+                    for (var i = 0; i < bookedRanges.length; i++) {
+                        var range = bookedRanges[i];
+                        var checkIn = range.check_in;
+                        var checkOut = range.check_out;
+                        
+                        if (fieldType === 'arrival' && dateString > checkIn && dateString < checkOut) {
+                            isBlocked = true;
+                            break;
+                        } else if (fieldType === 'departure' && dateString > checkIn && dateString < checkOut) {
+                            isBlocked = true;
+                            break;
+                        }
+                    }
+                    
+                    if (isBlocked) {
+                        return [false, 'booked-date ui-state-disabled', 'Bereits gebucht'];
+                    }
+                    return [true, '', ''];
+                };
+                
+                \$field.datepicker(options);
+            });
+        }
     });
-    </script>
+    ";
     
+    // CSS bleibt inline
+    $style = "
     <style>
     .booked-date {
         background-color: #ffcccc !important;
@@ -211,7 +211,8 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
     </style>
     ";
     
-    $document->addCustomTag($script);
+    $wa->addInlineScript($script);
+    $document->addCustomTag($style);
 }
 
 //---------------------------------------------------------------------------------------------
