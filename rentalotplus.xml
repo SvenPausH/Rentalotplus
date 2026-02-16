@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="component" version="3.10.0" method="upgrade">
 	<name>Rentalot Plus</name>
-	<creationDate>23 August 2024</creationDate>
-	<author>Les Arbres Design</author>
-	<copyright>Les Arbres Design 2009-2024</copyright>
+	<creationDate>16.02.26</creationDate>
+	<author>Sven (fork of original by Chris Wessels)</author>
+	<copyright>Sven</copyright>
 	<license>GNU/GPL</license>
-	<authorUrl>www.lesarbresdesign.info</authorUrl>
+	<authorUrl>https://github.com/SvenPausH/Rentalotplus</authorUrl>
 	<version>22.01</version>
 	<description>Rental management system for small businesses</description>
 
@@ -71,8 +71,12 @@
 	
 </administration>
 
+<!-- Update Server temporarily disabled - manual updates via GitHub Releases
 <updateservers>
-    <server type="extension" priority="2" name="Rentalot Plus Component"><![CDATA[https://www.lesarbresdesign.info/jupdate?product=rentalotplus]]></server>
+    <server type="extension" priority="1" name="Rentalotplus Updates">
+        https://github.com/SvenPausH/Rentalotplus/releases/latest
+    </server>
 </updateservers>
+-->
 
 </extension>

@@ -69,128 +69,150 @@ class com_rentalotplusInstallerScript
         $this->initialRefresh();
     }
 
-    /**
-     * Creates the Stored Procedure for cache refresh
-     */
-    private function createStoredProcedure()
-    {
-        $db = Factory::getDbo();
-        
-        // Drop if exists
-        try {
-            $db->setQuery("DROP PROCEDURE IF EXISTS rentalot_plus_sp_refresh_cal");
-            $db->execute();
-        } catch (Exception $e) {
-            // Ignore if not exists
-        }
-        
-        // Create Procedure
-        $sql = "
-        CREATE PROCEDURE rentalot_plus_sp_refresh_cal()
-        MODIFIES SQL DATA
-        DETERMINISTIC
-        BEGIN
-            TRUNCATE TABLE " . $db->quoteName('#__rentalot_plus_cal') . ";
-            
-            INSERT INTO " . $db->quoteName('#__rentalot_plus_cal') . " 
-            (date_from, date_to, week_number, formatted_date_from, formatted_date_to, 
-             unit_id, price, comment, state, last_updated)
-            SELECT DISTINCT
-                P1.date_from,
-                P1.date_to,
-                WEEK(DATE_ADD(P1.date_from, INTERVAL 0 DAY), 3) as week_number,
-                DATE_FORMAT(P1.date_from, '%d.%m.%Y') as formatted_date_from, 
-                DATE_FORMAT(P1.date_to, '%d.%m.%Y') as formatted_date_to, 
-                P1.unit_id, 
-                P1.advertised_price * 1 as price, 
-                P1.comment, 
-                B1.state,
-                NOW() as last_updated
-            FROM " . $db->quoteName('#__rentalot_plus_prices') . " as P1 
-            LEFT OUTER JOIN (
-                SELECT 
-                    P.date_from, 
-                    P.date_to, 
-                    P.advertised_price, 
-                    B.state, 
-                    B.unit_id
-                FROM " . $db->quoteName('#__rentalot_plus_prices') . " as P
-                INNER JOIN " . $db->quoteName('#__rentalot_plus_bookings') . " as B
-                    ON P.unit_id = B.unit_id 
-                    AND (
-                        (P.date_from <= B.date_from AND P.date_to > B.date_from)
-                        OR (P.date_from < B.date_to AND P.date_to >= B.date_to)
-                        OR (P.date_from >= B.date_from AND P.date_to <= B.date_to)
-                    )
-                    AND B.state NOT IN (2, 9)
-            ) as B1
-                ON P1.date_from = B1.date_from 
-                AND P1.unit_id = B1.unit_id
-            WHERE P1.date_to >= CURDATE() 
-              AND P1.date_to <= '3000-12-31' 
-              AND P1.published = 1 
-            ORDER BY P1.date_from;
-        END
-        ";
-        
-        try {
-            $db->setQuery($sql);
-            $db->execute();
-            Factory::getApplication()->enqueueMessage(
-                Text::_('Stored Procedure "rentalot_plus_sp_refresh_cal" wurde erfolgreich erstellt.'),
-                'message'
-            );
-        } catch (Exception $e) {
-            Factory::getApplication()->enqueueMessage(
-                Text::sprintf('Fehler beim Erstellen der Stored Procedure: %s', $e->getMessage()),
-                'warning'
-            );
-        }
+/**
+ * Creates the Stored Procedure for cache refresh
+ */
+private function createStoredProcedure()
+{
+    $db = Factory::getDbo();
+    
+    // Drop if exists
+    try {
+        $db->setQuery("DROP PROCEDURE IF EXISTS rentalot_plus_sp_refresh_cal");
+        $db->execute();
+    } catch (Exception $e) {
+        // Ignore if not exists
     }
+    
+    // Get connection for multi_query (bypass PDO prepared statements)
+    $connection = $db->getConnection();
+    
+    // Create Procedure - direkt als String OHNE quoteName für Procedure-Body
+    $sql = "
+    CREATE PROCEDURE rentalot_plus_sp_refresh_cal()
+    MODIFIES SQL DATA
+    DETERMINISTIC
+    BEGIN
+        TRUNCATE TABLE `" . $db->getPrefix() . "rentalot_plus_cal`;
+        
+        INSERT INTO `" . $db->getPrefix() . "rentalot_plus_cal` 
+        (date_from, date_to, week_number, formatted_date_from, formatted_date_to, 
+         unit_id, price, comment, state, last_updated)
+        SELECT DISTINCT
+            P1.date_from,
+            P1.date_to,
+            WEEK(DATE_ADD(P1.date_from, INTERVAL 0 DAY), 3) as week_number,
+            DATE_FORMAT(P1.date_from, '%d.%m.%Y') as formatted_date_from, 
+            DATE_FORMAT(P1.date_to, '%d.%m.%Y') as formatted_date_to, 
+            P1.unit_id, 
+            P1.advertised_price * 1 as price, 
+            P1.comment, 
+            B1.state,
+            NOW() as last_updated
+        FROM `" . $db->getPrefix() . "rentalot_plus_prices` as P1 
+        LEFT OUTER JOIN (
+            SELECT 
+                P.date_from, 
+                P.date_to, 
+                P.advertised_price, 
+                B.state, 
+                B.unit_id
+            FROM `" . $db->getPrefix() . "rentalot_plus_prices` as P
+            INNER JOIN `" . $db->getPrefix() . "rentalot_plus_bookings` as B
+                ON P.unit_id = B.unit_id 
+                AND (
+                    (P.date_from <= B.date_from AND P.date_to > B.date_from)
+                    OR (P.date_from < B.date_to AND P.date_to >= B.date_to)
+                    OR (P.date_from >= B.date_from AND P.date_to <= B.date_to)
+                )
+                AND B.state NOT IN (2, 9)
+        ) as B1
+            ON P1.date_from = B1.date_from 
+            AND P1.unit_id = B1.unit_id
+        WHERE P1.date_to >= CURDATE() 
+          AND P1.date_to <= '3000-12-31' 
+          AND P1.published = 1 
+        ORDER BY P1.date_from;
+    END
+    ";
+    
+    try {
+        // Nutze mysqli direkt statt PDO
+        if ($connection instanceof mysqli) {
+            $result = $connection->query($sql);
+            if (!$result) {
+                throw new Exception($connection->error);
+            }
+        } else {
+            // Fallback für PDO - versuche exec
+            $connection->exec($sql);
+        }
+        
+        Factory::getApplication()->enqueueMessage(
+            Text::_('Stored Procedure "rentalot_plus_sp_refresh_cal" wurde erfolgreich erstellt.'),
+            'message'
+        );
+    } catch (Exception $e) {
+        Factory::getApplication()->enqueueMessage(
+            Text::sprintf('Fehler beim Erstellen der Stored Procedure: %s', $e->getMessage()),
+            'warning'
+        );
+    }
+}
 
-    /**
-     * Creates MySQL Event for automatic cache refresh
-     */
-    private function createEvent()
-    {
-        $db = Factory::getDbo();
-        
-        // Drop if exists
-        try {
-            $db->setQuery("DROP EVENT IF EXISTS rentalot_plus_evt_refresh_cal");
-            $db->execute();
-        } catch (Exception $e) {
-            // Ignore
-        }
-        
-        // Create Event
-        $sql = "
-        CREATE EVENT IF NOT EXISTS rentalot_plus_evt_refresh_cal
-        ON SCHEDULE EVERY 60 MINUTE 
-        STARTS CURRENT_TIMESTAMP
-        ON COMPLETION PRESERVE
-        ENABLE 
-        DO CALL rentalot_plus_sp_refresh_cal()
-        ";
-        
-        try {
-            $db->setQuery($sql);
-            $db->execute();
-            Factory::getApplication()->enqueueMessage(
-                Text::_('MySQL Event "rentalot_plus_evt_refresh_cal" wurde erfolgreich erstellt. Cache wird alle 60 Minuten aktualisiert.'),
-                'message'
-            );
-        } catch (Exception $e) {
-            Factory::getApplication()->enqueueMessage(
-                Text::sprintf('Fehler beim Erstellen des Events: %s', $e->getMessage()),
-                'warning'
-            );
-            Factory::getApplication()->enqueueMessage(
-                Text::_('Hinweis: Der Event Scheduler muss in MySQL aktiviert sein: SET GLOBAL event_scheduler = ON;'),
-                'info'
-            );
-        }
+/**
+ * Creates MySQL Event for automatic cache refresh
+ */
+private function createEvent()
+{
+    $db = Factory::getDbo();
+    
+    // Drop if exists
+    try {
+        $db->setQuery("DROP EVENT IF EXISTS rentalot_plus_evt_refresh_cal");
+        $db->execute();
+    } catch (Exception $e) {
+        // Ignore
     }
+    
+    // Get connection
+    $connection = $db->getConnection();
+    
+    // Create Event
+    $sql = "
+    CREATE EVENT IF NOT EXISTS rentalot_plus_evt_refresh_cal
+    ON SCHEDULE EVERY 60 MINUTE 
+    STARTS CURRENT_TIMESTAMP
+    ON COMPLETION PRESERVE
+    ENABLE 
+    DO CALL rentalot_plus_sp_refresh_cal()
+    ";
+    
+    try {
+        if ($connection instanceof mysqli) {
+            $result = $connection->query($sql);
+            if (!$result) {
+                throw new Exception($connection->error);
+            }
+        } else {
+            $connection->exec($sql);
+        }
+        
+        Factory::getApplication()->enqueueMessage(
+            Text::_('MySQL Event "rentalot_plus_evt_refresh_cal" wurde erfolgreich erstellt. Cache wird alle 60 Minuten aktualisiert.'),
+            'message'
+        );
+    } catch (Exception $e) {
+        Factory::getApplication()->enqueueMessage(
+            Text::sprintf('Fehler beim Erstellen des Events: %s', $e->getMessage()),
+            'warning'
+        );
+        Factory::getApplication()->enqueueMessage(
+            Text::_('Hinweis: Der Event Scheduler muss in MySQL aktiviert sein: SET GLOBAL event_scheduler = ON;'),
+            'info'
+        );
+    }
+}
 
     /**
      * Initial cache table population
