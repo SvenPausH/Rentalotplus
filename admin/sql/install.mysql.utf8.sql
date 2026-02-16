@@ -12,11 +12,10 @@ CREATE TABLE IF NOT EXISTS `#__rentalot_plus_cal` (
   `comment` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT 'Kommentar',
   `state` TINYINT DEFAULT NULL COMMENT 'Buchungsstatus',
   `last_updated` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Letztes Update',
-  INDEX `idx_unit_date` (`unit_id`, `date_from`),
-  INDEX `idx_dates` (`date_from`, `date_to`),
-  INDEX `idx_state` (`state`)
+  INDEX idx_unit_date (unit_id, date_from),
+  INDEX idx_dates (date_from, date_to),
+  INDEX idx_state (state)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Cache-Tabelle für Kalenderansicht';
 
 -- Initiales Befüllen der Tabelle
 -- (Wird durch Stored Procedure bei Installation ausgeführt)
-
