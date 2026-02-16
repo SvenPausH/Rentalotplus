@@ -75,17 +75,25 @@ class com_rentalotplusInstallerScript
 private function createStoredProcedure()
 {
     $db = Factory::getDbo();
+	$connection = $db->getConnection();
     
-    // Drop if exists
+    // Drop if exists - mit direkter Connection
     try {
-        $db->setQuery("DROP PROCEDURE IF EXISTS rentalot_plus_sp_refresh_cal");
-        $db->execute();
+        if ($connection instanceof mysqli) {
+            $connection->query("DROP PROCEDURE IF EXISTS rentalot_plus_sp_refresh_cal");
+        } else {
+            $db->setQuery("DROP PROCEDURE IF EXISTS rentalot_plus_sp_refresh_cal");
+            $db->execute();
+        }
     } catch (Exception $e) {
-        // Ignore if not exists
+        // Ignore
     }
     
+    // Kurz warten (MySQL kann manchmal langsam sein)
+    usleep(100000); // 0.1 Sekunden
+	    
     // Get connection for multi_query (bypass PDO prepared statements)
-    $connection = $db->getConnection();
+    //$connection = $db->getConnection();
     
     // Create Procedure - direkt als String OHNE quoteName für Procedure-Body
     $sql = "
