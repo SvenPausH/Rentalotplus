@@ -8,7 +8,19 @@
 	<authorUrl>www.lesarbresdesign.info</authorUrl>
 	<version>22.01</version>
 	<description>Rental management system for small businesses</description>
- 
+
+<install>
+    <sql>
+        <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+    </sql>
+</install>
+
+<uninstall>
+    <sql>
+        <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+    </sql>
+</uninstall>
+
 <scriptfile>install.php</scriptfile>
         
 <files folder="site">

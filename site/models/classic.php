@@ -40,8 +40,8 @@ function getData($unit_id, $date_from, $date_to, $date_format, $week_number_opti
 // get prices and availability
 // v4.15: added unit_id to outer query to improve performance
 // SP STATE_ENQUIRIES
-	
-	$query = "SELECT * FROM `jos_rentalot_plus_cal` order by date_from ";
+	// v0.22.05 Alte Abfrage ist langsam deshalb über eine extra Tabelle die regelmäßig neu generiert wird.
+	$query = "SELECT * FROM `#__rentalot_plus_cal` order by date_from ";
 /*
 	$query = "SELECT DISTINCT(date_format(P1.`date_from`, '%Y-%m-%d')) as `date_from`, date_format(P1.`date_to`, '%Y-%m-%d') as `date_to`, 
 					 WEEK(DATE_ADD(P1.`date_from`, INTERVAL ".$day_offset." DAY), ".$week_number_option.") as `week_number`,
