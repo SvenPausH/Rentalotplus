@@ -2,8 +2,8 @@
 /********************************************************************
 Product		: Rentalot Plus
 Date        : 19 February 2024
-Copyright	: Les Arbres Design 2009-2024
-Contact		: https://www.lesarbresdesign.info
+Copyright   : Sven (fork of original by Chris)
+Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted Access');
@@ -173,7 +173,7 @@ define("DAILY_STATS_1_YEAR", 20);
 define("DAILY_STATS_2_YEAR", 30);
 define("DAILY_STATS_FOREVER", 100);
 
-define("LARP_PLOTALOT_LINK", "https://www.lesarbresdesign.info/extensions/plotalot");
+define("LARP_PLOTALOT_LINK", "about:blank");
 
 // Availability flags
 

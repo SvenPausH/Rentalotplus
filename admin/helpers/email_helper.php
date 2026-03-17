@@ -2,8 +2,8 @@
 /********************************************************************
 Product		: Rentalot Plus
 Date        : 12 April 2024
-Copyright	: Les Arbres Design 2009-2024
-Contact		: https://www.lesarbresdesign.info
+Copyright   : Sven (fork of original by Chris)
+Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted Access');

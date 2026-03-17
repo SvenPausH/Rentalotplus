@@ -2,8 +2,8 @@
 /********************************************************************
 Product		: Rentalot Plus
 Date        : 28 December 2023
-Copyright	: Les Arbres Design 2009-2023
-Contact		: https://www.lesarbresdesign.info
+Copyright   : Sven (fork of original by Chris)
+Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted access');
@@ -47,9 +47,10 @@ function display($tpl = null)
 	$about['current_version'] = LARP_Util::getComponentVersion();
     $about['latest_version'] = $this->latest_version;
 	$about['reference'] = 'rentalotplus';
-	$about['link_version'] = "https://www.lesarbresdesign.info/version-history/rentalot-plus";
-	$about['link_doc'] = "https://www.lesarbresdesign.info/extensions/rentalot-plus/downloads";
-	$about['link_rating'] = "https://extensions.joomla.org/extension/vertical-markets/booking-a-reservations/rentalot-plus/";
+	$about['link_version'] = "https://github.com/SvenPausH/Rentalotplus";
+	$about['link_doc'] = "https://github.com/SvenPausH/Rentalotplus";
+	//$about['link_rating'] = "https://extensions.joomla.org/extension/vertical-markets/booking-a-reservations/rentalot-plus/";
+	$about['link_rating'] = "https://github.com/SvenPausH/Rentalotplus";
 	$this->draw_about($about);
 	echo '<p></p>';
 	Form::addFieldPath(LARP_FORM_FIELD_PATH);
@@ -87,13 +88,13 @@ function draw_about($about)
 		echo '<tr><td>'.Text::_($about['prefix'].'_LATEST_VERSION').'</td><td>'.$about['latest_version'].'</td></tr>';
 
 	echo '<tr><td>'.Text::_($about['prefix'].'_HELP_CHECK').'</td>';
-	echo '<td>'.HTMLHelper::link($about['link_version'], 'Les Arbres Design - '.$about['name'], 'target="_blank"').'</td></tr>';
+	echo '<td>'.HTMLHelper::link($about['link_version'], 'RentaLotPlus - '.$about['name'], 'target="_blank"').'</td></tr>';
 
 	echo '<tr><td>'.Text::_($about['prefix'].'_HELP_DOC').'</td>';
-	echo '<td>'.HTMLHelper::link($about['link_doc'], "www.lesarbresdesign.info", 'target="_blank"').'</td></tr>';
+	echo '<td>'.HTMLHelper::link($about['link_doc'], "https://github.com/SvenPausH/Rentalotplus", 'target="_blank"').'</td></tr>';
 
 	echo '<tr><td>'.Text::_($about['prefix'].'_HELP_LES_ARBRES').'</td>';
-	echo '<td>'.HTMLHelper::link("https://www.lesarbresdesign.info/", 'Les Arbres Design', 'target="_blank"').'</td></tr>';
+	echo '<td>'.HTMLHelper::link("https://github.com/SvenPausH/Rentalotplus", 'RentaLotPlus', 'target="_blank"').'</td></tr>';
 		
 	if (!empty($about['extra']))
 		foreach($about['extra'] as $row)
@@ -116,7 +117,7 @@ function get_version($product, $purchase_id)
 		$version_info = file_get_contents($version_file);
 	else
 		{
-		$url = 'https://www.lesarbresdesign.info/jupdate?product='.$product.'&src=about';
+		$url = 'https://github.com/SvenPausH/Rentalotplus/jupdate?product='.$product.'&src=about';
 		if (strlen($purchase_id) == 32)
 			$url .= '&tid='.$purchase_id;
 		try

@@ -2,8 +2,8 @@
 /********************************************************************
 Product		: Rentalot Plus
 Date		: 23 February 2011
-Copyright	: Les Arbres Design 2009-2010
-Contact		: http://extensions.lesarbresdesign.info
+Copyright   : Sven (fork of original by Chris)
+Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted Access');
