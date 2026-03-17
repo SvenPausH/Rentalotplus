@@ -2,8 +2,8 @@
 /********************************************************************
 Product		: Rentalot Plus
 Date        : 19 August 2024
-Copyright	: Les Arbres Design 2009-2024
-Contact		: https://www.lesarbresdesign.info
+Copyright   : Sven (fork of original by Chris)
+Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 This JForm field type is used in Rentalot Plus front end menu items
 *********************************************************************/

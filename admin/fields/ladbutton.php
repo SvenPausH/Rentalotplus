@@ -2,8 +2,8 @@
 /********************************************************************
 Product		: Multiple Products
 Date        : 28 December 2023
-Copyright	: Les Arbres Design 2009-2023
-Contact		: https://www.lesarbresdesign.info
+Copyright   : Sven (fork of original by Chris)
+Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted Access');

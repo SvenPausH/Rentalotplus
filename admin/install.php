@@ -2,8 +2,8 @@
 /********************************************************************
 Product		: RentalotPlus
 Date        : 19 August 2024
-Copyright	: Les Arbres Design 2009-2024
-Contact		: https://www.lesarbresdesign.info
+Copyright   : Sven (fork of original by Chris)
+Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted Access');
@@ -453,14 +453,14 @@ public function postflight($type, $parent)
 
 	if (isset($this->previous_component_version) && version_compare($this->previous_component_version,$component_version,"<"))
 		{
-		$url = 'https://www.lesarbresdesign.info/version-history/rentalot-plus';
+		$url = 'https://github.com/SvenPausH/Rentalotplus';
 		$link = HTMLHelper::link($url, $url, 'target="_blank"');
 		$this->app->enqueueMessage("Rentalot Plus updated to version $component_version. Here's what changed: $link", 'message');
 		$previous_component_major_version = strtok($this->previous_component_version,'.');
 		$current_component_major_version = strtok($component_version,'.');
 		if ($current_component_major_version > $previous_component_major_version)
 			{
-			$url = 'https://www.lesarbresdesign.info/extensions/rentalot-plus/downloads';
+			$url = 'https://github.com/SvenPausH/Rentalotplus';
 			$link = HTMLHelper::link($url, $url, 'target="_blank"');
 			$this->app->enqueueMessage("You just installed a new major version of Rentalot Plus. Please download the Upgrade Guide at $link and check if you need to take any actions.", 'notice');
 			}
