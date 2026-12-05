@@ -258,7 +258,7 @@ define("LARP_BOOKING_SOURCE_ADMIN",      2);	// created by admin
 define("LARP_BOOKING_SOURCE_ONLINE",     3);	// front-end online booking
 define("LARP_BOOKING_SOURCE_ICAL",       4);	// created by iCal import
 
-define("LARP_NAME_REGEX", "/^[ ,.'‘’\-\pL]+$|^$/u");	// name validation regex, \pL is the Unicode character class
+define("LARP_NAME_REGEX", "/^[ ,.'‘’\-\pL]+$|^$/uD");// name validation regex, \pL is the Unicode character class
 
 require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/trace_helper.php'; 	// DO NOT MOVE
 
@@ -670,6 +670,151 @@ static function full_name($salutation, $forenames, $surname, $num_forenames=1)
 	if (!empty($surname))
 		$fullname .= ' '.$surname;
 	return $fullname;
+}
+
+//-------------------------------------------------------------------------------
+// Booked date ranges of a unit (provisional, booked and completed bookings) that have not ended yet.
+// Returns array of array('check_in' => 'YYYY-MM-DD', 'check_out' => 'YYYY-MM-DD'); no personal data.
+//
+static function get_booked_ranges($unit_id, $months_ahead = 36)
+{
+	$unit_id = (int) $unit_id;
+	if ($unit_id <= 0)
+		return array();
+	$db = Factory::getDbo();
+	$query = $db->getQuery(true)
+		->select(array('DATE('.$db->quoteName('date_from').') AS '.$db->quoteName('check_in'),
+			'DATE('.$db->quoteName('date_to').') AS '.$db->quoteName('check_out')))
+		->from($db->quoteName('#__rentalot_plus_bookings'))
+		->where($db->quoteName('unit_id').' = :unit_id')
+		->where($db->quoteName('state').' IN ('.STATE_PROVISIONAL.', '.STATE_BOOKED.', '.STATE_COMPLETED.')')
+		->where($db->quoteName('date_to').' >= CURDATE()')
+		->where($db->quoteName('date_from').' <= DATE_ADD(CURDATE(), INTERVAL '.((int) $months_ahead).' MONTH)')
+		->order($db->quoteName('date_from'))
+		->bind(':unit_id', $unit_id, \Joomla\Database\ParameterType::INTEGER);
+	try
+		{
+		$rows = $db->setQuery($query)->loadAssocList();
+		}
+	catch (\Exception $e)
+		{
+		return array();
+		}
+	return $rows ? $rows : array();
+}
+
+//-------------------------------------------------------------------------------
+// Is the stay from arrival to departure (both YYYY-MM-DD) in conflict with an existing booking of the unit?
+// The departure day of one booking may be the arrival day of the next one.
+//
+static function is_period_booked($unit_id, $date_from, $date_to)
+{
+	$unit_id = (int) $unit_id;
+	if (($unit_id <= 0) || empty($date_from) || empty($date_to))
+		return false;
+	$db = Factory::getDbo();
+	$query = $db->getQuery(true)
+		->select('COUNT(*)')
+		->from($db->quoteName('#__rentalot_plus_bookings'))
+		->where($db->quoteName('unit_id').' = :unit_id')
+		->where($db->quoteName('state').' IN ('.STATE_PROVISIONAL.', '.STATE_BOOKED.', '.STATE_COMPLETED.')')
+		->where('DATE('.$db->quoteName('date_from').') < :date_to')
+		->where('DATE('.$db->quoteName('date_to').') > :date_from')
+		->bind(':unit_id', $unit_id, \Joomla\Database\ParameterType::INTEGER)
+		->bind(':date_to', $date_to)
+		->bind(':date_from', $date_from);
+	try
+		{
+		return ((int) $db->setQuery($query)->loadResult()) > 0;
+		}
+	catch (\Exception $e)
+		{
+		return false;
+		}
+}
+
+//-------------------------------------------------------------------------------
+// Translated text, or a plain fallback if the language key is not available in the current language
+//
+static function text($key, $fallback)
+{
+	$lang = Factory::getApplication()->getLanguage();
+	return $lang->hasKey($key) ? Text::_($key) : $fallback;
+}
+
+//-------------------------------------------------------------------------------
+// Clean a text that was typed or pasted (often copied from HTML e-mails or web pages)
+// - removes invisible characters (zero width space, soft hyphen, byte order mark, ...)
+// - turns special blanks (no-break space, thin space, ...) into normal blanks
+// - single line: collapses repeated blanks and trims both ends
+// - multi line: keeps the line breaks, trims each line and the whole text
+// Zero width joiners, direction marks etc. belong to some scripts (e.g. Persian), so they are only removed from Latin text.
+// The same rules are applied in the browser by rp_clean_value() in com_rentalotplus.js
+//
+static function clean_text($value, $multiline = false)
+{
+	$value = (string) $value;
+	if ($value === '')
+		return '';
+	$value = preg_replace('/[\x{00AD}\x{034F}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180E}\x{200B}\x{2060}-\x{2064}\x{206A}-\x{206F}\x{3164}\x{FE00}-\x{FE0F}\x{FEFF}\x{FFA0}\x{FFF9}-\x{FFFB}]/u', '', $value);
+	if (!preg_match('/\p{L}/u', preg_replace('/\p{Latin}/u', '', $value)))		// only Latin letters (or none)
+		$value = preg_replace('/[\x{061C}\x{200C}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $value);
+	$value = preg_replace('/[\x{00A0}\x{0085}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}]/u', ' ', $value);
+	if ($multiline)
+		{
+		$lines = explode("\n", str_replace(array("\r\n", "\r"), "\n", $value));
+		foreach ($lines as &$line)
+			$line = trim($line, " \t");
+		return trim(implode("\n", $lines));
+		}
+	return trim(preg_replace('/\s+/u', ' ', $value));
+}
+
+//-------------------------------------------------------------------------------
+// Clean an e-mail address: as clean_text(), plus no blanks at all, "Name <a@b.de>" -> "a@b.de",
+// no "mailto:", no surrounding punctuation, and a lower case domain
+//
+static function clean_email($value)
+{
+	$value = self::clean_text($value);
+	if (preg_match('/<([^<>\s]+@[^<>\s]+)>/', $value, $m))
+		$value = $m[1];
+	$value = preg_replace('/^mailto:/i', '', $value);
+	$value = preg_replace('/\s+/u', '', $value);
+	$value = trim($value, ".,;:'\"<>()[]");
+	$at = strrpos($value, '@');
+	if ($at !== false)
+		{
+		$domain = substr($value, $at + 1);
+		$domain = function_exists('mb_strtolower') ? mb_strtolower($domain, 'UTF-8') : strtolower($domain);
+		$value = substr($value, 0, $at + 1).$domain;
+		}
+	return $value;
+}
+
+//-------------------------------------------------------------------------------
+// Clean the contact and free text fields of a booking or enquiry record (object); fields that are not present are skipped
+//
+static function clean_contact_fields($data)
+{
+	foreach (array('salutation','forenames','surname','address1','address2','city','county','postcode','phone_home','phone_mobile',
+		'status_details','booking_ref','voucher_code','udf1','udf2','udf3','udf4','udf5') as $field)
+		if (isset($data->$field))
+			$data->$field = self::clean_text($data->$field);
+	if (isset($data->email))
+		$data->email = self::clean_email($data->email);
+	foreach (array('comments','checkout_details') as $field)
+		if (isset($data->$field))
+			$data->$field = self::clean_text($data->$field, true);
+	return $data;
+}
+
+//-------------------------------------------------------------------------------
+// Escape a value for safe output in HTML (element text and attribute values)
+//
+static function h($value)
+{
+	return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
 //-------------------------------------------------------------------------------

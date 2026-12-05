@@ -39,6 +39,16 @@ function __construct($booking_data, $config_data, $currency_data)
 //
 function calculateTouristTax()
 {
+	// Settings that are missing in the config table (a row only exists once the Tax page was saved with that field):
+	// use neutral values instead of PHP warnings
+	foreach (array('ttax_basis' => 0, 'ttax_adults_free' => 0, 'ttax_children_free' => 0, 'ttax_babies_free' => 0,
+		'ttax_max_nights' => 0, 'ttax_include_tax' => 0, 'ttax_include_extras' => 0,
+		'ttax_booking_rate' => 0, 'ttax_adult_rate' => 0, 'ttax_child_rate' => 0, 'ttax_baby_rate' => 0,
+		'accommodation_tax_rate' => '', 'extras_tax_rate' => '') as $setting => $default)
+		if (!isset($this->config_data->$setting))
+			$this->config_data->$setting = $default;
+	$total = 0;								// stays 0 if the basis is not one of the known ones
+
 	if ($this->config_data->ttax_basis == 0)
 		return 0;
 

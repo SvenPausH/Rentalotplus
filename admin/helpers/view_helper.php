@@ -273,7 +273,8 @@ static function draw_dates($config_data, $context, $instance = '', $class = 'rp_
 
 	$html .= '<div class="'.$class.' rp_field_date1">';
 	$html .= '<label for="datefrom'.$instance.'">'.Text::_($date_info['label_1']).'</label>';
-	$html .= LARP_date_picker::make_date_field($config_data, LARP_DATEFROM, self::escape($context['datefrom_entered']), $instance);
+$unit_id = isset($context['unit_id']) ? (int) $context['unit_id'] : 0;
+	$html .= LARP_date_picker::make_date_field($config_data, LARP_DATEFROM, self::escape($context['datefrom_entered']), $instance, $unit_id);
 	$html .= '</div>';
 	
 	$html .= '<div class="'.$class.' rp_field_date2">';
@@ -288,7 +289,7 @@ static function draw_dates($config_data, $context, $instance = '', $class = 'rp_
 	else
 		{
 		$html .= '<label for="dateto'.$instance.'">'.Text::_($date_info['label_2']).'</label>';
-		$html .= LARP_date_picker::make_date_field($config_data, LARP_DATETO, self::escape($context['dateto_entered']), $instance);
+$html .= LARP_date_picker::make_date_field($config_data, LARP_DATETO, self::escape($context['dateto_entered']), $instance, $unit_id);
 		}
 	$html .= '</div>';
 	
@@ -480,14 +481,16 @@ static function load_assets()
 	$document->addScriptOptions('rp_dps', $date_picker_size);
 	$document->addScriptOptions('rp_enq_url', $enquiry_url);
 	$document->addScriptOptions('rp_book_url', $book_url);
-	$document->addScriptOptions('rp_click_depart', $rp_click_depart);
+$document->addScriptOptions('rp_click_depart', $rp_click_depart);
+	$document->addScriptOptions('rp_booked', array('url' => '?option=com_rentalotplus&controller=check&task=ajax_booked_dates&format=raw&tmpl=component',
+		'label' => Text::_('COM_RENTALOTPLUS_UNAVAILABLE')));
 	Text::script('COM_RENTALOTPLUS_COOKIE_BLOCKED');
 
     HTMLHelper::_('jquery.framework');       // we need jQuery
 	if (LARP_trace::tracing() || (!@file_exists(LARP_SITE_ASSETS_PATH.'js/rp_front.js')))
 		$document->addScript(LARP_SITE_ASSETS_URL.'js/uncompressed-rp_front.js?'.filemtime(LARP_SITE_ASSETS_PATH.'js/uncompressed-rp_front.js'));	
 	else
-		$document->addScript(LARP_SITE_ASSETS_URL.'js/rp_front.js?19.05');
+		$document->addScript(LARP_SITE_ASSETS_URL.'js/rp_front.js?19.06');
 }
 
 // -------------------------------------------------------------------------------

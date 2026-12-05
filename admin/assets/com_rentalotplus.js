@@ -27,7 +27,9 @@ jQuery(document).ready(function() {
     jQuery('.ladj-html-preview').each(lad_html_preview);
     jQuery('.rpj-doc-task').on('click', rp_doc_task);
     jQuery('.rpj-check-toggle').on('click', rp_check_toggle);
-    jQuery('.rpj-price-set-checked').on('click', rp_price_set_checked);
+jQuery('.rpj-price-set-checked').on('click', rp_price_set_checked);
+    jQuery('.rp-clean').on('change blur', rp_clean_field);
+    jQuery('.rp-clean').on('paste', function() { var el = this; setTimeout(function() { rp_clean_field.call(el); }, 0); });
     jQuery('.rpj-booking-search').on('input',rp_booking_search).trigger('input'); // trigger on page load
     jQuery('#category').on('change',rp_template_fields).trigger('change');
     jQuery('.rpj_update').on('keyup', rp_booking_update_totals);
@@ -326,6 +328,48 @@ function rp_hide_by_class(classname)
 function rp_show_by_class(classname)
 {
     jQuery('.'+classname).parents('div[class=\"control-group\"]').show(); // restores the original display property
+}
+
+//-------------------------------------------------------------------------------------
+// Clean text that was typed or pasted into the booking fields (same rules as LARP_Util::clean_text() on the server)
+// - removes invisible characters that are often copied from HTML e-mails
+// - turns special blanks into normal ones, collapses repeated blanks, trims both ends
+// - e-mail fields: no blanks at all, "Name <a@b.de>" becomes "a@b.de", lower case domain
+//
+function rp_clean_value(value, is_email)
+{
+    value = value.replace(/[\u00AD\u034F\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B\u2060-\u2064\u206A-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFB]/g, '');
+    var non_latin = true;                                   // joiners and direction marks belong to some scripts, keep them there
+    try
+        {
+        non_latin = new RegExp('\\p{L}', 'u').test(value.replace(new RegExp('\\p{Script=Latin}', 'gu'), ''));
+        }
+    catch (e) {}                                            // old browser: be careful and keep them
+    if (!non_latin)
+        value = value.replace(/[\u061C\u200C-\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+    value = value.replace(/[\u00A0\u0085\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]/g, ' ');
+    value = value.replace(/\s+/g, ' ').trim();
+    if (is_email)
+        {
+        var m = value.match(/<([^<>\s]+@[^<>\s]+)>/);
+        if (m)
+            value = m[1];
+        value = value.replace(/^mailto:/i, '').replace(/\s+/g, '');
+        value = value.replace(/^[.,;:'"<>()\[\]]+|[.,;:'"<>()\[\]]+$/g, '');
+        var at = value.lastIndexOf('@');
+        if (at !== -1)
+            value = value.substring(0, at + 1) + value.substring(at + 1).toLowerCase();
+        }
+    return value;
+}
+
+function rp_clean_field()
+{
+    var $field = jQuery(this);
+    var old_value = $field.val();
+    var new_value = rp_clean_value(old_value, $field.hasClass('rp-clean-email'));
+    if (new_value !== old_value)
+        $field.val(new_value);
 }
 
 //-------------------------------------------------------------------------------------

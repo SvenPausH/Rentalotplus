@@ -130,12 +130,12 @@ function display($tpl = null)
 		echo '<td style="text-align:center">'.$checked."</td>";
 		echo '<td style="text-align:center">'.$action_image."</td>";
 		echo '<td>'.HTMLHelper::link($link,  $row->format_date_enquired).'</td>';
-		echo '<td class="lad-break-word">'.$full_name.'</td>';
-		echo '<td class="lad-break-word">'.$row->email.'</td>';
+		echo '<td class="lad-break-word">'.LARP_Util::h($full_name).'</td>';
+		echo '<td class="lad-break-word">'.LARP_Util::h($row->email).'</td>';
 		echo "<td>$row->datefrom</td>";
 		echo "<td>$row->dateto</td>";
 		if ($multiple_units && ($filter_unit == 0))
-			echo "<td>$row->unit_name</td>";
+			echo "<td>".LARP_Util::h($row->unit_name)."</td>";
 		echo "<td>$booking</td>";
 		echo '</tr>';
 		}
@@ -172,7 +172,7 @@ function edit($tpl = null)
 		$leadsource = $this->enquiry_data->leadsource_id;
 	
 	$full_name = LARP_Util::full_name($this->enquiry_data->salutation, $this->enquiry_data->forenames, $this->enquiry_data->surname);
-	$comments = strip_tags($this->enquiry_data->comments);
+	$comments = LARP_Util::h(strip_tags($this->enquiry_data->comments));
     	
 	echo '<form method="post" name="adminForm" id="adminForm">';
 	echo HTMLHelper::_('form.token');
@@ -185,10 +185,10 @@ function edit($tpl = null)
 	echo '<p class="lad-bold">'.Text::_('COM_RENTALOTPLUS_ENQUIRY_DETAILS').'</p>';
    	echo '<table class="table table-striped table-condensed table-bordered width-auto">';
     echo '<tr>';
-	echo '<tr><td class="lad-bold">'.Text::_('COM_RENTALOTPLUS_NAME').'</td><td class="lad-break-word">'.$full_name.'</td></tr>';
-	echo '<tr><td class="lad-bold">'.Text::_('JGLOBAL_EMAIL').'</td><td>'.$this->enquiry_data->email.'</td></tr>';
+	echo '<tr><td class="lad-bold">'.Text::_('COM_RENTALOTPLUS_NAME').'</td><td class="lad-break-word">'.LARP_Util::h($full_name).'</td></tr>';
+	echo '<tr><td class="lad-bold">'.Text::_('JGLOBAL_EMAIL').'</td><td>'.LARP_Util::h($this->enquiry_data->email).'</td></tr>';
 	if (!empty($this->enquiry_data->language))
-		echo '<tr><td class="lad-bold">'.Text::_('JFIELD_LANGUAGE_LABEL').'</td><td>'.$this->enquiry_data->language.'</td></tr>';
+		echo '<tr><td class="lad-bold">'.Text::_('JFIELD_LANGUAGE_LABEL').'</td><td>'.LARP_Util::h($this->enquiry_data->language).'</td></tr>';
 	echo '<tr><td class="lad-bold">'.Text::_('COM_RENTALOTPLUS_STATE').'</td>';
     if ($this->enquiry_data->actioned == 1)
         echo '<td>'.Text::_('COM_RENTALOTPLUS_ENQUIRY_CMD_ACTION').'</td></tr>';
@@ -212,7 +212,7 @@ function edit($tpl = null)
 
 	if (in_array($this->config_data->udf_list_opt, array(LARP_FIELD_ENQ_OPTIONAL, LARP_FIELD_ENQ_MANDATORY, LARP_FIELD_BOTH_OPTIONAL, LARP_FIELD_BOTH_MANDATORY))
 		&& ($this->config_data->udf_list_prompt != ''))
-    	echo '<tr><td class="lad-bold">'.$this->config_data->udf_list_prompt.'</td><td>'.$this->enquiry_data->udl1_value.'</td></tr>';
+    	echo '<tr><td class="lad-bold">'.$this->config_data->udf_list_prompt.'</td><td>'.LARP_Util::h($this->enquiry_data->udl1_value).'</td></tr>';
 
 // fields 1 - 5
 
@@ -223,7 +223,7 @@ function edit($tpl = null)
 		$field_name = 'udf'.$i;
         if (in_array($this->config_data->$config_opt, array(LARP_FIELD_ENQ_OPTIONAL, LARP_FIELD_ENQ_MANDATORY, LARP_FIELD_BOTH_OPTIONAL, LARP_FIELD_BOTH_MANDATORY))
         && ($this->config_data->$config_prompt != ''))
-        	echo '<tr><td class="lad-bold">'.$this->config_data->$config_prompt.'</td><td class="lad-break-word">'.$this->enquiry_data->$field_name.'</td></tr>';
+        	echo '<tr><td class="lad-bold">'.$this->config_data->$config_prompt.'</td><td class="lad-break-word">'.LARP_Util::h($this->enquiry_data->$field_name).'</td></tr>';
 		}
     echo "</table></fieldset>";
         

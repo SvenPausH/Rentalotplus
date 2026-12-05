@@ -63,14 +63,48 @@ function ical_get_contents()
         $this->error_message = Text::_('COM_RENTALOTPLUS_NO_FILE_NAME');
         return false;
         }
-	if (function_exists('curl_init'))
-        return $this->ical_get_curl($url, $timeout);
-    else
-        return $this->ical_get_joomla($url, $timeout);
+$url = $this->ical_check_url($url);
+    if ($url === false)
+        return false;
+    return $this->ical_get_joomla($url, $timeout);       // Joomla Http: certificates are verified
 }
 
 //-------------------------------------------------------------------------------
-// Get a file with Curl
+// Check an iCal URL before it is fetched
+// - only http and https (webcal:// is treated as https://)
+// - the host must resolve to a public address, so that the server cannot be used to read internal addresses
+// Returns the URL to use, or false with $this->error_message
+//
+function ical_check_url($url)
+{
+    $url = trim($url);
+    if (stripos($url, 'webcal://') === 0)
+        $url = 'https://'.substr($url, 9);
+    $parts = parse_url($url);
+    $scheme = isset($parts['scheme']) ? strtolower($parts['scheme']) : '';
+    $host = isset($parts['host']) ? trim($parts['host'], '[]') : '';
+    if (($host == '') || !in_array($scheme, array('http', 'https'), true))
+        {
+        $this->error_message = Text::_('COM_RENTALOTPLUS_FILE_NOT_READABLE').' (URL) '.htmlspecialchars($url);
+        return false;
+        }
+    $ips = filter_var($host, FILTER_VALIDATE_IP) ? array($host) : gethostbynamel($host);
+    if (empty($ips))
+        {
+        $this->error_message = Text::_('COM_RENTALOTPLUS_FILE_NOT_READABLE').' (DNS) '.htmlspecialchars($host);
+        return false;
+        }
+    foreach ($ips as $ip)
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE))
+            {
+            $this->error_message = Text::_('COM_RENTALOTPLUS_FILE_NOT_READABLE').' (address not allowed) '.htmlspecialchars($host);
+            return false;
+            }
+    return $url;
+}
+
+//-------------------------------------------------------------------------------
+// Get a file with Curl (no longer used by ical_get_contents(); certificate checks are now switched on)
 //
 function ical_get_curl($url, $timeout)
 {
@@ -83,8 +117,8 @@ function ical_get_curl($url, $timeout)
         }
 	curl_setopt($handle, CURLOPT_HEADER, false);            // don't include headers in response
 	curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);     // don't echo the content out
-	curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, false);    // don't verify SSL certificate
-	curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false);    // don't verify the peer's certificate
+	curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2);    // don't verify SSL certificate
+	curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);    // don't verify the peer's certificate
 	curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, $timeout); // seconds to wait for connect
 	curl_setopt($handle, CURLOPT_TIMEOUT, $timeout);        // seconds to wait for data
 	curl_setopt($handle, CURLOPT_FOLLOWLOCATION, true);     // follow "Location: " redirects

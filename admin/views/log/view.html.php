@@ -10,6 +10,7 @@ defined('_JEXEC') or die('Restricted Access');
 
 use Joomla\CMS\MVC\View\HtmlView;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -123,7 +124,7 @@ function edit($tpl = null)
     if ($this->log_data->log_type == LARP_LOG_CHECKOUT_STRUCT)
         echo $this->format_booking_data();
     else
-        echo '<div class="rp_log_entry">'.$this->log_data->detail.'</div>';
+        echo '<div class="rp_log_entry">'.InputFilter::getInstance()->clean($this->log_data->detail, 'html').'</div>';
 	LARP_admin::viewEnd();
 }
 

@@ -10,15 +10,15 @@
             <option value="3">COM_RENTALOTPLUS_COMPLETED</option>
             <option value="9">COM_RENTALOTPLUS_ENQUIRIES</option>
         </field>
-		<field name="status_details" type="text" label="COM_RENTALOTPLUS_STATUS_DETAIL" />
+		<field name="status_details" type="text" label="COM_RENTALOTPLUS_STATUS_DETAIL" class="rp-clean" />
 		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_ARRIVAL" />
 		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_DEPARTURE" />
 		<field name="num_adults" type="number" min="1" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_ADULTS" />
 		<field name="num_children" type="number" min="0" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_CHILDREN" />
 		<field name="num_babies" type="number" min="0" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_BABIES" />
-		<field name="booking_ref" type="text" label="COM_RENTALOTPLUS_BOOKING_REF" />
+		<field name="booking_ref" type="text" label="COM_RENTALOTPLUS_BOOKING_REF" class="rp-clean" />
 		<field name="date_booked" type="ladcalendar" label="COM_RENTALOTPLUS_DATE_BOOKED" />
-		<field name="voucher_code" type="text" label="COM_RENTALOTPLUS_VOUCHER" />
+		<field name="voucher_code" type="text" label="COM_RENTALOTPLUS_VOUCHER" class="rp-clean" />
 		<field name="leadsource_id" type="sql" label="COM_RENTALOTPLUS_LEADSOURCE" default="0"
 			query="SELECT `id` AS `value`, `leadsource_name` AS `leadsource_id` FROM `#__rentalot_plus_leadsources` ORDER BY `leadsource_name`" >
             <option value="0">JNONE</option>
@@ -36,21 +36,21 @@
    	</fieldset>
 		
 	<fieldset name="details_2">
-		<field name="salutation" type="text" label="COM_RENTALOTPLUS_TITLE" class="input-xlarge" />
-		<field name="forenames" type="text" label="COM_RENTALOTPLUS_FORENAMES" class="input-xlarge" />
-		<field name="surname" type="text" label="COM_RENTALOTPLUS_SURNAME" class="input-xlarge" />
-		<field name="email" type="text" label="JGLOBAL_EMAIL" class="input-xlarge" />
-		<field name="address1" type="text" label="COM_RENTALOTPLUS_ADDRESS1" class="input-xlarge" />
-		<field name="address2" type="text" label="COM_RENTALOTPLUS_ADDRESS2" class="input-xlarge" />
-		<field name="city" type="text" label="COM_RENTALOTPLUS_CITY" class="input-xlarge" />
-		<field name="county" type="text" label="COM_RENTALOTPLUS_COUNTY" class="input-xlarge" />
-		<field name="postcode" type="text" label="COM_RENTALOTPLUS_POSTCODE" class="input-xlarge" />
+		<field name="salutation" type="text" label="COM_RENTALOTPLUS_TITLE" class="input-xlarge rp-clean" />
+		<field name="forenames" type="text" label="COM_RENTALOTPLUS_FORENAMES" class="input-xlarge rp-clean" />
+		<field name="surname" type="text" label="COM_RENTALOTPLUS_SURNAME" class="input-xlarge rp-clean" />
+		<field name="email" type="text" label="JGLOBAL_EMAIL" class="input-xlarge rp-clean rp-clean-email" />
+		<field name="address1" type="text" label="COM_RENTALOTPLUS_ADDRESS1" class="input-xlarge rp-clean" />
+		<field name="address2" type="text" label="COM_RENTALOTPLUS_ADDRESS2" class="input-xlarge rp-clean" />
+		<field name="city" type="text" label="COM_RENTALOTPLUS_CITY" class="input-xlarge rp-clean" />
+		<field name="county" type="text" label="COM_RENTALOTPLUS_COUNTY" class="input-xlarge rp-clean" />
+		<field name="postcode" type="text" label="COM_RENTALOTPLUS_POSTCODE" class="input-xlarge rp-clean" />
 		<field name="country" type="sql" label="COM_RENTALOTPLUS_COUNTRY" default="0"
 			query="SELECT `country_code` AS `value`, `country_name` AS `country` FROM `#__rentalot_plus_countries` WHERE `published` = 1 ORDER BY `country_name`" >
             <option value="0">COM_RENTALOTPLUS_SELECT</option>
         </field>
-		<field name="phone_home" type="text" label="COM_RENTALOTPLUS_HOME_PHONE" class="input-xlarge" />
-		<field name="phone_mobile" type="text" label="COM_RENTALOTPLUS_MOBILE_PHONE" class="input-xlarge" />
+		<field name="phone_home" type="text" label="COM_RENTALOTPLUS_HOME_PHONE" class="input-xlarge rp-clean" />
+		<field name="phone_mobile" type="text" label="COM_RENTALOTPLUS_MOBILE_PHONE" class="input-xlarge rp-clean" />
 		<field name="_my_booking_link" type="ladinfo" class="input-xlarge lad-break-word" label="COM_RENTALOTPLUS_MY_BOOKING_LINK" default="" />
    	</fieldset>
 		
@@ -61,11 +61,11 @@
     
 	<fieldset name="user_defined">
 		<field name="udl1" type="laduserlist" />
-		<field name="udf1" type="text" />
-		<field name="udf2" type="text" />
-		<field name="udf3" type="text" />
-		<field name="udf4" type="text" />
-		<field name="udf5" type="text" />
+		<field name="udf1" type="text" class="rp-clean" />
+		<field name="udf2" type="text" class="rp-clean" />
+		<field name="udf3" type="text" class="rp-clean" />
+		<field name="udf4" type="text" class="rp-clean" />
+		<field name="udf5" type="text" class="rp-clean" />
    	</fieldset>
 
 	<fieldset name="extras">

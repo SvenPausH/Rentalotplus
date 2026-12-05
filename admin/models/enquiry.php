@@ -43,7 +43,8 @@ function getPostData($config_data)
 	$this->_data->udf3 = $jinput->get('udf3', '', 'STRING');
 	$this->_data->udf4 = $jinput->get('udf4', '', 'STRING');
 	$this->_data->udf5 = $jinput->get('udf5', '', 'STRING');
-	$this->_data->udl1 = $jinput->get('udl1', 0, 'int');
+$this->_data->udl1 = $jinput->get('udl1', 0, 'int');
+	LARP_Util::clean_contact_fields($this->_data);			// invisible characters, odd blanks, blanks at the ends
 
 	$list_list = str_replace(array("\r","\n"),'',$config_data->udf_list_list);
 	$list_array = explode(",",$list_list);
@@ -112,12 +113,34 @@ function check_data(&$errorMessages, $leadsource_list, $config_data, $unit_data)
 
 	$dates_valid = true;
 	$response_message = LARP_Util::validate_dates($context);
-	if (!empty($response_message))
+if (!empty($response_message))
+		{
 		$errorMessages['top'] = $response_message;
+		$dates_valid = false;
+		}
+
+// the unit must exist and be published, the dates must be plausible and must not overlap an existing booking
+// (the date pickers do not offer such dates, but the posted data cannot be trusted)
+
+	if ($dates_valid)
+		{
+		$date_info = LARP_Util::get_date_info();
+		if (empty($unit_data) || empty($unit_data->published))
+			$errorMessages['top'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		elseif ($context['datefrom_yyyy_mm_dd'] > date('Y-m-d', strtotime('+5 years')))
+			$errorMessages['top'] = Text::sprintf('COM_RENTALOTPLUS_INVALID_X', Text::_($date_info['datefrom_date']));
+		elseif (LARP_Util::number_of_nights($context['datefrom_yyyy_mm_dd'], $context['dateto_yyyy_mm_dd']) > 365)
+			$errorMessages['top'] = Text::sprintf('COM_RENTALOTPLUS_MAX_DAYS_INVALID', 365);
+		elseif (LARP_Util::is_period_booked($context['unit_id'], $context['datefrom_yyyy_mm_dd'], $context['dateto_yyyy_mm_dd']))
+			$errorMessages['top'] = LARP_Util::text('COM_RENTALOTPLUS_DATES_BOOKED', 'The selected dates are not available. Please choose other dates.');
+		if (!empty($errorMessages['top']))
+			$dates_valid = false;
+		}
 
 // check minimum days
 
-	$effective_unit_data = LARP_Util::get_effective_unit_data($unit_data, $context['datefrom_yyyy_mm_dd'], $context['dateto_yyyy_mm_dd']);
+$effective_unit_data = !empty($unit_data) ? LARP_Util::get_effective_unit_data($unit_data, $context['datefrom_yyyy_mm_dd'], $context['dateto_yyyy_mm_dd'])
+			: array('min_nights' => 0, 'max_nights' => 0);
 	$effective_min_nights = $effective_unit_data['min_nights'];
 	$effective_max_nights = $effective_unit_data['max_nights'];
 	$number_of_days = LARP_Util::number_of_nights($context['datefrom_yyyy_mm_dd'], $context['dateto_yyyy_mm_dd']);

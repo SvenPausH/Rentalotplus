@@ -272,11 +272,19 @@ function publish($cids, $p)
 //
 function process_incoming_sync_tasks()
 {
-	$last_sync_in = LARP_Util::get_config_value('last_sync_in');
-	if (time() < ($last_sync_in + 60))				// if < 60 seconds since last import ...
-		return;										// .. stop
-	$query = "UPDATE `#__rentalot_plus_config` SET `value` = '".time()."' WHERE `name` = 'last_sync_in'";
-    $this->ladb_execute($query);
+// Claim the run in one atomic statement: of several simultaneous requests only one gets through,
+	// and nothing starts if the last import was less than 60 seconds ago
+	$now = time();
+	$query = "UPDATE `#__rentalot_plus_config` SET `value` = '".$now."' WHERE `name` = 'last_sync_in' AND CAST(`value` AS UNSIGNED) <= ".($now - 60);
+	if (!$this->ladb_execute($query))
+		return;
+	if ($this->_db->getAffectedRows() == 0)
+		{
+		$exists = $this->ladb_loadResult("SELECT COUNT(*) FROM `#__rentalot_plus_config` WHERE `name` = 'last_sync_in'");
+		if ($exists != 0)					// too soon after the last import
+			return;
+		$this->ladb_execute("INSERT INTO `#__rentalot_plus_config` (`category`, `name`, `value`) VALUES (".CONFIG_CATEGORY_SYNC.", 'last_sync_in', '".$now."')");	// older installations
+		}
 	$this->getFullList();
 	$all_error_details = '';
 	$change_details = '';
@@ -375,9 +383,9 @@ function sync_out($id, $booking_model, $log_model)
 		}
 	$jinput = Factory::getApplication()->input;
 	$secret_key = $jinput->get('k','', 'string');
-	if ($sync_object->secret_key != $secret_key)
+if (!hash_equals((string) $sync_object->secret_key, (string) $secret_key))
 		{
-	    LARP_trace::trace("sync object $id requested with secret_key = $secret_key which does not match saved secret_key of ".$sync_object->secret_key);
+LARP_trace::trace("sync object $id requested with a secret_key that does not match the saved secret_key");
 		return;
 		}
 	$this->update_time($id);

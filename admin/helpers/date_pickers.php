@@ -98,6 +98,11 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
     $session = method_exists($app, 'getSession') ? $app->getSession() : Factory::getSession();
     $token = $session->getFormToken();
     
+    $booked_label = Text::_('COM_RENTALOTPLUS_BOOKED');
+    
+    // Joomla controller task (login, ACL and CSRF token are checked there)
+    $ajax_url = 'index.php?option=com_rentalotplus&controller=booking&task=booked_dates&format=raw';
+    
     $script = "
     jQuery(document).ready(function(\$) {
         var rpDateOptions = JSON.parse(\$('#rp-script-date-options').html());
@@ -108,32 +113,46 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
         \$('#date_to, #booking_filter_end_date, [name=\"date_to\"], [name*=\"end_date\"]').attr('data-field-type', 'departure');
         \$('#date_booked, [name=\"date_booked\"], [name*=\"payment\"]').attr('data-field-type', 'free');
         
-        var propertyId = \$('#unit_id').val() || \$('select[name=\"unit_id\"]').val() || 0;
+        // true  = the departure day of one booking may be the arrival day of the next (turnover day)
+        // false = every day from arrival to departure of an existing booking is blocked
+        var allowTurnover = true;
+        var bookedLabel = " . json_encode($booked_label) . ";
         
-        if (propertyId > 0) {
-            \$.ajax({
-                url: 'components/com_rentalotplus/ajax_bookings.php',
-                type: 'POST',
-                data: {
-                    unit_id: propertyId,
-                    '" . $token . "': 1
-                },
-                dataType: 'json',
-                success: function(response) {
-                    if (response.success) {
-                        bookedDates = Object.values(response.dates);
-                        bookedRanges = response.ranges || [];
+        function loadBooked() {
+            var propertyId = \$('#unit_id').val() || \$('select[name=\\\"unit_id\\\"]').val() || 0;
+            var bookingId = \$('#adminForm input[name=\\\"id\\\"]').val() || 0;
+            bookedDates = [];
+            bookedRanges = [];
+            
+            if (propertyId > 0) {
+                \$.ajax({
+                    url: '" . $ajax_url . "',
+                    type: 'POST',
+                    data: {
+                        unit_id: propertyId,
+                        exclude_id: bookingId,
+                        '" . $token . "': 1
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            bookedDates = Object.values(response.dates);
+                            bookedRanges = response.ranges || [];
+                        }
+                        initDatepickers();
+                    },
+                    error: function(xhr, status, err) {
+                        console.error('Rentalot Plus: booked dates could not be loaded:', status, err, xhr.status);
+                        initDatepickers();
                     }
-                    initDatepickers();
-                },
-                error: function(xhr, status, err) {
-                    console.error('AJAX Error:', status, err);
-                    initDatepickers();
-                }
-            });
-        } else {
-            initDatepickers();
+                });
+            } else {
+                initDatepickers();
+            }
         }
+        
+        loadBooked();
+        \$('#unit_id, select[name=\\\"unit_id\\\"]').on('change', loadBooked);
         
         function initDatepickers() {
             \$('.rp-date-picker').datepicker('destroy');
@@ -175,22 +194,50 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
                     var dateString = \$.datepicker.formatDate('yy-mm-dd', date);
                     var isBlocked = false;
                     
-                    for (var i = 0; i < bookedRanges.length; i++) {
-                        var range = bookedRanges[i];
-                        var checkIn = range.check_in;
-                        var checkOut = range.check_out;
-                        
-                        if (fieldType === 'arrival' && dateString > checkIn && dateString < checkOut) {
-                            isBlocked = true;
-                            break;
-                        } else if (fieldType === 'departure' && dateString > checkIn && dateString < checkOut) {
-                            isBlocked = true;
-                            break;
+                    // the selected arrival date (needed so a stay cannot run over a later booking)
+                    var arrivalString = '';
+                    var nextCheckIn = '';
+                    if (fieldType === 'departure') {
+                        var depName = \$field.attr('name') || '';
+                        var \$arr = \$('[name=\\\"' + depName.replace('end_date', 'start_date').replace('date_to', 'date_from') + '\\\"]');
+                        var arrDate = \$arr.length ? \$arr.datepicker('getDate') : null;
+                        if (arrDate) {
+                            arrivalString = \$.datepicker.formatDate('yy-mm-dd', arrDate);
+                            for (var j = 0; j < bookedRanges.length; j++) {
+                                var ci = bookedRanges[j].check_in;
+                                if (ci >= arrivalString && (nextCheckIn === '' || ci < nextCheckIn)) {
+                                    nextCheckIn = ci;
+                                }
+                            }
                         }
                     }
                     
+                    for (var i = 0; i < bookedRanges.length; i++) {
+                        var checkIn = bookedRanges[i].check_in;
+                        var checkOut = bookedRanges[i].check_out;
+                        
+                        if (fieldType === 'arrival') {
+                            // occupied nights: check-in day up to the day before check-out
+                            if (dateString >= checkIn && (allowTurnover ? dateString < checkOut : dateString <= checkOut)) {
+                                isBlocked = true;
+                                break;
+                            }
+                        } else if (fieldType === 'departure') {
+                            if (dateString <= checkOut && (allowTurnover ? dateString > checkIn : dateString >= checkIn)) {
+                                isBlocked = true;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // departure: nothing behind the next existing booking
+                    if (!isBlocked && fieldType === 'departure' && nextCheckIn !== '' &&
+                        (allowTurnover ? dateString > nextCheckIn : dateString >= nextCheckIn)) {
+                        isBlocked = true;
+                    }
+                    
                     if (isBlocked) {
-                        return [false, 'booked-date ui-state-disabled', 'Bereits gebucht'];
+                        return [false, 'booked-date', bookedLabel];
                     }
                     return [true, '', ''];
                 };
@@ -204,21 +251,25 @@ static function init_jQuery_datepicker($theme, $instance, $date_format, $startda
     // CSS bleibt inline
     $style = "
     <style>
-    .booked-date {
-        background-color: #ffcccc !important;
-        color: #999 !important;
+    .ui-datepicker td.booked-date,
+    .ui-datepicker td.booked-date span {
+        background: #d9d9d9 !important;
+        color: #888 !important;
+        cursor: not-allowed;
+        opacity: 1 !important;
     }
-    </style>
+        </style>
     ";
     
-    $wa->addInlineScript($script);
+if ($app->isClient('administrator'))		// this script (booked days from the booking controller) is only for the back end
+        $wa->addInlineScript($script);
     $document->addCustomTag($style);
 }
 
 //---------------------------------------------------------------------------------------------
 // Make a date picker field for the FRONT END
 //
-static function make_date_field($config_data, $field_type, $date_value, $instance='')
+static function make_date_field($config_data, $field_type, $date_value, $instance='', $unit_id=0)
 {	
 	$front_calendar = $config_data->front_calendar;
 	$date_format = $config_data->date_format_input;
@@ -231,10 +282,11 @@ static function make_date_field($config_data, $field_type, $date_value, $instanc
 
 	self::init_jQuery_datepicker($theme, $instance, $config_data->date_format_input, $config_data->daily_startday, $config_data->date_picker_size, true);
 
+$unit_attrib = ((int) $unit_id > 0) ? ' data-unit="'.((int) $unit_id).'"' : '';	// lets the date picker hide booked days
 	if ($field_type == LARP_DATEFROM)
-		$attribs = ' name="datefrom" id="datefrom'.$instance.'" class="rp_date_field rpj_date_from" data-inst="'.$instance.'"';
+		$attribs = ' name="datefrom" id="datefrom'.$instance.'" class="rp_date_field rpj_date_from" data-inst="'.$instance.'"'.$unit_attrib;
 	else
-		$attribs = ' name="dateto" id="dateto'.$instance.'" class="rp_date_field"';
+		$attribs = ' name="dateto" id="dateto'.$instance.'" class="rp_date_field"'.$unit_attrib;
 
 	return '<input type="text"'.$attribs.' value="'.$date_value.'" autocomplete="off" readonly>';
 }

@@ -30,7 +30,8 @@ function display($tpl = NULL)
 	LARP_admin::viewStart();
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_BOOKINGS'), 'lad.png');
 	ToolbarHelper::addNew();
-	ToolbarHelper::editList();
+ToolbarHelper::editList();
+	ToolbarHelper::custom('addFromBooking', 'copy.png', 'copy.png', LARP_Util::text('COM_RENTALOTPLUS_COPY_BOOKING', 'Copy as new booking'), true);
 	$numrows = count($this->booking_list);
 	if ($numrows > 0)
 		ToolbarHelper::custom('export_book', 'download.png', 'download.png', 'COM_RENTALOTPLUS_EXPORT', false);
@@ -155,7 +156,7 @@ function display($tpl = NULL)
 				$today_icon = ' <span class="staying icon-home hasTooltip" title="'.Text::_('COM_RENTALOTPLUS_STAYING_TODAY').'"></span>';
 			}
 		if (!empty($row->status_details))
-			$today_icon .= ' <span class="icon-tags hasTooltip" style="color:#fd670d;font-size:larger" title="'.$row->status_details.'" ></span>';
+			$today_icon .= ' <span class="icon-tags hasTooltip" style="color:#fd670d;font-size:larger" title="'.LARP_Util::h($row->status_details).'" ></span>';
             
 		echo "<tr>";
         echo '<td style="text-align:center">'.$row->id.'</td>';
@@ -166,8 +167,8 @@ function display($tpl = NULL)
 		echo '<td style="text-align:center">'.$row->num_periods.'</td>';
 		echo '<td>'.$state.'</td>';
 		if ($multiple_units && ($filter_unit == 0))
-			echo "<td>".$row->unit_name."</td>";
-		echo "<td>".$full_name."</td>
+			echo "<td>".LARP_Util::h($row->unit_name)."</td>";
+		echo "<td>".LARP_Util::h($full_name)."</td>
 			<td>$d_total</td>
 			<td>$p_total</td>
 			</tr>\n";
@@ -199,8 +200,10 @@ function edit()
 	ToolbarHelper::custom('get_schedule', 'star.png', 'star_f2.png', 'COM_RENTALOTPLUS_GET_SCHEDULE_BUTTON',false);
     if (LARP_Util::is_email($this->booking_data->email, false) && !empty($this->booking_data->id))
         ToolbarHelper::custom('email', 'mail.png', 'mail_f2.png', 'COM_RENTALOTPLUS_EMAIL', false);
-    if (!empty($this->config_data->sb_document_dir) && !empty($this->booking_data->id))
+if (!empty($this->config_data->sb_document_dir) && !empty($this->booking_data->id))
         ToolbarHelper::custom('documents', 'folder.png', 'folder_f2.png', 'COM_RENTALOTPLUS_DOCUMENTS', false);
+    if (!empty($this->booking_data->id))
+        ToolbarHelper::custom('addFromBooking', 'copy.png', 'copy.png', LARP_Util::text('COM_RENTALOTPLUS_COPY_BOOKING', 'Copy as new booking'), false);
 	ToolbarHelper::cancel();
 		
 	$extra_price_types = LARP_Util::extra_price_types();

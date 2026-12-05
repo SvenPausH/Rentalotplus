@@ -197,12 +197,30 @@ function ajax_get_availability()
 }
 
 // -------------------------------------------------------------------------------
+// Booked date ranges of one unit for the date pickers (JSON, only dates, no personal data)
+//
+function ajax_booked_dates()
+{
+	$this->app->mimeType = 'application/json';
+	$this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+	$unit_id = $this->input->get('unit_id', 0, 'int');
+	$this->addModelPath(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models');
+	$unit_data = ($unit_id > 0) ? $this->getModel('unit')->getOne($unit_id) : false;
+	if (empty($unit_data) || empty($unit_data->published))
+		echo json_encode(array('success' => false, 'ranges' => array()));
+	else
+		echo json_encode(array('success' => true, 'ranges' => LARP_Util::get_booked_ranges($unit_id)));
+	$this->app->close();
+}
+
+// -------------------------------------------------------------------------------
 // Initiate incoming synchronisation tasks
 // - this is requested from the front end without waiting for any response
 //
 function ajax_sync_in()
 {
 	LARP_trace::trace("ajax_sync_in received");
+	ignore_user_abort(true);				// the browser request has a 1 second timeout, the import must still finish
 	$this->addModelPath(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models');
  	$sync_model = $this->getModel('sync');
     $sync_model->process_incoming_sync_tasks();

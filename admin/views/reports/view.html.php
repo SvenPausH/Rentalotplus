@@ -152,8 +152,8 @@ function spbookings()
 		echo '<td style="white-space:nowrap;">'.$row->id.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->datum.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->naechte.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->name.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->telefon.'</td>';
+		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->name).'</td>';
+		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->telefon).'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->personen.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->endreinigung.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->bettwaesche.'</td>';
@@ -161,7 +161,7 @@ function spbookings()
 		echo '<td style="white-space:nowrap;">'.$row->babybett.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->hund.'</td>';
                 //echo '<td style="white-space:nowrap;">'.$row->state.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->bemerkung.'</td>';
+		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->bemerkung).'</td>';
 		echo "</tr>\n";
 		}
 
@@ -233,8 +233,8 @@ function spbookings2()
 		echo '<td style="white-space:nowrap;">'.$row->id.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->datum.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->naechte.'</td>';
-		//echo '<td style="white-space:nowrap;">'.$row->name.'</td>';
-		//echo '<td style="white-space:nowrap;">'.$row->telefon.'</td>';
+		//echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->name).'</td>';
+		//echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->telefon).'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->personen.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->endreinigung.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->bettwaesche.'</td>';
@@ -242,7 +242,7 @@ function spbookings2()
 		echo '<td style="white-space:nowrap;">'.$row->babybett.'</td>';
 		echo '<td style="white-space:nowrap;">'.$row->hund.'</td>';
                 //echo '<td style="white-space:nowrap;">'.$row->state.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->bemerkung.'</td>';
+		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->bemerkung).'</td>';
 		echo "</tr>\n";
 		}
 
