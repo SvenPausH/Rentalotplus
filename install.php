@@ -44,6 +44,7 @@ class com_rentalotplusInstallerScript
      */
     function update($parent) 
     {
+        $this->removeObsoleteFiles();
         $this->createDatabaseObjects();
         Factory::getApplication()->enqueueMessage(
             Text::_('Rentalotplus wurde erfolgreich aktualisiert.'),
@@ -51,6 +52,20 @@ class com_rentalotplusInstallerScript
         );
     }
     
+    /**
+     * Removes files that are no longer part of the component
+     * (ajax_bookings.php bypassed the Joomla entry point and was replaced by booking.booked_dates)
+     */
+    private function removeObsoleteFiles()
+    {
+        $files = array(JPATH_ADMINISTRATOR . '/components/com_rentalotplus/ajax_bookings.php');
+        foreach ($files as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+    }
+
     /**
      * Called on uninstallation
      */

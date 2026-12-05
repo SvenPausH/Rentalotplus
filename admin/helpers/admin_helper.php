@@ -123,6 +123,16 @@ static function getPersistentFilterState($filter_name, $default_value = null, $t
 }
 
 // -------------------------------------------------------------------------------
+// Is the optional Danalock add-on installed, enabled and usable by the current user?
+//
+static function isDanalockAvailable()
+{
+	if (!ComponentHelper::isEnabled('com_rentalotplus_danalock'))
+		return false;
+	return Factory::getApplication()->getIdentity()->authorise('core.manage', 'com_rentalotplus_danalock');
+}
+
+// -------------------------------------------------------------------------------
 // Draw the component sub-menu and make the current item active
 //
 static function addSubMenu($submenu = '')
@@ -139,6 +149,15 @@ static function addSubMenu($submenu = '')
 	Sidebar::addEntry(Text::_('COM_RENTALOTPLUS_CONFIGURATION'), 'index.php?option='.LARP_COMPONENT.'&controller=config', $submenu == 'config');
 	Sidebar::addEntry(Text::_('COM_RENTALOTPLUS_SYSTEM_LOG'), 'index.php?option='.LARP_COMPONENT.'&controller=log', $submenu == 'log');
 	Sidebar::addEntry(Text::_('COM_RENTALOTPLUS_IMPORT_EXPORT'), 'index.php?option='.LARP_COMPONENT.'&controller=impex', $submenu == 'impex');
+	// Optional add-on: Danalock PIN management (only shown if the component is installed, enabled and permitted)
+	if (self::isDanalockAvailable())
+		{
+		// Text comes from our own language files; fall back to a plain label for languages without the key
+		$danalock_label = Text::_('COM_RENTALOTPLUS_MENU_DANALOCK');
+		if ($danalock_label == 'COM_RENTALOTPLUS_MENU_DANALOCK')
+			$danalock_label = 'Danalock';
+		Sidebar::addEntry($danalock_label, 'index.php?option=com_rentalotplus_danalock', $submenu == 'danalock');
+		}
 	Sidebar::addEntry(Text::_('COM_RENTALOTPLUS_ABOUT'), 'index.php?option='.LARP_COMPONENT.'&controller=about', $submenu == 'about');
 }
 

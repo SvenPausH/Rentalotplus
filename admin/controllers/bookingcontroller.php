@@ -14,6 +14,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 use Joomla\Utilities\ArrayHelper;
 use Joomla\CMS\Filter\InputFilter;
+use Joomla\CMS\Session\Session;
+use Joomla\Database\ParameterType;
 
 Class RentalotplusControllerBooking extends BaseController
 {
@@ -97,7 +99,8 @@ function addFromEnq()
 	$config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL.','.CONFIG_CATEGORY_SCHEDULE.','.CONFIG_CATEGORY_SELFBOOK);
 
 	$enq_model = $this->getModel('enquiry');
-	$enq_data = $enq_model->getOne($enq_id);
+$enq_data = $enq_model->getOne($enq_id);
+	LARP_Util::clean_contact_fields($enq_data);
 	$booking_data->unit_id = $enq_data->unit_id;
 	$booking_data->date_from = $enq_data->datefrom;
 	$booking_data->date_to = $enq_data->dateto;
@@ -138,6 +141,48 @@ function addFromEnq()
 	$view->booked_extras = $booked_extras;
 	$view->voucher_count = $voucher_count;
 	$view->config_data = $config_data;
+	$view->edit();
+}
+
+//-------------------------------------------------------------------------------
+// Copy an existing booking to a new one: the guest, the unit and the number of people are taken over,
+// dates, status, prices, payments and notes are not. Nothing is saved until the person saves the new booking.
+// Called from the booking list (cid[]) or from the booking edit page (id)
+//
+function addFromBooking()
+{
+	$cid = $this->input->get('cid', array(), 'array');
+	$source_id = !empty($cid) ? (int) reset($cid) : $this->input->get('id', 0, 'int');
+	if ($source_id <= 0)
+		{
+		$this->display();
+		return;
+		}
+	$source_model = $this->getModel('booking');				// a separate instance, so that we keep the state of $this->booking_model
+	$source = $source_model->getOne($source_id);			// enqueues an error if not found
+	if (!$source)
+		{
+		$this->display();
+		return;
+		}
+	$this->currency_model->getCurrencyByCode($this->currency_model->getBaseCurrencyCode());
+	$booking_data = $this->booking_model->initData();
+	foreach (array('unit_id','salutation','forenames','surname','address1','address2','city','postcode','county','country',
+		'email','language','phone_home','phone_mobile','leadsource_id','num_adults','num_children','num_babies',
+		'udf1','udf2','udf3','udf4','udf5','udl1','udl1_value') as $field)
+		if (isset($source->$field))
+			$booking_data->$field = $source->$field;
+	LARP_Util::clean_contact_fields($booking_data);
+	$this->app->enqueueMessage(sprintf(LARP_Util::text('COM_RENTALOTPLUS_COPY_BOOKING_MSG',
+		'Guest details copied from booking %d. Please enter the arrival and departure dates.'), $source_id), 'notice');
+	$extra_model = $this->getModel('extra');
+	$voucher_model = $this->getModel('voucher');
+	$view = $this->getView('booking', 'html');
+	$view->booking_data = $booking_data;
+	$view->currency_symbol = $this->currency_model->_data->symbol;
+	$view->booked_extras = $extra_model->getOneBookingExtras();
+	$view->voucher_count = $voucher_model->getActiveVoucherCount();
+	$view->config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL.','.CONFIG_CATEGORY_SELFBOOK);
 	$view->edit();
 }
 
@@ -255,6 +300,87 @@ function save() // or apply
 	$view->voucher_count = $voucher_count;
 	$view->config_data = $config_data;
 	$view->edit();
+}
+
+//-------------------------------------------------------------------------------
+// AJAX (format=raw): booked date ranges of one unit, used by the back end date pickers
+// - runs through the normal Joomla entry point, so login and the core.manage check in
+//   rentalotplus.php have already happened; the CSRF token is verified here
+// - URL: index.php?option=com_rentalotplus&controller=booking&task=booked_dates&format=raw
+//
+function booked_dates()
+{
+	$this->app->mimeType = 'application/json';
+	$this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+
+	if (!Session::checkToken('post') && !Session::checkToken('get'))
+		{
+		$this->app->setHeader('status', '403', true);
+		echo json_encode(array('success' => false, 'message' => Text::_('JINVALID_TOKEN_NOTICE')));
+		$this->app->close();
+		}
+
+	$unit_id = $this->input->getInt('unit_id', 0);
+	if ($unit_id <= 0)
+		{
+		$this->app->setHeader('status', '400', true);
+		echo json_encode(array('success' => false, 'message' => 'No unit ID provided'));
+		$this->app->close();
+		}
+
+	$db = Factory::getDbo();
+	$query = $db->getQuery(true)
+		->select(array('DATE(' . $db->quoteName('date_from') . ') AS ' . $db->quoteName('date_from'),
+			'DATE(' . $db->quoteName('date_to') . ') AS ' . $db->quoteName('date_to')))
+		->from($db->quoteName('#__rentalot_plus_bookings'))
+		->where($db->quoteName('unit_id') . ' = :unit_id')
+		->where($db->quoteName('state') . ' IN (' . STATE_PROVISIONAL . ', ' . STATE_BOOKED . ', ' . STATE_COMPLETED . ')')
+		->where($db->quoteName('date_to') . ' >= CURDATE()')
+		->where($db->quoteName('date_from') . ' <= DATE_ADD(CURDATE(), INTERVAL 12 MONTH)')
+		->bind(':unit_id', $unit_id, ParameterType::INTEGER);
+
+	// when editing a booking, its own dates must not block the calendar
+	$exclude_id = $this->input->getInt('exclude_id', 0);
+	if ($exclude_id > 0)
+		{
+		$query->where($db->quoteName('id') . ' <> :exclude_id')
+			->bind(':exclude_id', $exclude_id, ParameterType::INTEGER);
+		}
+
+	try
+		{
+		$rows = $db->setQuery($query)->loadAssocList();
+		}
+	catch (\Exception $e)
+		{
+		$this->app->setHeader('status', '500', true);
+		echo json_encode(array('success' => false, 'message' => 'Server error'));
+		$this->app->close();
+		}
+
+	$booked_dates = array();
+	$booked_ranges = array();
+	foreach ($rows as $row)
+		{
+		$booked_ranges[] = array('check_in' => $row['date_from'], 'check_out' => $row['date_to']);
+		$current = strtotime($row['date_from']);
+		$end = strtotime($row['date_to']);
+		while ($current !== false && $end !== false && $current <= $end)
+			{
+			$booked_dates[] = date('Y-m-d', $current);
+			$current = strtotime('+1 day', $current);
+			}
+		}
+	$booked_dates = array_values(array_unique($booked_dates));
+
+	echo json_encode(array(
+		'success' => true,
+		'dates' => $booked_dates,
+		'ranges' => $booked_ranges,
+		'unit_id' => $unit_id,
+		'count' => count($booked_dates)
+	));
+	$this->app->close();
 }
 
 //-------------------------------------------------------------------------------
@@ -523,6 +649,23 @@ function documents()
 }
 
 //-------------------------------------------------------------------------------
+// Make an uploaded file name safe: no path parts, only A-Z a-z 0-9 . _ - and one dot before a whitelisted extension
+// Returns the safe name or FALSE if the name or the extension is not acceptable
+// (private, so that Joomla cannot call it as a task)
+//
+private function sanitize_upload_name($name)
+{
+	$allowed = array('html', 'htm', 'txt', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods');
+	$name = basename(str_replace('\\', '/', (string) $name));
+	$name = preg_replace('/[^A-Za-z0-9._-]/', '_', $name);
+	$ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+	$base = str_replace('.', '_', pathinfo($name, PATHINFO_FILENAME));
+	if (($base === '') || !in_array($ext, $allowed, true))
+		return false;
+	return $base.'.'.$ext;
+}
+
+//-------------------------------------------------------------------------------
 // My Booking document upload
 //
 function document_upload()
@@ -531,8 +674,11 @@ function document_upload()
 	$this->checkToken();
 	$booking_id = $this->input->get('id', 0, 'int');
 	$file = $this->input->files->get('file_upload', array());
-	if ($file['name'] == '')
+if ($file['name'] == '')
+		{
 		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking&task=documents&id='.$booking_id);
+		return;
+		}
 
 // Handle upload errors
 
@@ -546,7 +692,15 @@ function document_upload()
 // validate and save the uploaded file
 
     require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/document_helper.php';
-    if (!LARP_doc::validate_filename($file['name'], $booking_id))
+// only the sanitised name is used from here on (no path parts, safe characters, whitelisted extension)
+    $file_name = $this->sanitize_upload_name($file['name']);
+    if ($file_name === false)
+        {
+        $this->app->enqueueMessage(Text::_('JLIB_MEDIA_ERROR_WARNFILETYPE'), 'error');
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking&task=documents&id='.$booking_id);
+		return;
+        }
+    if (!LARP_doc::validate_filename($file_name, $booking_id))
         {
         $this->app->enqueueMessage(Text::sprintf('COM_RENTALOTPLUS_UPLOAD_FILENAME',$booking_id), 'error');
 		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking&task=documents&id='.$booking_id);
@@ -560,8 +714,8 @@ function document_upload()
 		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking&task=documents&id='.$booking_id);
 		return;
         }
-    if (move_uploaded_file($file['tmp_name'], $sb_document_dir.'/'.$file['name']))
-        $this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_FILE_UPLOADED').': '.$sb_document_dir.'/'.$file['name'], 'message');
+if (is_uploaded_file($file['tmp_name']) && move_uploaded_file($file['tmp_name'], $sb_document_dir.'/'.$file_name))
+        $this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_FILE_UPLOADED').': '.$file_name, 'message');
     else
         {
         $error = print_r(error_get_last(),true);

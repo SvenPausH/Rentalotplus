@@ -185,7 +185,8 @@ function getOneEmail($id, $language = '')
 //
 function getPostData($config_data)
 {
-	$this->_data = LARP_admin::get_form_data('booking');		// most fields are in booking.xml
+$this->_data = LARP_admin::get_form_data('booking');		// most fields are in booking.xml
+	LARP_Util::clean_contact_fields($this->_data);				// invisible characters, odd blanks, blanks at the ends
 	$jinput = Factory::getApplication()->input;
 	$this->_data->id = $jinput->get('id', 0, 'int');			// hidden field
 	$this->_data->lid = $jinput->get('lid', '', 'string');		// hidden field
