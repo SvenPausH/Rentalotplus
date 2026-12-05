@@ -6,6 +6,9 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,6 +16,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # complete history and all tags, needed for the release notes
       
       - name: Get version from tag
         id: get_version
@@ -35,12 +40,31 @@ jobs:
           zip -r ../com_rentalotplus_${{ steps.get_version.outputs.version }}.zip com_rentalotplus_${{ steps.get_version.outputs.version }}
           cd ..
       
+      - name: Build release notes from the commit messages
+        if: github.ref_type == 'tag'
+        run: |
+          PREV_TAG=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then RANGE="$PREV_TAG..$GITHUB_REF_NAME"; else RANGE="$GITHUB_REF_NAME"; fi
+          {
+            echo "## Changes"
+            echo
+            for c in $(git rev-list --no-merges --reverse "$RANGE"); do
+              echo "- $(git log -1 --format=%s "$c")"
+              git log -1 --format=%b "$c" | sed '/^[[:space:]]*$/d; s/^/  /'
+            done
+            if [ -n "$PREV_TAG" ]; then
+              echo
+              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${GITHUB_REF_NAME}"
+            fi
+          } > release_notes.md
+          cat release_notes.md
+      
       - name: Create Release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: com_rentalotplus_${{ steps.get_version.outputs.version }}.zip
-          generate_release_notes: true
+          body_path: release_notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
@@ -50,3 +74,4 @@ jobs:
         with:
           name: com_rentalotplus_${{ steps.get_version.outputs.version }}
           path: com_rentalotplus_${{ steps.get_version.outputs.version }}.zip
+          
