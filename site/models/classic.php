@@ -94,7 +94,7 @@ function stats_hit($unit_id)
 	if ($daily_stats_config == DAILY_STATS_NONE)
 		return;
 
-	$query = "UPDATE `#__rentalot_plus_stats` SET `hits` = ( `hits` + 1 ) WHERE `unit_id` = $unit_id AND `date` = current_date()";
+	$query = "UPDATE `#__rentalot_plus_stats` SET `hits` = ( `hits` + 1 ) WHERE `unit_id` = ".((int) $unit_id)." AND `date` = current_date()";
 		
 	$this->ladb_execute($query);
 	

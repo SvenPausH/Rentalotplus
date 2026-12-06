@@ -355,6 +355,9 @@ function getBookingCount($booking_ids)
 		return '';
 	$booking_ids = rtrim($booking_ids, ",");				// Remove any trailing comma
 	$booking_ids = str_replace(',,', ',', $booking_ids); 	// Remove any duplicate commas
+	$booking_ids = trim(preg_replace('/[^0-9,]/', '', $booking_ids), ',');	// only booking numbers and commas
+	if ($booking_ids === '')
+		return 0;
 	$query = "SELECT COUNT(*) FROM `#__rentalot_plus_bookings` WHERE `id` IN ($booking_ids)";
 	$count = $this->ladb_loadResult($query);
 	if ($count === false)

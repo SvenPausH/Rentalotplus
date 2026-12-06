@@ -60,6 +60,53 @@ $this->_data->udl1 = $jinput->get('udl1', 0, 'int');
 // Validate front end enquiry form data
 // Returns TRUE on success or FALSE if there is an error
 //
+// Simple protection against automatic submissions (works in addition to a captcha, needs no database change):
+// 1. honeypot: a field that is hidden from people; bots fill it in
+// 2. time trap: the form carries a signed time stamp; a form that is sent back within 3 seconds was not filled in by a person
+// 3. flood limits: at most 3 enquiries per e-mail address and hour, and at most 30 enquiries in 10 minutes for the whole site
+// Call after check_data(). Returns false and sets $errorMessages['top'] if the enquiry looks automatic.
+//
+function check_spam(&$errorMessages)
+{
+	$app = Factory::getApplication();
+	$post = $app->input->post;
+	$blocked = LARP_Util::text('COM_RENTALOTPLUS_ENQUIRY_BLOCKED', 'The enquiry could not be sent. Please reload the page and try again.');
+
+	if ($post->get('rp_hp_website', '', 'string') !== '')
+		{
+		LARP_trace::trace("Enquiry rejected: honeypot field was filled in");
+		$errorMessages['top'] = $blocked;
+		return false;
+		}
+
+	$parts = explode('.', $post->get('rp_enq_t', '', 'string'));
+	$secret = (string) $app->get('secret');
+	$valid = (count($parts) == 2) && ctype_digit($parts[0]) && hash_equals(hash_hmac('sha256', 'rp_enq|'.$parts[0], $secret), $parts[1]);
+	if (!$valid || ((time() - (int) $parts[0]) < 3))
+		{
+		LARP_trace::trace("Enquiry rejected: time trap (missing or invalid time stamp, or sent within 3 seconds)");
+		$errorMessages['top'] = $blocked;
+		return false;
+		}
+
+	$too_many = LARP_Util::text('COM_RENTALOTPLUS_ENQUIRY_TOO_MANY', 'Too many enquiries. Please try again later.');
+	$limits = array(array('email', 3, 3600), array('', 30, 600));
+	foreach ($limits as $limit)
+		{
+		$query = "SELECT COUNT(*) FROM `#__rentalot_plus_enquiries` WHERE `date_enquired` >= ".$this->_db->Quote(date('Y-m-d H:i:s', time() - $limit[2]));
+		if ($limit[0] == 'email')
+			$query .= " AND `email` = ".$this->_db->Quote($this->_data->email);
+		if ($this->ladb_loadResult($query) >= $limit[1])
+			{
+			LARP_trace::trace("Enquiry rejected: flood limit ".($limit[0] == 'email' ? 'per e-mail address' : 'for the site'));
+			$errorMessages['top'] = $too_many;
+			return false;
+			}
+		}
+	return true;
+}
+
+//-------------------------------------------------------------------------------
 function check_data(&$errorMessages, $leadsource_list, $config_data, $unit_data)
 {
 // we can't use Session::checkToken() because the view uses POST and the plugin uses GET
@@ -351,7 +398,7 @@ function updEnqFromBooking($enq_id, $booking_id)
 		return;
 	if ($this->getOne($enq_id) == false)
 		return;
-	$query = "UPDATE `#__rentalot_plus_enquiries` SET `booking_id` = $booking_id WHERE `id` = $enq_id";
+	$query = "UPDATE `#__rentalot_plus_enquiries` SET `booking_id` = ".((int) $booking_id)." WHERE `id` = ".((int) $enq_id);
 	$result = $this->ladb_execute($query);	
 	if ($result === false)
 		$this->app->enqueueMessage($this->ladb_error_text, 'error');

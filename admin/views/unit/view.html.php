@@ -167,7 +167,7 @@ function edit()
 	if ($this->unit_data->longitude == 0)
 		$this->unit_data->longitude = '';
 
-	$period_data = (array) unserialize($this->unit_data->period_data);
+	$period_data = (array) unserialize($this->unit_data->period_data, ['allowed_classes' => ['stdClass']]);
 	$merged_data = array_merge((array) $this->unit_data, $period_data);
 			
 	Form::addFieldPath(LARP_FORM_FIELD_PATH);

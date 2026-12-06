@@ -673,6 +673,36 @@ static function full_name($salutation, $forenames, $surname, $num_forenames=1)
 }
 
 //-------------------------------------------------------------------------------
+// Rebuild the cache table of the schedule (rentalot_plus_cal) now, instead of waiting for the hourly MySQL event.
+// The procedure builds a new table and swaps it in, so the schedule is never empty. Errors are only traced.
+//
+static function refresh_calendar_cache()
+{
+	try
+		{
+		Factory::getDbo()->setQuery("CALL rentalot_plus_sp_refresh_cal()")->execute();
+		}
+	catch (\Throwable $e)
+		{
+		LARP_trace::trace("Calendar cache refresh failed: ".$e->getMessage());
+		}
+}
+
+//-------------------------------------------------------------------------------
+// Rebuild the cache after a back end task that changes bookings or prices
+//
+static function refresh_calendar_cache_after($controller, $task)
+{
+	$write_tasks = array(
+		'booking' => array('save', 'apply', 'remove'),
+		'price'   => array('save', 'save_new', 'save_all', 'save_clone', 'remove', 'publish', 'unpublish', 'discount', 'undiscount', 'upload_csv'),
+		'unit'    => array('remove'),
+		'impex'   => array('sql_import'));
+	if (isset($write_tasks[$controller]) && in_array(strtolower($task), $write_tasks[$controller], true))
+		self::refresh_calendar_cache();
+}
+
+//-------------------------------------------------------------------------------
 // Booked date ranges of a unit (provisional, booked and completed bookings) that have not ended yet.
 // Returns array of array('check_in' => 'YYYY-MM-DD', 'check_out' => 'YYYY-MM-DD'); no personal data.
 //
@@ -977,7 +1007,7 @@ static function get_effective_unit_data($unit_data, $arrival_date, $departure_da
 	$return_array['max_nights'] = $unit_data->max_nights;
 	$return_array['security_deposit'] = $unit_data->security_deposit;
 
-	$period_data = @unserialize($unit_data->period_data);
+	$period_data = @unserialize($unit_data->period_data, ['allowed_classes' => ['stdClass']]);
 	if ($period_data === false)		
 		{
 		LARP_trace::trace("no period_data for unit ".$unit_data->id);
@@ -1051,7 +1081,7 @@ static function get_config_value($name)
 static function get_view_path($view, $site_language)
 {
 	$db	= Factory::getDBO();
-	$query = "SELECT `path`,`language`,`published` FROM `#__menu` WHERE `link` LIKE '%com_rentalotplus&view=$view%' AND `published` = 1 ORDER BY `id`";
+$query = "SELECT `path`,`language`,`published` FROM `#__menu` WHERE `link` LIKE '%com_rentalotplus&view=".$db->escape($view, true)."%' AND `published` = 1 ORDER BY `id`";
 	$db->setQuery($query);
 	$rows = $db->loadObjectList();
 	if (count($rows) == 0)
@@ -1432,7 +1462,7 @@ static function translate_row(&$row, $language, $translation_row_name = 'transla
 		return;
 	if (empty($row->$translation_row_name))
 		return;
-	$translations = unserialize($row->$translation_row_name);
+	$translations = unserialize($row->$translation_row_name, ['allowed_classes' => ['stdClass']]);
 	if (empty($translations[$language]))
 		return;
 	foreach ($translations[$language] as $key => $value)

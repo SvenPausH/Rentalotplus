@@ -110,6 +110,7 @@ function initData()
 //
 function getOne($value, $column='id')
 {
+	$column = preg_replace('/[^A-Za-z0-9_]/', '', $column);		// a column name, nothing else
 	$query = "SELECT * FROM `#__rentalot_plus_bookings` WHERE `$column` = ".$this->_db->Quote($value);
 	$this->_data = $this->ladb_loadObject($query);
 

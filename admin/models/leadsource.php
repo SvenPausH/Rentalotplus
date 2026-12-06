@@ -76,7 +76,7 @@ function getOne($id)
 		return false;
 		}
 
-	$this->_data->_translations = unserialize($this->_data->translations);
+	$this->_data->_translations = unserialize($this->_data->translations, ['allowed_classes' => ['stdClass']]);
 	return $this->_data;
 }
 
@@ -313,7 +313,7 @@ function getLeadsourceName($id, $language)
     if (empty($language) || empty($data->translations))
 		return $data->leadsource_name;
 
-    $translations = unserialize($data->translations);
+    $translations = unserialize($data->translations, ['allowed_classes' => ['stdClass']]);
 
 	if (!empty($translations[$language]) && !empty($translations[$language]['leadsource_name']))
 		return $translations[$language]['leadsource_name'];

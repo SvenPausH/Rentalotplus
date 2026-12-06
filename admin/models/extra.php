@@ -134,7 +134,7 @@ function getOne($id)
 		return false;
 		}
 
-	$this->_data->_translations = unserialize($this->_data->translations);
+	$this->_data->_translations = unserialize($this->_data->translations, ['allowed_classes' => ['stdClass']]);
    	return $this->_data;
 }
 
@@ -307,7 +307,7 @@ function getExtraName($id, $language)
     if (empty($language) || empty($data->translations))
 		return $data->extra_name;
 
-    $translations = unserialize($data->translations);
+    $translations = unserialize($data->translations, ['allowed_classes' => ['stdClass']]);
 
 	if (!empty($translations[$language]) && !empty($translations[$language]['extra_name']))
 		return $translations[$language]['extra_name'];

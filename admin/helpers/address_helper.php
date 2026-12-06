@@ -129,7 +129,7 @@ static function full_address($address1, $address2, $city, $county, $postcode, $c
 static function get_country_name($country_code)
 {
 	$model = new LARP_model;
-	$query = "SELECT `country_name` from `#__rentalot_plus_countries` WHERE `country_code` = '$country_code'";
+	$query = "SELECT `country_name` from `#__rentalot_plus_countries` WHERE `country_code` = ".\Joomla\CMS\Factory::getDbo()->quote($country_code);
 	$country_name = $model->ladb_loadResult($query);
 	if ($country_name === false)
 		return $country_code;

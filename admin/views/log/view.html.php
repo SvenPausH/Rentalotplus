@@ -223,7 +223,7 @@ function get_info($data)
 //
 function format_booking_data()
 {
-    $data = unserialize($this->log_data->detail);
+    $data = unserialize($this->log_data->detail, ['allowed_classes' => ['stdClass']]);
 	Form::addFieldPath(LARP_FORM_FIELD_PATH);
    	$form = Form::getInstance('booking_form', LARP_FORMS_PATH.'/booking.xml');
     $html = '';
