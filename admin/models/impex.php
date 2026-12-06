@@ -94,6 +94,7 @@ function export_all()
 //
 function export_table($table_name)
 {
+	$table_name = preg_replace('/[^A-Za-z0-9_#]/', '', $table_name);		// a table name, nothing else
 	$query = "SELECT * FROM `$table_name`";
 	$rows = $this->ladb_loadObjectList($query);
 	if ($rows === false)

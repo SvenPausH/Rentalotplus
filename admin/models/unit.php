@@ -163,7 +163,7 @@ function getOne($unit_id)
 		if (empty($this->_data->translations))
 			$this->_data->_translations = '';
 		else
-			$this->_data->_translations = unserialize($this->_data->translations);
+			$this->_data->_translations = unserialize($this->_data->translations, ['allowed_classes' => ['stdClass']]);
 		}
 
     if ($this->app->isClient('site'))
@@ -516,7 +516,7 @@ function getUnitName($id, $language)
     if (empty($language) || empty($data->translations))
 		return $data->unit_name;
 
-    $translations = unserialize($data->translations);
+    $translations = unserialize($data->translations, ['allowed_classes' => ['stdClass']]);
 
 	if (!empty($translations[$language]) && !empty($translations[$language]['unit_name']))
 		return $translations[$language]['unit_name'];
@@ -613,7 +613,7 @@ function stats_hit($unit_id)
 	if ($daily_stats_config == DAILY_STATS_NONE)
 		return;
 
-	$query = "UPDATE `#__rentalot_plus_stats` SET `hits` = ( `hits` + 1 ) WHERE `unit_id` = $unit_id AND `date` = current_date()";
+	$query = "UPDATE `#__rentalot_plus_stats` SET `hits` = ( `hits` + 1 ) WHERE `unit_id` = ".((int) $unit_id)." AND `date` = current_date()";
 		
 	$this->ladb_execute($query);
 	

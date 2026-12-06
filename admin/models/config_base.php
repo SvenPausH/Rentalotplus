@@ -49,7 +49,7 @@ function getData($key)
             $languages = LARP_Util::get_site_languages($active_language);
             if (count($languages) > 1)
                 {
-                $translations = unserialize($row->translations);
+                $translations = unserialize($row->translations, ['allowed_classes' => ['stdClass']]);
                 if (!empty($translations[$active_language]['value']))
                     $row->value = $translations[$active_language]['value'];
                 }
@@ -86,7 +86,7 @@ function getData($key)
 		$this->_data->$property_name = $row->value;
         if ($active_language != '')
             {
-            $translations = unserialize($row->translations);
+            $translations = unserialize($row->translations, ['allowed_classes' => ['stdClass']]);
             if (!empty($translations[$active_language]['value']))
                 $this->_data->$property_name = $translations[$active_language]['value'];
             }
@@ -111,7 +111,7 @@ function getOne($value, $column='id', $language_tag='')
 		return false;
 		}
         
-    $data->_translations = unserialize($data->translations);
+    $data->_translations = unserialize($data->translations, ['allowed_classes' => ['stdClass']]);
     $active_language = '';
     $languages = LARP_Util::get_site_languages($active_language);
     

@@ -104,8 +104,17 @@ function draw_form()
 	$html .= '<form id="rp_enquiry_form" action="'.Uri::current().'" method="post" >';
 	$html .= '<input type="hidden" name="option" value="'.LARP_COMPONENT.'">';
 	$html .= '<input type="hidden" name="controller" value="enquiry">';
-	$html .= '<input type="hidden" name="task" id="task" value="ajax_submit">';
+$html .= '<input type="hidden" name="task" id="task" value="ajax_submit">';
 	$html .= HTMLHelper::_('form.token');
+
+// protection against automatic submissions (see check_spam() in the enquiry model):
+// a signed time stamp, and a honeypot field that is moved out of sight (not display:none, which bots look for)
+
+	$time_stamp = time();
+	$html .= '<input type="hidden" name="rp_enq_t" value="'.$time_stamp.'.'.hash_hmac('sha256', 'rp_enq|'.$time_stamp, (string) \Joomla\CMS\Factory::getApplication()->get('secret')).'">';
+	$html .= '<div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">';
+	$html .= '<input type="text" name="rp_hp_website" value="" tabindex="-1" autocomplete="off">';
+	$html .= '</div>';
 
 // name fields
 

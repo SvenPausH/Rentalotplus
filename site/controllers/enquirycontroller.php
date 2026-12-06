@@ -109,7 +109,9 @@ function ajax_submit()
 	$errorMessages = array();
 	$post_data = $enq_model->getPostData($config_data);
 	$unit_data = $unit_model->getOne($context['unit_id']);
-	$check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, $unit_data);
+$check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, $unit_data);
+	if ($check)
+		$check = $enq_model->check_spam($errorMessages);		// honeypot, time trap and flood limits
 
 	if (!$check)
 		{

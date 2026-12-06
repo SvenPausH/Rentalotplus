@@ -34,7 +34,7 @@ $document = Factory::getDocument();
 $document->addStyleSheet(LARP_ADMIN_ASSETS_URL.'com_rentalotplus_j4.css?'.filemtime(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/assets/com_rentalotplus_j4.css'));
 
 HTMLHelper::_('jquery.framework');
-$document->addScript(LARP_ADMIN_ASSETS_URL.'com_rentalotplus.js?v=2100');
+$document->addScript(LARP_ADMIN_ASSETS_URL.'com_rentalotplus.js?v=2101');
 $document->addScriptOptions('rp_base', Uri::root(true));
 
 // if we have the time_zone setting, set it 
@@ -64,11 +64,14 @@ if ($task == 'fp_picker')
     return;
     }
 
-$controller = $jinput->get('controller','booking', 'string');
+$controller_name = $jinput->get('controller','booking', 'string');
+if (!preg_match('/^[a-z0-9_]+$/i', $controller_name) || !is_file(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/controllers/'.$controller_name.'controller.php'))
+    $controller_name = 'booking';			// only plain names of existing controller files, no paths
 
-require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/controllers/'.$controller.'controller.php';
+require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/controllers/'.$controller_name.'controller.php';
 
-$classname = 'RentalotplusController'.$controller;
+$classname = 'RentalotplusController'.$controller_name;
 $controller = new $classname();
 $controller->execute($task);
+LARP_Util::refresh_calendar_cache_after($controller_name, $task);	// bookings or prices may have changed: update the schedule now
 $controller->redirect();
