@@ -69,7 +69,7 @@ function getAll()
         {
 		$name = $row->name;
         if (!empty($row->translations))
-            $this->_data->_translations[$name] = unserialize($row->translations);
+            $this->_data->_translations[$name] = unserialize($row->translations, ['allowed_classes' => ['stdClass']]);
         }
         
 //    LARP_trace::trace("config getAll() returning: ".print_r($this->_data,true));
@@ -115,7 +115,7 @@ function getTemplateList($categories, $auto=false, $language_tag='')
         }
         
     foreach ($this->template_list as &$row)
-        $row->_translations = unserialize($row->translations);
+        $row->_translations = unserialize($row->translations, ['allowed_classes' => ['stdClass']]);
         
     if ($language_tag == '')     // no need to translate
         return true;
