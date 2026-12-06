@@ -84,7 +84,7 @@ function getOne($id)
 		return false;
 		}
 
-	$this->_data->_translations = unserialize($this->_data->translations);
+	$this->_data->_translations = unserialize($this->_data->translations, ['allowed_classes' => ['stdClass']]);
 	return $this->_data;
 }
 

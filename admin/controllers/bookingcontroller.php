@@ -205,7 +205,7 @@ function addFromLog()
 	$config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL.','.CONFIG_CATEGORY_SCHEDULE.','.CONFIG_CATEGORY_SELFBOOK);
 	$log_model = $this->getModel('log');
 	$log_data = $log_model->getOne($log_id);
-	$log_details = unserialize($log_data->detail);
+	$log_details = unserialize($log_data->detail, ['allowed_classes' => ['stdClass']]);
 	$booking_data = $log_details->booking_data;
 	$booked_extras = $log_details->extras_data;
 	$view = $this->getView('booking', 'html');
