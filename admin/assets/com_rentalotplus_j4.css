@@ -123,6 +123,8 @@ select.form-control {background-color:black}
 .rp_state_booked      {background-color:#448e47;color:white;border-radius:3px;padding:2px 5px}
 .rp_state_inactive    {background-color:#cf5f5f;color:white;border-radius:3px;padding:2px 5px}
 .rp_state_complete    {background-color:#b07f05;color:white;border-radius:3px;padding:2px 5px}
+.rp_state_enquiries   {background-color:#7b5ea7;color:white;border-radius:3px;padding:2px 5px}
+.rp_state_blocked     {background-color:#555555;color:white;border-radius:3px;padding:2px 5px}
 a.ladj-window-open::before {content:''}
 table.log_details td {vertical-align:top;padding:0 6px}
 table.log_details td:nth-child(1) {padding-right:8px;color:#807f7f}

@@ -330,7 +330,13 @@ public function postflight($type, $parent)
 	$this->add_column('#__rentalot_plus_units', 'max_nights', "INT(11) NOT NULL DEFAULT 0");             // 13.03
 	$this->add_column('#__rentalot_plus_units', 'security_deposit', "float NOT NULL DEFAULT 100");         // 13.03
 	$this->add_column('#__rentalot_plus_units', 'bookable_online', "tinyint(1) NOT NULL DEFAULT 1 AFTER `longitude`");     // 14.01
-	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_extras` ADD `translations` text NOT NULL");       // 14.00
+$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_extras` ADD `translations` text NOT NULL");       // 14.00
+$this->add_column('#__rentalot_plus_extras', 'show_in_report', "tinyint(1) NOT NULL DEFAULT 0");			// 22.02 housekeeping report
+	$this->add_column('#__rentalot_plus_sync', 'desc_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02 iCal export options
+	$this->add_column('#__rentalot_plus_sync', 'desc_template_id', "int(11) NOT NULL DEFAULT 0");			// 22.02
+	$this->add_column('#__rentalot_plus_sync', 'date_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02
+	$this->add_column('#__rentalot_plus_sync', 'checkin_time', "varchar(5) NOT NULL DEFAULT '16:00'");		// 22.02
+	$this->add_column('#__rentalot_plus_sync', 'checkout_time', "varchar(5) NOT NULL DEFAULT '10:00'");		// 22.02
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_attributes` ADD `translations` text NOT NULL");   // 14.00
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_units` ADD `translations` text NOT NULL");        // 14.00
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_config` ADD `translations` text NOT NULL");       // 14.00
@@ -624,11 +630,12 @@ function create_tables()
 		  `max_available` int(11) NOT NULL DEFAULT 0,
 		  `min_allowed` int(11) NOT NULL DEFAULT 0,
 		  `default_num` int(11) NOT NULL DEFAULT 0,
-          `translations` text NOT NULL,
+`translations` text NOT NULL,
+		  `show_in_report` tinyint(1) NOT NULL DEFAULT 0,
 		  PRIMARY KEY  (`id`)
 		) DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
 
-	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_leadsources` (
+	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_leadsources`(
 		  `id` int(11) NOT NULL AUTO_INCREMENT,
 		  `leadsource_name` varchar(60) NOT NULL,
 		  `published` tinyint(1) NOT NULL DEFAULT '1',
@@ -750,7 +757,12 @@ function create_tables()
           `url` varchar(255) NOT NULL DEFAULT '',
 		  `timeout` int(11) NOT NULL DEFAULT 20,
 		  `leadsource_id` int(11) NOT NULL DEFAULT 0,
-		  `secret_key` varchar(60) NOT NULL DEFAULT '',
+`secret_key` varchar(60) NOT NULL DEFAULT '',
+		  `desc_option` tinyint(2) NOT NULL DEFAULT 0,
+		  `desc_template_id` int(11) NOT NULL DEFAULT 0,
+		  `date_option` tinyint(2) NOT NULL DEFAULT 0,
+		  `checkin_time` varchar(5) NOT NULL DEFAULT '16:00',
+		  `checkout_time` varchar(5) NOT NULL DEFAULT '10:00',
 		  PRIMARY KEY (`id`)
 		)  DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
 }

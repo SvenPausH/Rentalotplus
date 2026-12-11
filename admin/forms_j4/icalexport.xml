@@ -11,6 +11,18 @@
             <option value="1">COM_RENTALOTPLUS_NAME_INITIALS</option>
             <option value="2">COM_RENTALOTPLUS_BOOKING_REF</option>
         </field>
+<field name="date_option" type="list" default="0" label="COM_RENTALOTPLUS_SYNC_DATE_OPTION" description="COM_RENTALOTPLUS_SYNC_DATE_OPTION_DESC" >
+            <option value="0">COM_RENTALOTPLUS_SYNC_DATE_DAYS</option>
+            <option value="1">COM_RENTALOTPLUS_SYNC_DATE_TIMES</option>
+        </field>
+        <field name="checkin_time" type="text" default="16:00" maxlength="5" class="input-small" label="COM_RENTALOTPLUS_SYNC_CHECKIN_TIME" showon="date_option:1" />
+        <field name="checkout_time" type="text" default="10:00" maxlength="5" class="input-small" label="COM_RENTALOTPLUS_SYNC_CHECKOUT_TIME" showon="date_option:1" />
+        <field name="desc_option" type="list" default="0" label="COM_RENTALOTPLUS_SYNC_DESC_OPTION" description="COM_RENTALOTPLUS_SYNC_DESC_OPTION_DESC" >
+            <option value="0">COM_RENTALOTPLUS_SYNC_DESC_STATUS</option>
+            <option value="1">COM_RENTALOTPLUS_SYNC_DESC_TEMPLATE</option>
+            <option value="2">COM_RENTALOTPLUS_SYNC_DESC_NONE</option>
+        </field>
+        <field name="desc_template_id" type="ladtemplatelist" default="0" categories="8,12" label="COM_RENTALOTPLUS_SYNC_DESC_TEMPLATE_LABEL" description="COM_RENTALOTPLUS_SYNC_DESC_TEMPLATE_DESC" showon="desc_option:1" />
 		<field name="unit_list" type="ladunitpicker" label="COM_RENTALOTPLUS_UNITS" />
         <field name="state" type="list" default="1" label="COM_RENTALOTPLUS_INCLUDE_STATUS" >
             <option value="-1">COM_RENTALOTPLUS_ALL_STATUSES</option>
@@ -19,6 +31,7 @@
             <option value="1">COM_RENTALOTPLUS_BOOKED</option>
             <option value="2">COM_RENTALOTPLUS_INACTIVE</option>
             <option value="3">COM_RENTALOTPLUS_COMPLETED</option>
+            <option value="4">COM_RENTALOTPLUS_BLOCKED</option>
         </field>
         <field name="inc_bookings" type="list" default="0" label="COM_RENTALOTPLUS_INCLUDE_BOOKINGS" >
             <option value="0">JALL</option>

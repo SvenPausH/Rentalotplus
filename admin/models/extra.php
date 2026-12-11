@@ -36,8 +36,10 @@ function initData()
 	$this->_data->max_available = 0;
 	$this->_data->min_allowed = 0;
 	$this->_data->default_num = 0;
-	$this->_data->unit_list = '';
+$this->_data->unit_list = '';
 	$this->_data->translations = '';
+	if (LARP_Util::ensure_extra_report_column())
+		$this->_data->show_in_report = 0;
 	return $this->_data;
 }
 	
@@ -145,23 +147,17 @@ function getOne($id)
 //
 function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 {
-//SP
-//		$query = 'SELECT E.id, E.price_type, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
-//                                      B.total_price, E.Price as extra_price, B.quantity, E.max_available, E.min_allowed, E.default_num, E.translations
-// + ,concat(B.total_price, _ucs2 0x20AC) as cprice
 	if ($booking_id > 0)
 		$query = "SELECT E.id, E.price_type, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
 					B.total_price, E.Price as extra_price, B.quantity, E.max_available, E.min_allowed, E.default_num, E.translations
-                                        ,concat(B.total_price, _ucs2 0x20AC) as cprice
 					FROM `#__rentalot_plus_extras` as E
 					LEFT OUTER JOIN (select * from `#__rentalot_plus_bookingextras`
                         WHERE `booking_id` = ".$this->_db->Quote($booking_id).") AS B 
                         ON E.`id` = B.`extra_id`";
 	else
 		{
-                //SP +, 0 as cprice
 		$query = 'SELECT E.id, E.price_type, E.icon, E.extra_name, E.ordering, E.unit_list,
-					E.Price as extra_price, 0 as quantity, E.max_available, E.description, E.min_allowed, E.default_num, E.translations, 0 as cprice
+					E.Price as extra_price, 0 as quantity, E.max_available, E.description, E.min_allowed, E.default_num, E.translations
 					FROM `#__rentalot_plus_extras` AS E';
 		if ($published == 1)
 			$query .= ' Where `published`=1';
@@ -260,34 +256,30 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 //SP Ausgabe Email T_EXTRAS
 function getExtraDetails($booking_id, $language='')
 {
-	$query = 'SELECT `E`.`extra_id`, `E`.`quantity`, `E`.`total_price` FROM `#__rentalot_plus_bookingextras` as E
-          , `#__rentalot_plus_extras` as B  WHERE `E`.`booking_id` = '.$this->_db->Quote($booking_id); //sp
-        $query .= ' and `E`.`extra_id` = `B`.`id` order by `B`.`ordering` ';
+	$query = 'SELECT `E`.`extra_id`, `E`.`quantity`, `E`.`total_price` FROM `#__rentalot_plus_bookingextras` AS E, `#__rentalot_plus_extras` AS X
+		WHERE `E`.`booking_id` = '.$this->_db->Quote($booking_id).' AND `E`.`extra_id` = `X`.`id` ORDER BY `X`.`ordering`';
 	$booking_extras = $this->ladb_loadObjectList($query);
 	if ($booking_extras === false)
 		{
 		LARP_trace::trace($query.' - '.$this->ladb_error_text);
 		return false;
 		}
-//$extra_details .= '<TD ALIGN="RIGHT"></TD ALIGN="LEFT"><TD></TD><TD ALIGN="LEFT"></TD>'
-	$extra_details = '';
-	$extra_details = '<TABLE BORDER="0">';
+
+// the prices are in the currency of the booking
+
+	$currency = $this->ladb_loadObject("SELECT C.`symbol`, C.`currency_format` FROM `#__rentalot_plus_bookings` AS B, `#__rentalot_plus_currencies` AS C
+		WHERE B.`id` = ".((int) $booking_id)." AND C.`code` = B.`currency`");
+	$currency_symbol = ($currency) ? $currency->symbol : '';
+	$currency_format = ($currency) ? $currency->currency_format : 1;
+
+	$extra_details = '<table border="0">';
 	foreach ($booking_extras as $extra)
 		{
 		$extra_name = $this->getExtraName($extra->extra_id, $language);
-		  $extra_details .= '<TR>';
-                  if ($extra->total_price == 0) {
-					  $extra_details .= '<TD ALIGN="RIGHT" WIDTH="62">&nbsp;</TD><TD ALIGN="RIGHT">' . $extra->quantity. 'x&nbsp;</TD><TD ALIGN="LEFT">' .$extra_name. '</TD>';
-   		    //$extra_details .= '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' . $extra->quantity.' x&nbsp;'.$extra_name.'<br />';
-                  }
-                  else
-                  {
-					  $extra_details .= '<TD ALIGN="RIGHT" WIDTH="62">'. sprintf('%6.2f',$extra->total_price) . '€&nbsp;</TD><TD ALIGN="RIGHT">' . $extra->quantity. 'x&nbsp;</TD><TD ALIGN="LEFT">' .$extra_name. '</TD>';
-		    //$extra_details .=  sprintf('%6.2f',$extra->total_price) .  '€&nbsp;' . $extra->quantity.'x&nbsp;'.$extra_name.'<br />';
-                  }
-				$extra_details .= '</TR>';
+		$price = ($extra->total_price == 0) ? '&nbsp;' : LARP_Util::format_money($extra->total_price, $currency_format, $currency_symbol).'&nbsp;';
+		$extra_details .= '<tr><td align="right" width="62">'.$price.'</td><td align="right">'.((int) $extra->quantity).'x&nbsp;</td><td align="left">'.$extra_name.'</td></tr>';
 		}
-		$extra_details .= '</TABLE>';
+	$extra_details .= '</table>';
 	return $extra_details;
 }
 
@@ -333,7 +325,9 @@ function getPostData()
 	$this->_data->min_allowed = $jinput->get('min_allowed', 0, 'int');
 	$this->_data->default_num = $jinput->get('default_num', 0, 'int');
 	$this->_data->ordering = $jinput->get('ordering', 0, 'int');
-	$this->_data->unit_list = $jinput->get('unit_list', '', 'STRING');
+$this->_data->unit_list = $jinput->get('unit_list', '', 'STRING');
+	if (isset($this->_data->show_in_report))
+		$this->_data->show_in_report = min(2, max(0, $jinput->get('show_in_report', 0, 'int')));
 
     $languages = LARP_Util::get_site_languages();
 	foreach ($languages as $tag => $title)

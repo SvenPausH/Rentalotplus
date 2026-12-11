@@ -111,51 +111,70 @@ private function createStoredProcedure()
     //$connection = $db->getConnection();
     
     // Create Procedure - direkt als String OHNE quoteName für Procedure-Body
+    $p = $db->getPrefix();
     $sql = "
     CREATE PROCEDURE rentalot_plus_sp_refresh_cal()
     MODIFIES SQL DATA
-    DETERMINISTIC
     BEGIN
-        TRUNCATE TABLE `" . $db->getPrefix() . "rentalot_plus_cal`;
-        
-        INSERT INTO `" . $db->getPrefix() . "rentalot_plus_cal` 
-        (date_from, date_to, week_number, formatted_date_from, formatted_date_to, 
-         unit_id, price, comment, state, last_updated)
-        SELECT DISTINCT
-            P1.date_from,
-            P1.date_to,
-            WEEK(DATE_ADD(P1.date_from, INTERVAL 0 DAY), 3) as week_number,
-            DATE_FORMAT(P1.date_from, '%d.%m.%Y') as formatted_date_from, 
-            DATE_FORMAT(P1.date_to, '%d.%m.%Y') as formatted_date_to, 
-            P1.unit_id, 
-            P1.advertised_price * 1 as price, 
-            P1.comment, 
-            B1.state,
-            NOW() as last_updated
-        FROM `" . $db->getPrefix() . "rentalot_plus_prices` as P1 
-        LEFT OUTER JOIN (
-            SELECT 
-                P.date_from, 
-                P.date_to, 
-                P.advertised_price, 
-                B.state, 
-                B.unit_id
-            FROM `" . $db->getPrefix() . "rentalot_plus_prices` as P
-            INNER JOIN `" . $db->getPrefix() . "rentalot_plus_bookings` as B
-                ON P.unit_id = B.unit_id 
-                AND (
-                    (P.date_from <= B.date_from AND P.date_to > B.date_from)
-                    OR (P.date_from < B.date_to AND P.date_to >= B.date_to)
-                    OR (P.date_from >= B.date_from AND P.date_to <= B.date_to)
-                )
-                AND B.state NOT IN (2, 9)
-        ) as B1
-            ON P1.date_from = B1.date_from 
-            AND P1.unit_id = B1.unit_id
-        WHERE P1.date_to >= CURDATE() 
-          AND P1.date_to <= '3000-12-31' 
-          AND P1.published = 1 
-        ORDER BY P1.date_from;
+        -- The new data is built in a separate table and swapped in with one atomic RENAME,
+        -- so visitors never see an empty table while the (slow) SELECT runs.
+        -- GET_LOCK makes sure that only one refresh runs at a time (a second call waits up to 10 seconds, then rebuilds with the newest data).
+        DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        BEGIN
+            DO RELEASE_LOCK('rentalot_plus_refresh_cal');
+            RESIGNAL;
+        END;
+
+        IF GET_LOCK('rentalot_plus_refresh_cal', 10) = 1 THEN
+            DROP TABLE IF EXISTS `{$p}rentalot_plus_cal_new`;
+            CREATE TABLE `{$p}rentalot_plus_cal_new` LIKE `{$p}rentalot_plus_cal`;
+
+            INSERT INTO `{$p}rentalot_plus_cal_new`
+            (date_from, date_to, week_number, formatted_date_from, formatted_date_to,
+             unit_id, price, comment, state, last_updated)
+            SELECT DISTINCT
+                P1.date_from,
+                P1.date_to,
+                WEEK(DATE_ADD(P1.date_from, INTERVAL 0 DAY), 3) as week_number,
+                DATE_FORMAT(P1.date_from, '%d.%m.%Y') as formatted_date_from,
+                DATE_FORMAT(P1.date_to, '%d.%m.%Y') as formatted_date_to,
+                P1.unit_id,
+                P1.advertised_price * 1 as price,
+                P1.comment,
+                B1.state,
+                NOW() as last_updated
+            FROM `{$p}rentalot_plus_prices` as P1
+            LEFT OUTER JOIN (
+                SELECT
+                    P.date_from,
+                    P.date_to,
+                    P.advertised_price,
+                    B.state,
+                    B.unit_id
+                FROM `{$p}rentalot_plus_prices` as P
+                INNER JOIN `{$p}rentalot_plus_bookings` as B
+                    ON P.unit_id = B.unit_id
+                    AND (
+                        (P.date_from <= B.date_from AND P.date_to > B.date_from)
+                        OR (P.date_from < B.date_to AND P.date_to >= B.date_to)
+                        OR (P.date_from >= B.date_from AND P.date_to <= B.date_to)
+                    )
+                    AND B.state NOT IN (2, 9)
+            ) as B1
+                ON P1.date_from = B1.date_from
+                AND P1.unit_id = B1.unit_id
+            WHERE P1.date_to >= CURDATE()
+              AND P1.date_to <= '3000-12-31'
+              AND P1.published = 1
+            ORDER BY P1.date_from;
+
+            DROP TABLE IF EXISTS `{$p}rentalot_plus_cal_old`;
+            RENAME TABLE `{$p}rentalot_plus_cal` TO `{$p}rentalot_plus_cal_old`,
+                         `{$p}rentalot_plus_cal_new` TO `{$p}rentalot_plus_cal`;
+            DROP TABLE IF EXISTS `{$p}rentalot_plus_cal_old`;
+
+            DO RELEASE_LOCK('rentalot_plus_refresh_cal');
+        END IF;
     END
     ";
     

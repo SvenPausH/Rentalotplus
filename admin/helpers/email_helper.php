@@ -92,26 +92,7 @@ define("T_UOPA_PEOPLE",      "%T_UOPA_PEOPLE%");         // 19.05
 define("T_PG_INV_LINK",      "%T_PG_INVOICE_LINK%");     // 20.07
 define("T_DATE_TIME",        "%T_DATE_TIME%");           // 21.04
 
-define("T_ANREDE",             "%T_ANREDE%");        //SP
-define("T_EXTRAS_ID",          "%T_EXTRAS_ID%");     //SP
-define("T_EXTRAS_ID_A",        "%T_EXTRAS_ID_A%");   //SP
-define("T_EXTRAS_ID_1",        "%T_EXTRAS_ID_1%");   //SP
-define("T_EXTRAS_ID_2",        "%T_EXTRAS_ID_2%");   //SP
-define("T_EXTRAS_ID_3",        "%T_EXTRAS_ID_3%");   //SP
-define("T_EXTRAS_ID_4",        "%T_EXTRAS_ID_4%");   //SP
-define("T_EXTRAS_ID_5",        "%T_EXTRAS_ID_5%");   //SP
-define("T_EXTRAS_ID_6",        "%T_EXTRAS_ID_6%");   //SP
-define("T_EXTRAS_ID_7",        "%T_EXTRAS_ID_7%");   //SP
-define("T_EXTRAS_ID_8",        "%T_EXTRAS_ID_8%");   //SP
-define("T_EXTRAS_ID_9",        "%T_EXTRAS_ID_9%");   //SP
-define("T_EXTRAS_ID_10",       "%T_EXTRAS_ID_10%");  //SP
-define("T_EXTRAS_ID_11",       "%T_EXTRAS_ID_11%");  //SP
-define("T_EXTRAS_ID_12",       "%T_EXTRAS_ID_12%");  //SP
-define("T_EXTRAS_ID_13",       "%T_EXTRAS_ID_13%");  //SP
-define("T_EXTRAS_ID_14",       "%T_EXTRAS_ID_14%");  //SP
-define("T_EXTRAS_ID_15",       "%T_EXTRAS_ID_15%");  //SP
-define("T_EXTRAS_ID_16",       "%T_EXTRAS_ID_16%");  //SP
-define("T_EXTRAS_ID_17",       "%T_EXTRAS_ID_17%");  //SP
+define("T_ANREDE",             "%T_ANREDE%");
 
 class LARP_email
 {
@@ -431,86 +412,12 @@ static function email_resolve(&$booking_data, $variable, $date_format)
 			else
 				$value = '';									// just in case
             break;
-//################################# SP
-        case T_ANREDE:
-            if ($booking_data->salutation == 'Herr') {
-            $value = 'Sehr geehrter';
-            } else
-            { $value = 'Sehr geehrte';
-            }
-            break;
-        case T_EXTRAS_ID:
-            $value = 'test2'.$variable.$booking_data->_extras_id;
+        case T_ANREDE:				// the greeting for the guest's title: %T_ANREDE% %T_SALUTATION% %T_SURNAME%
+            $male_titles = array_filter(array_map('trim', explode(',', mb_strtolower(Text::_('COM_RENTALOTPLUS_SALUTATION_MALE_TITLES'), 'UTF-8'))));
+            $title = mb_strtolower(trim((string) $booking_data->salutation), 'UTF-8');
+            $value = in_array($title, $male_titles, true) ? Text::_('COM_RENTALOTPLUS_SALUTATION_MALE') : Text::_('COM_RENTALOTPLUS_SALUTATION_FEMALE');
             break;
 
-			case T_EXTRAS_ID_1:
-              $value = 'test';
-            break;
-
-			case T_EXTRAS_ID_A:
-              $value = 'testaaaa';
-            break;
-
-			case T_EXTRAS_ID_2:
-            if (isset($booking_data->_extras_id_2))
-              $value = $booking_data->_extras_id_2;
-            break;
-
-			case T_EXTRAS_ID_3:
-            if (isset($booking_data->_extras_id_3))
-              $value = $booking_data->_extras_id_3;
-            break;
-
-			case T_EXTRAS_ID_4:
-            if (isset($booking_data->_extras_id_4))
-              $value = $booking_data->_extras_id_4;
-            break;
-        case T_EXTRAS_ID_5:
-            if (isset($booking_data->_extras_id_5))
-              $value = $booking_data->_extras_id_5;
-            break;
-        case T_EXTRAS_ID_6:
-            if (isset($booking_data->_extras_id_6))
-              $value = $booking_data->_extras_id_6;
-            break;
-        case T_EXTRAS_ID_7:
-            if (isset($booking_data->_extras_id_7))
-              $value = $booking_data->_extras_id_7;
-            break;
-        case T_EXTRAS_ID_8:
-            if (isset($booking_data->_extras_id_8))
-              $value = $booking_data->_extras_id_8;
-            break;
-        case T_EXTRAS_ID_9:
-            $value = $booking_data->_extras_id_9;
-            break;
-        case T_EXTRAS_ID_10:
-            $value = $booking_data->_extras_id_10;
-            break;
-        case T_EXTRAS_ID_11:
-            $value = $booking_data->_extras_id_11;
-            break;
-        case T_EXTRAS_ID_12:
-            $value = $booking_data->_extras_id_12;
-            break;
-        case T_EXTRAS_ID_13:
-            $value = $booking_data->_extras_id_13;
-            break;
-        case T_EXTRAS_ID_14:
-            $value = $booking_data->_extras_id_14;
-            break;
-        case T_EXTRAS_ID_15:
-            $value = $booking_data->_extras_id_15;
-            break;
-        case T_EXTRAS_ID_16:
-            $value = $booking_data->_extras_id_16;
-            break;
-        case T_EXTRAS_ID_17:
-            $value = $booking_data->_extras_id_17;
-            break;
-
-//################################# SP
-                
         case T_DISCOUNT:
    			$value = LARP_Util::format_money($booking_data->discount, $booking_data->currency_format, $booking_data->currency_symbol);
             break;

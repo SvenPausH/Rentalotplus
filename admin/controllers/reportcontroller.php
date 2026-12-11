@@ -31,8 +31,16 @@ function __construct()
 //
 function display($cachable = false, $urlparams = false)
 {
-	$function = $this->input->get('function','report_menu', 'STRING');
+$function = $this->input->get('function','report_menu', 'STRING');
     LARP_trace::trace("Report: $function");
+	$allowed_reports = array('report_menu', 'financial_report', 'financial_bar', 'payments_due', 'schedule_report', 'booking_timeline',
+		'leadsource_pie', 'leadsource_report', 'extra_bar', 'housekeeping', 'stats_chart');
+	if (!in_array($function, $allowed_reports, true))
+		{
+		$this->app->enqueueMessage("Unknown report function ".htmlspecialchars($function), 'error');
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=report');
+		return;
+		}
 	$view = $this->getView('reports', 'html');
     if (!method_exists($view, $function))
         {
@@ -54,7 +62,8 @@ function display($cachable = false, $urlparams = false)
         $view->model_result  = $report_model->$function();
         $view->list_data     = $report_model->list_data;
         $view->chart_data    = $report_model->chart_data;
-        $view->total_data    = $report_model->total_data;
+$view->total_data    = $report_model->total_data;
+        $view->extras_columns = $report_model->extras_columns;
 		$view->pagination    = $report_model->getPagination();
         $view->booking_count = $report_model->booking_count;
 		$view->unit_list     = $unit_list;
@@ -104,7 +113,11 @@ function reset_search()
     $default_end = LARP_Util::format_date($default_end, $admin_date_format_input);
 	$this->input->set('report_start_date', $default_start);
 	$this->input->set('report_end_date', $default_end);
-	$this->input->set('report_filter_unit', '0');
+$this->input->set('report_filter_unit', '0');
+$this->input->set('report_filter_enq', '2');
+	$this->input->set('report_filter_enq_timeline', '0');
+	$this->input->set('report_filter_guest', '1');
+	$this->input->set('report_filter_notes', '0');
 	$this->input->set('limitstart', 0);
 	$this->display();
 }
