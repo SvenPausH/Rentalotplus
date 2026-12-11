@@ -49,13 +49,15 @@ class LARP_admin
 static function bookingStateFilterList()
 {
 	$bookingStateFilterList = array(
-		STATE_ALL                   => Text::_('COM_RENTALOTPLUS_ALL_STATUSES'),
-		STATE_PROVISIONAL_OR_BOOKED => Text::_('COM_RENTALOTPLUS_PROV_BOOKED'),
-		STATE_PROVISIONAL           => Text::_('COM_RENTALOTPLUS_PROVISIONAL'),
-		STATE_BOOKED                => Text::_('COM_RENTALOTPLUS_BOOKED'),
-		STATE_INACTIVE              => Text::_('COM_RENTALOTPLUS_INACTIVE'),
-		STATE_ENQUIRIES             => Text::_('COM_RENTALOTPLUS_ENQUIRIES'),  //sp
-		STATE_COMPLETED             => Text::_('COM_RENTALOTPLUS_COMPLETED'));
+		STATE_ALL                 => Text::_('COM_RENTALOTPLUS_ALL_STATUSES'),
+		STATE_BOOKINGS            => Text::_('COM_RENTALOTPLUS_BOOKINGS'),			// reserved + booked + completed
+		STATE_PROV_BOOKED_BLOCKED => Text::_('COM_RENTALOTPLUS_PROV_BOOKED'),		// reserved + booked + blocked
+		STATE_PROVISIONAL         => Text::_('COM_RENTALOTPLUS_PROVISIONAL'),
+		STATE_BOOKED              => Text::_('COM_RENTALOTPLUS_BOOKED'),
+		STATE_COMPLETED           => Text::_('COM_RENTALOTPLUS_COMPLETED'),
+		STATE_BLOCKED             => Text::_('COM_RENTALOTPLUS_BLOCKED'),
+		STATE_INACTIVE            => Text::_('COM_RENTALOTPLUS_INACTIVE'),
+		STATE_ENQUIRIES           => Text::_('COM_RENTALOTPLUS_ENQUIRIES'));
 		
 	return $bookingStateFilterList;
 }
@@ -70,14 +72,16 @@ static function bookingState($with_classes = false)
 			STATE_PROVISIONAL => '<span class="rp_state_provis">'.Text::_("COM_RENTALOTPLUS_PROVISIONAL").'</span>',
 			STATE_BOOKED      => '<span class="rp_state_booked">'.Text::_("COM_RENTALOTPLUS_BOOKED").'</span>',
 			STATE_INACTIVE    => '<span class="rp_state_inactive">'.Text::_("COM_RENTALOTPLUS_INACTIVE").'</span>',
-                        STATE_ENQUIRIES   => '<span class="rp_state_enquiries">'.Text::_("COM_RENTALOTPLUS_ENQUIRIES").'</span>', //sp
+STATE_ENQUIRIES   => '<span class="rp_state_enquiries">'.Text::_("COM_RENTALOTPLUS_ENQUIRIES").'</span>',
+			STATE_BLOCKED     => '<span class="rp_state_blocked">'.Text::_("COM_RENTALOTPLUS_BLOCKED").'</span>',
 			STATE_COMPLETED   => '<span class="rp_state_complete">'.Text::_("COM_RENTALOTPLUS_COMPLETED").'</span>');
 	else
 		$bookingState = array(
 			STATE_PROVISIONAL => Text::_("COM_RENTALOTPLUS_PROVISIONAL"),
 			STATE_BOOKED      => Text::_("COM_RENTALOTPLUS_BOOKED"),
 			STATE_INACTIVE    => Text::_("COM_RENTALOTPLUS_INACTIVE"),
-			STATE_ENQUIRIES   => Text::_("COM_RENTALOTPLUS_ENQUIRIES"), //sp
+STATE_ENQUIRIES   => Text::_("COM_RENTALOTPLUS_ENQUIRIES"),
+			STATE_BLOCKED     => Text::_("COM_RENTALOTPLUS_BLOCKED"),
 			STATE_COMPLETED   => Text::_("COM_RENTALOTPLUS_COMPLETED"));
 	return $bookingState;
 }

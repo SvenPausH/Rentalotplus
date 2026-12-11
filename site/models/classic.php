@@ -68,6 +68,9 @@ function getData($unit_id, $date_from, $date_to, $date_format, $week_number_opti
 		$ret = false;
 		return $ret;
 		}
+foreach ($rows as $row)
+		if ($row->state == STATE_BLOCKED)
+			$row->state = STATE_BOOKED;		// blocked days look like booked days in the calendars
 	if (LARP_trace::tracing())
 		{
 		LARP_trace::trace($query);
