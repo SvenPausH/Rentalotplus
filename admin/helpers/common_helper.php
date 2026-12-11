@@ -27,14 +27,17 @@ define("LARP_SITE_ASSETS_URL", Uri::root(true).'/media/com_rentalotplus/');
 define("LARP_SITE_ASSETS_PATH", JPATH_SITE.'/media/com_rentalotplus/');
 
 define("STATE_ALL", -1);
-define("STATE_PROVISIONAL_OR_BOOKED", -2);
+define("STATE_PROV_BOOKED_BLOCKED", -2);	// reserved + booked + blocked: everything that occupies the calendar
+define("STATE_BOOKINGS", -6);					// reserved + booked + completed: real bookings (no enquiries, no blocked days, no cancelled)
 define("STATE_AVAILABLE", -4);
 define("STATE_NO_PRICE", -5);
 define("STATE_PROVISIONAL", 0);		// 0, 1, 2, and 3 are used on booking records
 define("STATE_BOOKED", 1);
 define("STATE_INACTIVE", 2);		// previously STATE_CANCELLED
+define("STATE_CANCELLED", STATE_INACTIVE);	// old name, still used in ical_helper.php
 define("STATE_COMPLETED", 3);
-define("STATE_ENQUIRIES", 9);  //SP
+define("STATE_BLOCKED", 4);		// not a guest booking: the unit is blocked (cleaning, owner use ...); looks like a booking in the calendars
+define("STATE_ENQUIRIES", 9);
 
 // Used to determine whether (and how) the number of people are used in the Self Booking process
 
@@ -652,6 +655,8 @@ static function getBookingState($state)
         case STATE_BOOKED:      return Text::_("COM_RENTALOTPLUS_BOOKED");
 		case STATE_INACTIVE:   return Text::_("COM_RENTALOTPLUS_INACTIVE");
 		case STATE_COMPLETED:   return Text::_("COM_RENTALOTPLUS_COMPLETED");
+		case STATE_BLOCKED:     return Text::_("COM_RENTALOTPLUS_BLOCKED");
+		case STATE_ENQUIRIES:   return Text::_("COM_RENTALOTPLUS_ENQUIRIES");
         default: return '';
         }
 }
@@ -717,7 +722,7 @@ static function get_booked_ranges($unit_id, $months_ahead = 36)
 			'DATE('.$db->quoteName('date_to').') AS '.$db->quoteName('check_out')))
 		->from($db->quoteName('#__rentalot_plus_bookings'))
 		->where($db->quoteName('unit_id').' = :unit_id')
-		->where($db->quoteName('state').' IN ('.STATE_PROVISIONAL.', '.STATE_BOOKED.', '.STATE_COMPLETED.')')
+		->where($db->quoteName('state').' IN ('.STATE_PROVISIONAL.', '.STATE_BOOKED.', '.STATE_COMPLETED.', '.STATE_BLOCKED.')')
 		->where($db->quoteName('date_to').' >= CURDATE()')
 		->where($db->quoteName('date_from').' <= DATE_ADD(CURDATE(), INTERVAL '.((int) $months_ahead).' MONTH)')
 		->order($db->quoteName('date_from'))
@@ -747,7 +752,7 @@ static function is_period_booked($unit_id, $date_from, $date_to)
 		->select('COUNT(*)')
 		->from($db->quoteName('#__rentalot_plus_bookings'))
 		->where($db->quoteName('unit_id').' = :unit_id')
-		->where($db->quoteName('state').' IN ('.STATE_PROVISIONAL.', '.STATE_BOOKED.', '.STATE_COMPLETED.')')
+		->where($db->quoteName('state').' IN ('.STATE_PROVISIONAL.', '.STATE_BOOKED.', '.STATE_COMPLETED.', '.STATE_BLOCKED.')')
 		->where('DATE('.$db->quoteName('date_from').') < :date_to')
 		->where('DATE('.$db->quoteName('date_to').') > :date_from')
 		->bind(':unit_id', $unit_id, \Joomla\Database\ParameterType::INTEGER)
@@ -761,6 +766,57 @@ static function is_period_booked($unit_id, $date_from, $date_to)
 		{
 		return false;
 		}
+}
+
+//-------------------------------------------------------------------------------
+// Add a column to one of our tables if it does not exist yet.
+// The installer adds new columns when the component is updated; if the files were only copied, this does it the first
+// time the column is needed. Returns true if the column exists afterwards.
+//
+static function ensure_column($table, $column, $definition)
+{
+	static $known = array();
+	$key = $table.'.'.$column;
+	if (isset($known[$key]))
+		return $known[$key];
+	try
+		{
+		$db = Factory::getDbo();
+		$found = $db->setQuery("SHOW COLUMNS FROM `".$table."` LIKE ".$db->quote($column))->loadAssocList();
+		if (!$found)
+			$db->setQuery("ALTER TABLE `".$table."` ADD `".$column."` ".$definition)->execute();
+		$known[$key] = true;
+		}
+	catch (\Throwable $e)
+		{
+		LARP_trace::trace("Column $table.$column is not available: ".$e->getMessage());
+		$known[$key] = false;
+		}
+	return $known[$key];
+}
+
+//-------------------------------------------------------------------------------
+// The extras table has a column show_in_report (extra is a column of the housekeeping report)
+//
+static function ensure_extra_report_column()
+{
+	return self::ensure_column('#__rentalot_plus_extras', 'show_in_report', "tinyint(1) NOT NULL DEFAULT 0");
+}
+
+//-------------------------------------------------------------------------------
+// The sync table has the columns for the options of the iCal export (description, dates with or without time)
+//
+static function ensure_sync_export_columns()
+{
+	static $ok = null;
+	if ($ok !== null)
+		return $ok;
+	$ok = self::ensure_column('#__rentalot_plus_sync', 'desc_option', "tinyint(2) NOT NULL DEFAULT 0")
+		&& self::ensure_column('#__rentalot_plus_sync', 'desc_template_id', "int(11) NOT NULL DEFAULT 0")
+		&& self::ensure_column('#__rentalot_plus_sync', 'date_option', "tinyint(2) NOT NULL DEFAULT 0")
+		&& self::ensure_column('#__rentalot_plus_sync', 'checkin_time', "varchar(5) NOT NULL DEFAULT '16:00'")
+		&& self::ensure_column('#__rentalot_plus_sync', 'checkout_time', "varchar(5) NOT NULL DEFAULT '10:00'");
+	return $ok;
 }
 
 //-------------------------------------------------------------------------------

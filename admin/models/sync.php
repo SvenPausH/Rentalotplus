@@ -43,7 +43,15 @@ function initData()
 	$this->_data->url = '';
 	$this->_data->timeout = 20;
 	$this->_data->leadsource_id = 0;
-	$this->_data->secret_key = uniqid();
+$this->_data->secret_key = uniqid();
+	if (LARP_Util::ensure_sync_export_columns())
+		{
+		$this->_data->desc_option = 0;			// 0 = booking status only, 1 = text template, 2 = none
+		$this->_data->desc_template_id = 0;
+		$this->_data->date_option = 0;			// 0 = whole days, 1 = with check-in and check-out time
+		$this->_data->checkin_time = '16:00';
+		$this->_data->checkout_time = '10:00';
+		}
 	return $this->_data;
 }
 	
@@ -53,8 +61,11 @@ function initData()
 function check()
 {
 	$errors = array();
-	if (!LARP_Util::is_string($this->_data->sync_name, 2, 60))
+if (!LARP_Util::is_string($this->_data->sync_name, 2, 60))
 		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID_NAME');
+	foreach (array('checkin_time', 'checkout_time') as $time_field)		// HH:MM
+		if (isset($this->_data->$time_field) && !preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $this->_data->$time_field))
+			$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_($time_field == 'checkin_time' ? 'COM_RENTALOTPLUS_SYNC_CHECKIN_TIME' : 'COM_RENTALOTPLUS_SYNC_CHECKOUT_TIME');
 	if (!empty($errors))
 		{
 		$this->app->enqueueMessage(implode('<br>',$errors), 'error');
@@ -108,7 +119,15 @@ function getPostData()
 	$this->_data->url = $jinput->get('url', '', 'string');
 	if (!empty($this->_data->url) && (substr($this->_data->url,0,4) != 'http'))
 		$this->_data->url = Uri::root().$this->_data->url;
-	$this->_data->timeout = $jinput->get('timeout', 0, 'int');
+$this->_data->timeout = $jinput->get('timeout', 0, 'int');
+	if (LARP_Util::ensure_sync_export_columns())
+		{
+		$this->_data->desc_option = $jinput->get('desc_option', 0, 'int');
+		$this->_data->desc_template_id = $jinput->get('desc_template_id', 0, 'int');
+		$this->_data->date_option = $jinput->get('date_option', 0, 'int');
+		$this->_data->checkin_time = trim($jinput->get('checkin_time', '16:00', 'string'));
+		$this->_data->checkout_time = trim($jinput->get('checkout_time', '10:00', 'string'));
+		}
 	return $this->_data;
 }
 
@@ -119,7 +138,7 @@ function store()
 {	
 	if (!$this->check())				// Validate the data
 		return false;					// check() may have enqueued an error message
-    $this->ladb_zero_amounts(array('published','state','inc_bookings','name_option','leadsource_id','timeout'));
+    $this->ladb_zero_amounts(array('published','state','inc_bookings','name_option','leadsource_id','timeout','desc_option','desc_template_id','date_option'));
 	$noquote = $this->ladb_null_dates(array('last_time'));
     $query = $this->ladb_makeQuery($this->_data, '#__rentalot_plus_sync', $noquote);    
 	$result = $this->ladb_execute($query);	
@@ -383,26 +402,16 @@ function sync_out($id, $booking_model, $log_model)
 		}
 	$jinput = Factory::getApplication()->input;
 	$secret_key = $jinput->get('k','', 'string');
-if (!hash_equals((string) $sync_object->secret_key, (string) $secret_key))
+	if (!hash_equals((string) $sync_object->secret_key, (string) $secret_key))
 		{
-LARP_trace::trace("sync object $id requested with a secret_key that does not match the saved secret_key");
+	    LARP_trace::trace("sync object $id requested with a secret_key that does not match the saved secret_key");
 		return;
 		}
 	$this->update_time($id);
 	$booking_list = $booking_model->get_sync_export_list($sync_object, $sync_object->unit_list);
     require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/sync_ical_out.php';
-	//$ical_file = LARP_ical_out::ical_export($sync_object, $booking_list);
-	//$file_length = strlen($ical_file);
-//SP
-        if ($id == 4) {
-     	  $ical_file = LARP_ical_out::ical_export2($sync_object, $booking_list);
-	  $file_length = strlen($ical_file);
-        }
-        else
-        {  
-          $ical_file = LARP_ical_out::ical_export($sync_object, $booking_list);
-          $file_length = strlen($ical_file);
-        }
+	$ical_file = LARP_ical_out::ical_export($sync_object, $booking_list, $booking_model);
+	$file_length = strlen($ical_file);
     LARP_trace::trace("sync object $id sending $file_length bytes");
 	while (ob_get_length() !== false)
 		ob_end_clean();

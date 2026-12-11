@@ -9,7 +9,12 @@
 		<field name="min_allowed" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_EXTRA_MIN_LABEL" description="COM_RENTALOTPLUS_EXTRA_MIN_DESC" default="0" />
 		<field name="max_available" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_MAX_AVAIL" description="COM_RENTALOTPLUS_EXTRA_MAX_DESC" default="0" />
 		<field name="default_num" type="number" min="0" max="9999" label="COM_RENTALOTPLUS_EXTRA_DEFAULT_LABEL" description="COM_RENTALOTPLUS_EXTRA_DEFAULT_DESC" default="0" />
-		<field name="unit_list" type="ladunitpicker" label="COM_RENTALOTPLUS_UNITS" />
+<field name="unit_list" type="ladunitpicker" label="COM_RENTALOTPLUS_UNITS" />
+		<field name="show_in_report" type="list" default="0" label="COM_RENTALOTPLUS_SHOW_IN_REPORT" description="COM_RENTALOTPLUS_SHOW_IN_REPORT_DESC" >
+			<option value="0">JNO</option>
+			<option value="1">COM_RENTALOTPLUS_SHOW_IN_REPORT_QTY</option>
+			<option value="2">COM_RENTALOTPLUS_SHOW_IN_REPORT_MARK</option>
+		</field>
    	</fieldset>
 
    	<fieldset name="translatables" label="" class="">

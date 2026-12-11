@@ -334,7 +334,7 @@ function booked_dates()
 			'DATE(' . $db->quoteName('date_to') . ') AS ' . $db->quoteName('date_to')))
 		->from($db->quoteName('#__rentalot_plus_bookings'))
 		->where($db->quoteName('unit_id') . ' = :unit_id')
-		->where($db->quoteName('state') . ' IN (' . STATE_PROVISIONAL . ', ' . STATE_BOOKED . ', ' . STATE_COMPLETED . ')')
+		->where($db->quoteName('state') . ' IN (' . STATE_PROVISIONAL . ', ' . STATE_BOOKED . ', ' . STATE_COMPLETED . ', ' . STATE_BLOCKED . ')')
 		->where($db->quoteName('date_to') . ' >= CURDATE()')
 		->where($db->quoteName('date_from') . ' <= DATE_ADD(CURDATE(), INTERVAL 12 MONTH)')
 		->bind(':unit_id', $unit_id, ParameterType::INTEGER);

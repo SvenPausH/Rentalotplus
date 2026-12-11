@@ -68,14 +68,9 @@ function report_menu()
 			'desc' => 'COM_RENTALOTPLUS_REPORT_EXTRA_BAR_DESC',
 			'icon' => '<span class="icon-bars lad-menu-icon"></span>'),
 		array(
-			'link' => LARP_COMPONENT_LINK.'&controller=report&function=spbookings',
-			'name' => 'COM_RENTALOTPLUS_REPORT_SPBOOKINGS_TITLE',
-			'desc' => 'COM_RENTALOTPLUS_REPORT_SPBOOKINGS_DESC',
-			'icon' => '<span class="icon-list lad-menu-icon"></span>'),
-		array(
-			'link' => LARP_COMPONENT_LINK.'&controller=report&function=spbookings2',
-			'name' => 'COM_RENTALOTPLUS_REPORT_SPBOOKINGS2_TITLE',
-			'desc' => 'COM_RENTALOTPLUS_REPORT_SPBOOKINGS2_DESC',
+			'link' => LARP_COMPONENT_LINK.'&controller=report&function=housekeeping',
+			'name' => 'COM_RENTALOTPLUS_REPORT_HOUSEKEEPING',
+			'desc' => 'COM_RENTALOTPLUS_REPORT_HOUSEKEEPING_DESC',
 			'icon' => '<span class="icon-list lad-menu-icon"></span>'),
 		array(
 			'link' => LARP_COMPONENT_LINK.'&controller=report&function=stats_chart',
@@ -102,174 +97,130 @@ function report_menu()
 	LARP_admin::viewEnd();
 }
 //-------------------------------------------------------------------------
-//SP #################################
-function spbookings()
+// The housekeeping report: bookings with the quantities of the extras that are marked "show in report",
+// for example as an overview for the cleaning team. Without guest details it can be passed on as it is.
+//
+// The table is made to be copied into an e-mail or a spreadsheet: it has inline styles only, and a click on a cell
+// colors it (new / changed, cancelled, none); a click on the booking reference colors the whole row.
+// The colors are not saved. Cancelled bookings start in red.
+//
+function housekeeping()
 {
     LARP_admin::viewStart();
-    ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_SPBOOKINGS'), 'rentalot.png');
-    //JToolbarHelper::custom('financial_export', 'download.png', 'download.png', 'COM_RENTALOTPLUS_REPORT_EXPORT', false);
+    ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_HOUSEKEEPING'), 'rentalot.png');
     ToolbarHelper::cancel();
-	//JToolbarHelper::save2copy();
-	//JToolbarHelper::save2new();
-    self::make_filters('spbookings','date,unit');
-    //self::make_filters('financial_report','date,unit');
+    self::make_filters('housekeeping','date,unit,guest,notes');
     if ($this->model_result === false)
         {
     	LARP_admin::viewEnd();
         return;
         }
 
-    ?>
-	<table class="table table-stripedd lad-report-table">
-	<thead>
-	<tr>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BUCHUNGSNR');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_DATE_BOOKED');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_NIGHTS');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_NAME');?></th>
-        	<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_HOME_PHONE');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_PERSONEN');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_ENDREINIGUNG');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BETTWAESCHE');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_HANDTUECHER');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BABYBETT');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_HUND');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BEMERKUNG');?></th>
-	</tr>
-	</thead>
-	<?php
-	$n = count($this->list_data);
+    $show_guest = (LARP_admin::getPersistentFilterState('report_filter_guest', 1, 'int') == 1);
+    $show_notes = (LARP_admin::getPersistentFilterState('report_filter_notes', 0, 'int') > 0);
+    $extras = is_array($this->extras_columns) ? $this->extras_columns : array();
 
-	for ($i=0; $i < $n; $i++)
-		{
-		$row = $this->list_data[$i];
-                if ($row->state == 2) {
-                  echo "<tr bgcolor=#ff3300>";
-                }
-                else {
-                  echo "<tr bgcolor=#00ffff>";
-                }
-		echo '<td style="white-space:nowrap;">'.$row->id.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->datum.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->naechte.'</td>';
-		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->name).'</td>';
-		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->telefon).'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->personen.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->endreinigung.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->bettwaesche.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->handtuecher.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->babybett.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->hund.'</td>';
-                //echo '<td style="white-space:nowrap;">'.$row->state.'</td>';
-		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->bemerkung).'</td>';
-		echo "</tr>\n";
-		}
+    if (empty($extras))
+        echo '<div class="alert alert-info">'.Text::_('COM_RENTALOTPLUS_REPORT_HK_NO_EXTRAS').'</div>';
 
+    $cell = 'border:1px solid #000;padding:3px 8px;white-space:nowrap;';
+    $head = $cell.'text-align:center;font-weight:bold;';
+    $colour_new = '#66FFFF';
+    $colour_cancelled = '#FF0000';
 
+// the legend
 
-	echo '<tfoot>';
-	echo '<tr>';
-	echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-    echo '</tr>';
-    echo '<tr><td colspan="16">'.$this->pagination->getListFooter().'</td></tr>';
-    echo '</tfoot></table></form>';
+    echo '<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin-bottom:6px;"><tr>';
+    echo '<td style="padding:3px 8px;">'.Text::_('COM_RENTALOTPLUS_REPORT_HK_LEGEND').':</td>';
+    echo '<td style="border:1px solid #000;padding:3px 8px;background-color:'.$colour_new.';">'.Text::_('COM_RENTALOTPLUS_REPORT_HK_LEGEND_NEW').'</td>';
+    echo '<td style="border:1px solid #000;padding:3px 8px;background-color:'.$colour_cancelled.';">'.Text::_('COM_RENTALOTPLUS_REPORT_HK_LEGEND_CANCELLED').'</td>';
+    echo '</tr></table>';
 
-	LARP_admin::viewEnd();
-}
+// the table
 
-function spbookings2()
-{
-	LARP_admin::viewStart();
-	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_SPBOOKINGS'), 'rentalot.png');
-	//JToolbarHelper::custom('financial_export', 'download.png', 'download.png', 'COM_RENTALOTPLUS_REPORT_EXPORT', false);
-        ToolbarHelper::cancel();
-    self::make_filters('spbookings2','date,unit');
-
-    if ($this->model_result === false)
+    echo '<table id="rp-hk-table" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;"><thead><tr>';
+    echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_BOOKING_REF').'</th>';
+    echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_REPORT_HK_PERIOD').'</th>';
+    echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_NIGHTS').'</th>';
+    if ($show_guest)
         {
-    	LARP_admin::viewEnd();
-        return;
+        echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_NAME').'</th>';
+        echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_MOBILE_PHONE').'</th>';
         }
+    foreach ($extras as $extra)
+        echo '<th style="'.$head.'">'.LARP_Util::h($extra->extra_name).'</th>';
+    if ($show_notes)
+        echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_BOOKING_NOTES').'</th>';
+    echo '</tr></thead><tbody>';
 
-   ?>
-	<table class="table table-stripedd lad-report-table">
-	<thead>
-	<tr>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BUCHUNGSNR');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_DATE_BOOKED');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_NIGHTS');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_PERSONEN');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_ENDREINIGUNG');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BETTWAESCHE');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_HANDTUECHER');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BABYBETT');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_HUND');?></th>
-		<th style="white-space:nowrap;"><?php echo Text::_('COM_RENTALOTPLUS_BEMERKUNG');?></th>
-	</tr>
-	</thead>
-	<?php
-	$n = count($this->list_data);
+    foreach ($this->list_data as $row)
+        {
+        $cancelled = ($row->state == STATE_INACTIVE);
+        $colour = $cancelled ? 'background-color:'.$colour_cancelled.';' : '';
+        $state = $cancelled ? 'r' : '';
+        $reference = ($row->booking_ref !== '' && $row->booking_ref !== null) ? $row->booking_ref : $row->id;
+        $centre = '<td data-rp-color="'.$state.'" style="'.$cell.'text-align:center;'.$colour.'">';
+        echo '<tr>';
+        echo '<td class="rp-hk-ref" data-rp-color="'.$state.'" style="'.$cell.'text-align:center;cursor:pointer;'.$colour.'">'.LARP_Util::h($reference).'</td>';
+        echo $centre.LARP_Util::h($row->dates).'</td>';
+        echo $centre.(int) $row->num_periods.'</td>';
+        if ($show_guest)
+            {
+            echo '<td data-rp-color="'.$state.'" style="'.$cell.$colour.'">'.LARP_Util::h($row->surname).'</td>';
+            echo '<td data-rp-color="'.$state.'" style="'.$cell.$colour.'">'.LARP_Util::h($row->phone_mobile).'</td>';
+            }
+        foreach ($extras as $extra)
+            {
+            $quantity = isset($row->extra_quantity[(int) $extra->id]) ? (int) $row->extra_quantity[(int) $extra->id] : 0;
+            if ($quantity <= 0)
+                $value = '';
+            elseif ($extra->report_mode == 2)
+                $value = 'X';
+            else
+                $value = $quantity;
+            echo $centre.$value.'</td>';
+            }
+        if ($show_notes)
+            echo '<td data-rp-color="'.$state.'" style="padding:3px 8px;border:1px solid #000;'.$colour.'">'.LARP_Util::h($row->notes).'</td>';
+        echo "</tr>\n";
+        }
+    echo '</tbody></table>';
 
-	for ($i=0; $i < $n; $i++)
-		{
-		$row = $this->list_data[$i];
-                if ($row->state == 2) {
-                  echo "<tr bgcolor=#ff3300>";
-                }
-                else {
-                  echo "<tr bgcolor=#00ffff>";
-                }
-		echo '<td style="white-space:nowrap;">'.$row->id.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->datum.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->naechte.'</td>';
-		//echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->name).'</td>';
-		//echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->telefon).'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->personen.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->endreinigung.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->bettwaesche.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->handtuecher.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->babybett.'</td>';
-		echo '<td style="white-space:nowrap;">'.$row->hund.'</td>';
-                //echo '<td style="white-space:nowrap;">'.$row->state.'</td>';
-		echo '<td style="white-space:nowrap;">'.LARP_Util::h($row->bemerkung).'</td>';
-		echo "</tr>\n";
-		}
+    echo '<p class="text-muted" style="margin-top:8px;">'.Text::_('COM_RENTALOTPLUS_REPORT_HK_HINT').'</p>';
+    echo $this->pagination->getListFooter();
 
+// a click on the booking reference colors the row, a click on another cell colors that cell: none > new > cancelled > none
 
-
-	echo '<tfoot>';
-	echo '<tr>';
-	echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        echo '	<td> </td>';
-        //echo '	<td> </td>';
-        echo '	<td> </td>';
-    echo '</tr>';
-    echo '<tr><td colspan="16">'.$this->pagination->getListFooter().'</td></tr>';
-    echo '</tfoot></table></form>';
-
-	LARP_admin::viewEnd();
+    $js = <<<'JS'
+(function () {
+    // The script may run in the page head, before the table exists, so the click is handled on the document.
+    if (window.rpHousekeepingColours) { return; }
+    window.rpHousekeepingColours = true;
+    var COLORS = {'': '', 'c': '#66FFFF', 'r': '#FF0000'};
+    var NEXT = {'': 'c', 'c': 'r', 'r': ''};
+    function paint(cell, state) {
+        cell.setAttribute('data-rp-color', state);
+        cell.style.backgroundColor = COLORS[state];
+    }
+    document.addEventListener('click', function (event) {
+        var table = document.getElementById('rp-hk-table');
+        if (!table) { return; }
+        if (window.getSelection && String(window.getSelection()).length > 0) { return; }   // text is selected for copying
+        var cell = event.target.closest ? event.target.closest('td') : null;
+        if (!cell || !table.contains(cell)) { return; }
+        var state = NEXT[cell.getAttribute('data-rp-color') || ''];
+        if (cell.classList.contains('rp-hk-ref')) {
+            var cells = cell.parentNode.querySelectorAll('td');
+            for (var i = 0; i < cells.length; i++) { paint(cells[i], state); }
+        } else {
+            paint(cell, state);
+        }
+    });
+})();
+JS;
+    Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineScript($js);
+    LARP_admin::viewEnd();
 }
-
-//SP #######################
 
 //-------------------------------------------------------------------------
 // The financial report
@@ -480,7 +431,7 @@ function payments_due()
 	LARP_admin::viewStart();
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_PAYMENTS_DUE'), 'lad.png');
 	ToolbarHelper::cancel();
-    self::make_filters('payments_due','date,unit');
+    self::make_filters('payments_due','unit');
     if ($this->model_result === false)
         {
     	LARP_admin::viewEnd();
@@ -631,7 +582,7 @@ function booking_timeline()
 	LARP_admin::viewStart();
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_CALENDAR'), 'lad.png');
 	ToolbarHelper::cancel();
-    self::make_filters('booking_timeline','date, unit');
+    self::make_filters('booking_timeline','date, unit, enq');
     echo '</form>';     // no pagination here
     if ($this->model_result === true)
         $this->plotalot_chart();
@@ -647,7 +598,7 @@ function leadsource_pie()
 	LARP_admin::viewStart();
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_LEADSOURCE_PIE_TITLE'), 'lad.png');
 	ToolbarHelper::cancel();
-    self::make_filters('leadsource_pie','date, unit, basis');
+self::make_filters('leadsource_pie','date, unit, basis, enq');
     echo '</form>';     // no pagination here
     if ($this->model_result === false)
 		{
@@ -690,7 +641,7 @@ function leadsource_report()
 	LARP_admin::viewStart();
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_LEADSOURCE'), 'lad.png');
 	ToolbarHelper::cancel();
-    self::make_filters('leadsource_report', 'date, unit');
+self::make_filters('leadsource_report', 'date, unit, enq');
     if ($this->model_result === false)
         {
     	LARP_admin::viewEnd();
@@ -789,7 +740,7 @@ function extra_bar()
 	LARP_admin::viewStart();
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_REPORT_EXTRA_BAR_TITLE'), 'lad.png');
 	ToolbarHelper::cancel();
-    self::make_filters('extra_bar','date, unit, basis');
+self::make_filters('extra_bar','date, unit, basis, enq');
     if ($this->model_result === true)
         {
         echo '<h4>'.Text::_('COM_RENTALOTPLUS_BOOKINGS').': '.$this->booking_count.'</h4>';
@@ -838,7 +789,7 @@ function make_filters($function_name, $filters)
 	else
 		{
 		$date_filter_html = '<input type="hidden" name="report_start_date" value="">';
-		$date_filter_html = '<input type="hidden" name="report_end_date" value="">';
+		$date_filter_html .= '<input type="hidden" name="report_end_date" value="">';
 		$default_start = '';
 		$default_end = '';
 		}
@@ -859,6 +810,37 @@ function make_filters($function_name, $filters)
         }
 	else
 		$basis_filter_html = '';
+    if (strstr($filters,'enq'))
+        {
+$enq_name = ($function_name == 'booking_timeline') ? 'report_filter_enq_timeline' : 'report_filter_enq';
+    	$enq_default = ($function_name == 'booking_timeline') ? 0 : 2;
+    	$filter_enq = LARP_admin::getPersistentFilterState($enq_name, $enq_default, 'int');
+    	$enq_array = array('0' => Text::_('COM_RENTALOTPLUS_BOOKINGS'), '1' => Text::_('COM_RENTALOTPLUS_ENQUIRIES'), '2' => Text::_('COM_RENTALOTPLUS_REPORT_ALL_STATES'));
+        $enq_filter_html = LARP_admin::make_list($enq_name, $filter_enq, $enq_array, 'ladj-change-submit');
+        }
+	else
+		$enq_filter_html = '';
+    if (strstr($filters,'guest'))
+        {
+    	$filter_guest = LARP_admin::getPersistentFilterState('report_filter_guest',1,'int');
+    	$guest_array = array('1' => Text::_('COM_RENTALOTPLUS_REPORT_WITH_GUEST'), '0' => Text::_('COM_RENTALOTPLUS_REPORT_WITHOUT_GUEST'));
+        $guest_filter_html = LARP_admin::make_list('report_filter_guest', $filter_guest, $guest_array, 'ladj-change-submit');
+        }
+	else
+		$guest_filter_html = '';
+    if (strstr($filters,'notes'))
+        {
+    	$filter_notes = LARP_admin::getPersistentFilterState('report_filter_notes',0,'int');
+$notes_array = array('0' => Text::_('COM_RENTALOTPLUS_REPORT_NOTES_NONE'), '1' => Text::_('COM_RENTALOTPLUS_BOOKING_NOTES'));
+    	for ($i = 1; $i <= 5; $i++)						// the text fields with the names that are set under Configuration > User defined fields
+    		{
+    		$prompt = trim((string) LARP_Util::get_config_value('udf_prompt'.$i));
+    		$notes_array[(string) ($i + 1)] = ($prompt !== '') ? $prompt : Text::_('COM_RENTALOTPLUS_TEXT_FIELD').' '.$i;
+    		}
+        $notes_filter_html = LARP_admin::make_list('report_filter_notes', $filter_notes, $notes_array, 'ladj-change-submit');
+        }
+	else
+		$notes_filter_html = '';
 	?>
 	<form method="post" name="adminForm" id="adminForm" class="lad-filterform ladj-reset-task">
 	<input type="hidden" name="option" value="com_rentalotplus">
@@ -869,7 +851,7 @@ function make_filters($function_name, $filters)
 	echo '<div>&nbsp;<div class="lad-filterform-left">';
     echo $date_filter_html.'</div>'; 
 	echo '<div class="lad-filterform-right">';
-    echo $basis_filter_html.' '.$unit_filter_html;
+echo $guest_filter_html.' '.$notes_filter_html.' '.$enq_filter_html.' '.$basis_filter_html.' '.$unit_filter_html;
     echo ' <button type="button" class="btn btn-primary ladj-click-submit" data-task="reset_search">'.Text::_('JSEARCH_RESET').'</button>';
 	echo '</div></div><br>';
 	$this->bookingState = LARP_admin::bookingState(true);        

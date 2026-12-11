@@ -27,6 +27,21 @@ var $limitstart;
 // Get the filter states and construct the where clause
 // $stats is true if called by the stats chart
 //
+// SQL for the report filter "bookings / enquiries / all" (alias B for the bookings table):
+// 0 = bookings (reserved, booked, completed), 1 = enquiries, 2 = all (including cancelled, but never blocked days)
+// $filter_name: every report that offers the filter keeps its own selection
+//
+function enquiry_filter_sql($filter_name = 'report_filter_enq', $default = 2)
+{
+	$mode = LARP_admin::getPersistentFilterState($filter_name, $default, 'int');
+	if ($mode == 0)
+		return " AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.")";
+	if ($mode == 1)
+		return " AND B.`state` = ".STATE_ENQUIRIES;
+	return " AND B.`state` != ".STATE_BLOCKED;
+}
+
+//--------------------------------------------------------------------
 function make_filters($min_days=0, $stats=false)
 {
 // get the pagination states
@@ -103,43 +118,34 @@ function make_filters($min_days=0, $stats=false)
 }
 
 //--------------------------------------------------------------------
-// Get the information for the SPBOOKINGS
+// Get the information for the housekeeping report (for example for the cleaning team)
+// - bookings that are provisional or booked, with the quantity of every extra that is marked "show in report"
+// - report filters: report_filter_guest (1 = with name and phone, 0 = without), report_filter_notes (0 = none, 1 = booking notes, 2-6 = text field 1-5)
 //
-function spbookings($paginate=true)
+var $extras_columns = array();
+
+function housekeeping($paginate=true)
 {
     $common_where = $this->make_filters();
     if ($common_where === false)
         return false;
 
-	$query_count = "Select count(*) ";
+	LARP_Util::ensure_extra_report_column();
+	$notes_mode = LARP_admin::getPersistentFilterState('report_filter_notes', 0, 'int');
+	$notes_columns = array(1 => 'comments', 2 => 'udf1', 3 => 'udf2', 4 => 'udf3', 5 => 'udf4', 6 => 'udf5');
+	$notes_sql = isset($notes_columns[$notes_mode]) ? "B.`".$notes_columns[$notes_mode]."`" : "''";
 
-	$query_cols  = "SELECT B.id,
-	concat (date_format(B.date_from, '%d.%m.'),'-' ,date_format(B.date_to, '%d.%m.')) as datum ,
-	B.num_periods as naechte,
-	B.surname as name ,
-	B.phone_mobile as telefon,
-	fu_extra2(15,B.id) as personen,
-	fu_extra2(5,B.id) as endreinigung,
-	fu_extra2(8,B.id) as bettwaesche,
-	fu_extra2(13,B.id) as handtuecher,
-	fu_extra2(9,B.id) as babybett,
-	fu_extra2(3,B.id) as hund,
-	concat (fu_extra2(6,B.id) , B.udf4 ) as bemerkung
-        ,B.state ";
-	$query_from  = "FROM `#__rentalot_plus_bookings` as B";
-        $query_where = $common_where;
-        //JFactory::getApplication()->enqueueMessage('Some debug' . $common_where);
-	$query_where .= //" and date_from > date_sub(curdate(), interval 10 DAY)
-	//" and date_to < date_add(curdate(), interval 60 DAY)
-	" and B.state < 2 and instr(B.surname,'xx') = 0 ";  // nur Reservierte und gebuchte     2 = storniert
-//	and B.state != 2";
-
-	$query_order = " Order By B.date_from";
+	$query_count = "SELECT count(*) ";
+	$query_cols  = "SELECT B.`id`, B.`booking_ref`, B.`state`,
+		CONCAT(DATE_FORMAT(B.`date_from`, '%d.%m.'), '-', DATE_FORMAT(B.`date_to`, '%d.%m.')) AS `dates`,
+		B.`num_periods`, B.`forenames`, B.`surname`, B.`phone_mobile`, ".$notes_sql." AS `notes` ";
+	$query_from  = "FROM `#__rentalot_plus_bookings` AS B";
+	$query_where = $common_where." AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_INACTIVE.")";	// cancelled bookings are listed too
+	$query_order = " ORDER BY B.`date_from`";
 
 // get the total row count
 
-	$count_query = $query_count.$query_from.$query_where;
-	$total = $this->ladb_loadResult($count_query);
+	$total = $this->ladb_loadResult($query_count.$query_from.$query_where);
 	if ($total === false)
 		{
 		$this->app->enqueueMessage($this->ladb_error_text,'error');
@@ -149,14 +155,12 @@ function spbookings($paginate=true)
 	if ($this->limitstart > $total)
 		$this->limitstart = 0;
 
-// Setup Joomla pagination object
-
 	$this->pagination = new Pagination($total, $this->limitstart, $this->limit);
 
-// Get the data
+// get the data
 
 	$main_query = $query_cols.$query_from.$query_where.$query_order;
-    LARP_trace::trace("Spbookings report main query: $main_query");
+    LARP_trace::trace("Housekeeping report main query: $main_query");
     if ($paginate)
     	$this->list_data = $this->ladb_loadObjectList($main_query, $this->limitstart, $this->limit);
     else
@@ -167,74 +171,42 @@ function spbookings($paginate=true)
 		return false;
         }
 
-	return true;
-}
+// the extras that are columns of the report, and their quantities for the bookings in the list
 
-function spbookings2($paginate=true)
-{
-    $common_where = $this->make_filters();
-    if ($common_where === false)
-        return false;
-
-	$query_count = "Select count(*) ";
-
-	$query_cols  = "SELECT B.id,
-	concat ( date_format(B.date_from, '%d.%m.'),'-' ,date_format(B.date_to, '%d.%m.')) as datum ,
-	B.num_periods as naechte,
-	B.surname as name ,
-	B.phone_mobile as telefon,
-	fu_extra2(15,B.id) as personen,
-	fu_extra2(5,B.id) as endreinigung,
-	fu_extra2(8,B.id) as bettwaesche,
-	fu_extra2(13,B.id) as handtuecher,
-	fu_extra2(9,B.id) as babybett,
-	fu_extra2(3,B.id) as hund,
-	concat (fu_extra2(6,B.id) , B.udf4 ) as bemerkung
-        ,B.state ";
-	$query_from  = "FROM `#__rentalot_plus_bookings` as B";
-        $query_where = $common_where;
-        //JFactory::getApplication()->enqueueMessage('Some debug' . $common_where);
-	$query_where .= //" and date_from > date_sub(curdate(), interval 10 DAY)
-	//" and date_to < date_add(curdate(), interval 60 DAY)
-	" and B.state < 2 and instr(B.surname,'xx') = 0 ";  // nur Reservierte und gebuchte     2 = storniert
-//	and B.state != 2";
-
-	$query_order = " Order By B.date_from";
-
-// get the total row count
-
-	$count_query = $query_count.$query_from.$query_where;
-	$total = $this->ladb_loadResult($count_query);
-	if ($total === false)
+$this->extras_columns = $this->ladb_loadObjectList("SELECT `id`, `extra_name`, `show_in_report` AS `report_mode` FROM `#__rentalot_plus_extras` WHERE `show_in_report` > 0 ORDER BY `ordering`, `id`");
+	if ($this->extras_columns === false)
 		{
-		$this->app->enqueueMessage($this->ladb_error_text,'error');
+		$this->app->enqueueMessage($this->ladb_error_text, 'error');
 		return false;
 		}
 
-	if ($this->limitstart > $total)
-		$this->limitstart = 0;
-
-// Setup Joomla pagination object
-
-	$this->pagination = new Pagination($total, $this->limitstart, $this->limit);
-
-// Get the data
-
-	$main_query = $query_cols.$query_from.$query_where.$query_order;
-    LARP_trace::trace("Spbookings report main query: $main_query");
-    if ($paginate)
-    	$this->list_data = $this->ladb_loadObjectList($main_query, $this->limitstart, $this->limit);
-    else
-    	$this->list_data = $this->ladb_loadObjectList($main_query);
-	if ($this->list_data === false)
-        {
-		$this->app->enqueueMessage($this->ladb_error_text, 'error');
-		return false;
-        }
+	foreach ($this->list_data as $row)
+		$row->extra_quantity = array();
+	if ($this->extras_columns && $this->list_data)
+		{
+		$booking_ids = array();
+		foreach ($this->list_data as $row)
+			$booking_ids[] = (int) $row->id;
+		$extra_ids = array();
+		foreach ($this->extras_columns as $extra)
+			$extra_ids[] = (int) $extra->id;
+		$quantities = $this->ladb_loadObjectList("SELECT `booking_id`, `extra_id`, `quantity` FROM `#__rentalot_plus_bookingextras`
+			WHERE `quantity` > 0 AND `booking_id` IN (".implode(',', $booking_ids).") AND `extra_id` IN (".implode(',', $extra_ids).")");
+		if ($quantities === false)
+			{
+			$this->app->enqueueMessage($this->ladb_error_text, 'error');
+			return false;
+			}
+		$by_booking = array();
+		foreach ($quantities as $q)
+			$by_booking[(int) $q->booking_id][(int) $q->extra_id] = (int) $q->quantity;
+		foreach ($this->list_data as $row)
+			if (isset($by_booking[(int) $row->id]))
+				$row->extra_quantity = $by_booking[(int) $row->id];
+		}
 
 	return true;
 }
-//SP ENDE
 
 //--------------------------------------------------------------------	
 // Get the information for the Financial Report
@@ -252,7 +224,7 @@ function financial_report($paginate=true)
 		U.`unit_name` ";
 	$query_from  = "From `#__rentalot_plus_bookings` as B, `#__rentalot_plus_units` as U ";	
     $query_where = $common_where;
-	$query_where .= " AND B.`unit_id` = U.`id`  and B.state < 4 and B.state != 2  and instr(B.surname,'xx') = 0 ";  // nur Reservierte und gebuchte     2 = storniert ;
+	$query_where .= " AND B.`unit_id` = U.`id`  and B.state IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.") ";  // nur Reservierte und gebuchte     2 = storniert ;
 	$query_order = " Order By B.`date_from`";
 
 // get the total row count
@@ -440,7 +412,7 @@ function financial_bar()
 					truncate(sum((B.base_price+B.extras_price+B.security_price-B.deposit_return_amount)/B.currency_rate), 2) as Profit";         
 	$query_from  = " From `#__rentalot_plus_bookings` as B";	
 //SP
-    $query_where = $common_where." AND B.state !=".STATE_INACTIVE." and state != ".STATE_ENQUIRIES;;
+    $query_where = $common_where." AND B.state !=".STATE_INACTIVE." and state != ".STATE_ENQUIRIES." and state != ".STATE_BLOCKED;
     
 	$query_group = " group by date_format(B.date_from, '%Y')";
 	$query_order = " order by date_format(B.date_from, '%Y') asc";
@@ -461,14 +433,14 @@ function financial_bar()
 //
 function payments_due()
 {
-   	$common_where = $this->make_filters();
-    if ($common_where === false)
-        return false;
-        $common_where = ' where 1 = 1 ';   // SP ohne Einschränkung
+// all open payments are shown, whatever the date: only the unit filter applies
+	$filter_unit = LARP_admin::getPersistentFilterState('report_filter_unit', 0, 'int');
+	$common_where = ' where state != '.STATE_BLOCKED.' ';
+	if ($filter_unit > 0)
+		$common_where .= ' and unit_id = '.((int) $filter_unit).' ';
 	$query_count = "Select count(*)";
 	$query_cols = "Select B.*, U.unit_name";
-//SP + and state != ".STATE_ENQUIRIES."
-	$query_from = " FROM 
+$query_from = " FROM 
         (SELECT id, state, currency, currency_rate, unit_id, date_from, forenames, salutation, surname, payment1_due as payment_due, payment1_amount as amount
             from `#__rentalot_plus_bookings` 
             $common_where AND (payment1_paid = 0 AND payment1_amount > 0 and state != ".STATE_ENQUIRIES." AND state != ".STATE_INACTIVE." AND state != ".STATE_COMPLETED.")
@@ -578,7 +550,7 @@ function schedule_report($units='')
 				B.`checkout_details`, B.`num_adults`, B.`num_children`, B.`num_babies`, U.`unit_name`";
 	$query_from  = " FROM `#__rentalot_plus_bookings` as B, `#__rentalot_plus_units` as U ";    
     //$query_where .= " AND B.`unit_id` = U.`id` AND `state` != ".STATE_INACTIVE;
-    $query_where .= " AND B.`unit_id` = U.`id` AND `state` != ".STATE_INACTIVE." and state != ".STATE_ENQUIRIES ; //SP ENQUIRIES
+    $query_where .= " AND B.`unit_id` = U.`id` AND `state` != ".STATE_INACTIVE." and state != ".STATE_ENQUIRIES." and state != ".STATE_BLOCKED;
 	$query_order = " ORDER BY B.`date_from`";
 	$this->setDbLanguage();
 	$query = $query_cols.$query_from.$query_where.$query_order.$limit;
@@ -752,7 +724,7 @@ function booking_timeline()
 						$tooltip_column
 							FROM `#__rentalot_plus_bookings` as B
 							LEFT OUTER JOIN `#__rentalot_plus_units` as U ON B.`unit_id` = U.`id`";
- 	$query_where = $query_where." AND B.`unit_id` = U.`id` AND `state` != ".STATE_INACTIVE;
+$query_where = $query_where." AND B.`unit_id` = U.`id`".$this->enquiry_filter_sql('report_filter_enq_timeline', 0);
 	$query_order = " ORDER BY B.`unit_id`";
 	$query = $query_cols.$query_where.$query_order;
     LARP_trace::trace("Booking Overview query: $query");
@@ -807,7 +779,7 @@ function leadsource_pie()
     $query_from = " FROM `#__rentalot_plus_bookings` AS B, 
 					(SELECT `id`, `leadsource_name` FROM `#__rentalot_plus_leadsources`
 					 UNION SELECT 0 AS `id`, '".Text::_('COM_RENTALOTPLUS_UNKNOWN')."' AS `leadsource_name`) AS L";
- 	$query_where .= " AND L.`id` = B.`leadsource_id`";
+$query_where .= " AND L.`id` = B.`leadsource_id`".$this->enquiry_filter_sql();
 	$query_group = " GROUP BY `leadsource_name`";
 	$query = $query_cols.$query_from.$query_where.$query_group.$query_order;
 	$plot_info->plot_array[0]['query'] = $query;
@@ -847,7 +819,7 @@ function leadsource_report()
 					`#__rentalot_plus_units` as U, 
 					(Select `id`, `leadsource_name` FROM `#__rentalot_plus_leadsources`
 					Union select 0 as `id`, ".'"'.Text::_('COM_RENTALOTPLUS_UNKNOWN').'"'." as `leadsource_name`) as L";
-	$query_where = $common_where." AND B.`unit_id` = U.`id` AND B.`leadsource_id` = L.`id`";
+$query_where = $common_where." AND B.`unit_id` = U.`id` AND B.`leadsource_id` = L.`id`".$this->enquiry_filter_sql();
 	$query_order = " ORDER BY `lead_source`, B.`unit_id`, B.`date_booked`";
 
 // get the total row count
@@ -880,7 +852,7 @@ function leadsource_report()
 						FROM `#__rentalot_plus_bookings` AS B,
 						(SELECT `id`, `leadsource_name` FROM `#__rentalot_plus_leadsources`
 							UNION SELECT 0 AS `id`, ".'"'.Text::_('COM_RENTALOTPLUS_UNKNOWN').'"'." AS `leadsource_name`) AS L";
-	$query_where = $common_where." AND B.`leadsource_id` = L.`id`";
+$query_where = $common_where." AND B.`leadsource_id` = L.`id`".$this->enquiry_filter_sql();
 	$query_group = " GROUP BY `lead_source` ORDER BY `count` DESC";	
 	$query = $query_count.$query_where.$query_group;
 	$totals = $this->ladb_loadObjectList($query);
@@ -900,15 +872,16 @@ function leadsource_report()
 //
 function extra_bar()
 {
-   	$query_where = $this->make_filters(30);
+$query_where = $this->make_filters(30);
     if ($query_where === false)
         return false;
+	$query_where .= $this->enquiry_filter_sql();
 
 // get a list of extras in descending order of number ordered
 
 	$query = "SELECT C.`id`, C.`extra_name`, SUM(E.`quantity`) AS `amount`
 		FROM `#__rentalot_plus_bookingextras` AS E, `#__rentalot_plus_bookings` AS B, `#__rentalot_plus_extras` AS C
-		WHERE E.`booking_id` = B.`id` AND C.`id` = E.`extra_id`
+WHERE E.`booking_id` = B.`id` AND C.`id` = E.`extra_id`".$this->enquiry_filter_sql()."
 		GROUP BY  C.`id`
 		ORDER BY `amount` DESC LIMIT 10";	// for now we limit the chart to 10 extras
 	$extra_array = $this->ladb_loadObjectList($query);	
@@ -921,13 +894,14 @@ function extra_bar()
 
 // count the years and set the chart size
 
-	$query_count = "SELECT COUNT(DISTINCT(YEAR(`date_from`))) FROM `#__rentalot_plus_bookings` ".$query_where;
+	$query_count = "SELECT COUNT(DISTINCT(YEAR(B.`date_from`))) FROM `#__rentalot_plus_bookings` AS B ".$query_where;
 	$number_of_years = $this->ladb_loadResult($query_count);
 	if ($number_of_years === false)
 		{
 		$this->app->enqueueMessage($this->ladb_error_text,'error');
 		return false;
 		}
+	$this->booking_count = $this->ladb_loadResult("SELECT COUNT(*) FROM `#__rentalot_plus_bookings` AS B ".$query_where);	// the number shown above the chart follows the filter
 	$y_size = 150 + ($number_of_years * 50);	// 50 pixels per year plus 150 for the axis and legend
    	$filter_basis = LARP_admin::getPersistentFilterState('report_basis',0,'int');
 	if ($filter_basis == 0)

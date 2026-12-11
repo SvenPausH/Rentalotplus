@@ -860,9 +860,9 @@ function check($not_schedule, $config_data)
 			$errors[] = $config_data->$config_prompt.' '.Text::sprintf('COM_RENTALOTPLUS_MAX_LENGTH', LARP_MAX_UDF_LENGTH);
 		}
 
-// don't check for overlaps if this booking is cancelled
+// don't check for overlaps if this booking is cancelled or only an enquiry (neither blocks the unit)
 
-	if ($this->_data->state != STATE_INACTIVE)
+	if (($this->_data->state != STATE_INACTIVE) && ($this->_data->state != STATE_ENQUIRIES))
         {
         $message = '';
         if (!$this->checkForBookingOverlaps($message))
@@ -990,12 +990,16 @@ function getList($config_data)
 	    $query_where .= " AND `date_from` >= ".$this->_db->Quote($filter_start_date)." AND `date_from` <= ".$this->_db->Quote($filter_end_date);
 		switch ($filter_b_state)
 			{
-			case STATE_PROVISIONAL_OR_BOOKED:
-				$query_where .= " AND ((B.`state` = ".STATE_PROVISIONAL.") OR (B.`state` = ".STATE_BOOKED."))";
+			case STATE_BOOKINGS:
+				$query_where .= " AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.")";
+				break;
+			case STATE_PROV_BOOKED_BLOCKED:
+				$query_where .= " AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_BLOCKED.")";
 				break;
 			case STATE_PROVISIONAL:
 			case STATE_BOOKED:
-                        case STATE_ENQUIRIES:  //SP + ENQUIRIES
+			case STATE_ENQUIRIES:
+			case STATE_BLOCKED:
 			case STATE_INACTIVE:
 			case STATE_COMPLETED:
 				$query_where .= " AND B.`state` = ".$this->_db->Quote($filter_b_state);
@@ -1210,17 +1214,19 @@ function get_sync_export_list($sync_object, $sync_unit_list)
 	$query_where = "Where B.`unit_id` = U.`id` AND B.`date_to` >= CURRENT_DATE() ";
     switch ($sync_object->state)
         {
-        case STATE_PROVISIONAL_OR_BOOKED:
-            $query_where .= " And ((B.`state` = ".STATE_PROVISIONAL.") or (B.`state` = ".STATE_BOOKED."))";
+case STATE_PROV_BOOKED_BLOCKED:
+            $query_where .= " And ((B.`state` = ".STATE_PROVISIONAL.") or (B.`state` = ".STATE_BOOKED.") or (B.`state` = ".STATE_BLOCKED."))";	// blocked days are exported as booked
             break;
         case STATE_PROVISIONAL:
         case STATE_BOOKED:
-        case STATE_ENQUIRIES:  //SP + ENQUIRIES
+			case STATE_ENQUIRIES:
+			case STATE_BLOCKED:
         case STATE_INACTIVE:
         case STATE_COMPLETED:
             $query_where .= " And B.`state` = '".$sync_object->state."'";
             break;
-        default:
+        default:											// all statuses, but an enquiry is not a booking
+            $query_where .= " And B.`state` != ".STATE_ENQUIRIES;
         }
     if ($sync_unit_list > 0)
         $query_where .= ' And U.id IN ('.$sync_unit_list.')';
@@ -1295,12 +1301,16 @@ function get_selected($config_data)
 		{
 		switch ($filter_b_state)
 			{
-			case STATE_PROVISIONAL_OR_BOOKED:
-				$query_where .= " And ((B.state = ".STATE_PROVISIONAL.") or (B.state = ".STATE_BOOKED."))";
+			case STATE_BOOKINGS:
+				$query_where .= " AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.")";
+				break;
+			case STATE_PROV_BOOKED_BLOCKED:
+				$query_where .= " AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_BLOCKED.")";
 				break;
 			case STATE_PROVISIONAL:
 			case STATE_BOOKED:
-                        case STATE_ENQUIRIES:  //SP + ENQUIRIES
+			case STATE_ENQUIRIES:
+			case STATE_BLOCKED:
 			case STATE_INACTIVE:
 			case STATE_COMPLETED:
 				$query_where .= " And B.state = ".$this->_db->Quote($filter_b_state);

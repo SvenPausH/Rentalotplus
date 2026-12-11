@@ -91,7 +91,7 @@ function getList($context, $config_data)
                            WHERE ( (($date_from >= B.date_from AND $date_from < B.date_to)
                                     OR ($date_to > B.date_from AND $date_to <= B.date_to))
                                   OR ((B.date_from >= $date_from AND B.date_from < $date_to) OR (B.date_to > $date_from AND B.date_to <= $date_to)) )
-                            AND B.state != ".STATE_INACTIVE."
+AND B.state NOT IN (".STATE_INACTIVE.", ".STATE_ENQUIRIES.")
                             AND B.unit_id = U.id ) ";
 		}
 

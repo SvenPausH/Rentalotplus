@@ -210,7 +210,7 @@ function export_download()
     $booking_model = $this->getModel('booking');
 	$booking_list = $booking_model->get_sync_export_list($sync_object, $sync_object->unit_list);
     require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/sync_ical_out.php';
-	$ical_text = LARP_ical_out::ical_export($sync_object, $booking_list);
+$ical_text = LARP_ical_out::ical_export($sync_object, $booking_list, $booking_model);
 	LARP_admin::file_download($ical_text, "RP_ICAL_$id.ics", 'text/plain');
 	exit;
 }
