@@ -144,7 +144,12 @@ function edit()
 function save()
 {
 	$this->checkToken();
-	$price_data = LARP_admin::get_form_data('price','details');
+$price_data = LARP_admin::get_form_data('price','details');
+	if (!LARP_Util::tariffs_in_use())			// no tariffs: leave the tariff columns alone
+		{
+		unset($price_data->advertised_price_1);
+		unset($price_data->advertised_price_2);
+		}
 	$valid = $this->price_model->check($price_data);
 	if (!$valid)
 		{
@@ -196,8 +201,16 @@ function save_all()
         $config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL);
     	$price_list = $this->price_model->getAll($config_data);
     	$prices = $this->input->get( 'price', array(), 'ARRAY' );
+$prices_1 = $this->input->get( 'price1', array(), 'ARRAY' );
+        $prices_2 = $this->input->get( 'price2', array(), 'ARRAY' );
         foreach ($price_list as $row)
+            {
             $row->advertised_price = $prices[$row->id];
+            if (isset($prices_1[$row->id]))
+                $row->advertised_price_1 = $prices_1[$row->id];
+            if (isset($prices_2[$row->id]))
+                $row->advertised_price_2 = $prices_2[$row->id];
+            }
         $view = $this->getView('price', 'html');
         $view->price_list = $price_list;
         $view->total_number = $this->price_model->total_number;

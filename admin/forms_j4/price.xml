@@ -10,6 +10,8 @@
 		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_ARRIVAL_DATE" default="" />
 		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_DEPARTURE_DATE" default="" />
 		<field name="advertised_price" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_PRICE" default="" filter="float" />
+		<field name="advertised_price_1" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_PRICE_LIST_1" description="COM_RENTALOTPLUS_TARIFF_PRICE_DESC" default="" filter="float" />
+		<field name="advertised_price_2" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_PRICE_LIST_2" description="COM_RENTALOTPLUS_TARIFF_PRICE_DESC" default="" filter="float" />
         <field name="discountable" type="radio" default="1" label="COM_RENTALOTPLUS_DISCOUNTABLE" layout="joomla.form.field.radio.switcher" >
             <option value="0">JNO</option>
             <option value="1">JYES</option>

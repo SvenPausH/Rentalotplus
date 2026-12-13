@@ -331,7 +331,10 @@ public function postflight($type, $parent)
 	$this->add_column('#__rentalot_plus_units', 'security_deposit', "float NOT NULL DEFAULT 100");         // 13.03
 	$this->add_column('#__rentalot_plus_units', 'bookable_online', "tinyint(1) NOT NULL DEFAULT 1 AFTER `longitude`");     // 14.01
 $this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_extras` ADD `translations` text NOT NULL");       // 14.00
-$this->add_column('#__rentalot_plus_extras', 'show_in_report', "tinyint(1) NOT NULL DEFAULT 0");			// 22.02 housekeeping report
+$this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT NULL DEFAULT 0");			// 22.03 price list per lead source
+	$this->add_column('#__rentalot_plus_prices', 'advertised_price_1', "decimal(10,2) NOT NULL DEFAULT 0");		// 22.03
+	$this->add_column('#__rentalot_plus_prices', 'advertised_price_2', "decimal(10,2) NOT NULL DEFAULT 0");		// 22.03
+	$this->add_column('#__rentalot_plus_extras', 'show_in_report',"tinyint(1) NOT NULL DEFAULT 0");			// 22.02 housekeeping report
 	$this->add_column('#__rentalot_plus_sync', 'desc_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02 iCal export options
 	$this->add_column('#__rentalot_plus_sync', 'desc_template_id', "int(11) NOT NULL DEFAULT 0");			// 22.02
 	$this->add_column('#__rentalot_plus_sync', 'date_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02
@@ -639,17 +642,20 @@ function create_tables()
 		  `id` int(11) NOT NULL AUTO_INCREMENT,
 		  `leadsource_name` varchar(60) NOT NULL,
 		  `published` tinyint(1) NOT NULL DEFAULT '1',
-          `translations` text NOT NULL,
+`translations` text NOT NULL,
+		  `price_list` tinyint(1) NOT NULL DEFAULT 0,
 		  PRIMARY KEY (`id`)
 		)  DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
 
-	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_prices` (
+	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_prices`(
 		  `id` int(11) NOT NULL AUTO_INCREMENT,
 		  `published` tinyint(1) NOT NULL DEFAULT 0,
 		  `unit_id` int(11) NOT NULL DEFAULT 0,
 		  `date_from` date NOT NULL,
 		  `date_to` date NOT NULL,
 		  `advertised_price` decimal(10,2) NOT NULL DEFAULT 0,
+		  `advertised_price_1` decimal(10,2) NOT NULL DEFAULT 0,
+		  `advertised_price_2` decimal(10,2) NOT NULL DEFAULT 0,
 		  `discountable` tinyint(1) NOT NULL DEFAULT 0,
 		  `comment` varchar(255) NOT NULL DEFAULT '',
 		  PRIMARY KEY (`id`),

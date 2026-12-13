@@ -41,6 +41,11 @@ function display($tpl = null)
 	$state_list_html = LARP_admin::make_list('filter_state', $filter_state, $state_list, 'ladj-change-submit');
 	$numrows = count($this->leadsource_list);
 
+// price tariff labels (0 = standard price, 1 = tariff 1, 2 = tariff 2)
+
+	LARP_Util::ensure_column('#__rentalot_plus_leadsources', 'price_list', 'tinyint(1) NOT NULL DEFAULT 0');
+	$tariff_names = array(0 => Text::_('COM_RENTALOTPLUS_PRICE_LIST_STANDARD'), 1 => Text::_('COM_RENTALOTPLUS_PRICE_LIST_1'), 2 => Text::_('COM_RENTALOTPLUS_PRICE_LIST_2'));
+
 // Show the list of lead sources
 
 	echo '<form method="get" name="adminForm" id="adminForm" class="lad-filterform">';
@@ -62,7 +67,8 @@ function display($tpl = null)
     <th style="text-align:center;width:20px"><?php echo Text::_('JGLOBAL_FIELD_ID_LABEL'); ?></th>
     <th style="text-align:center;width:20px"><input type="checkbox" name="toggle" class="form-check-input ladj-check-all"></th>
     <th style="text-align:center"><?php echo LARP_admin::str_split('JPUBLISHED'); ?></th>
-    <th style="width:80%"><?php echo Text::_('COM_RENTALOTPLUS_NAME'); ?></th>
+    <th style="width:15%;white-space:nowrap"><?php echo Text::_('COM_RENTALOTPLUS_LEADSOURCE_PRICE_LIST'); ?></th>
+    <th style="width:65%"><?php echo Text::_('COM_RENTALOTPLUS_NAME'); ?></th>
 	</tr></thead>
     
 	<tbody>
@@ -77,12 +83,14 @@ function display($tpl = null)
 		echo '<td style="text-align:center">'.$row->id.'</td>';
 		echo '<td style="text-align:center">'.$checked.'</td>';
 		echo '<td style="text-align:center">'.$published.'</td>';
+		$tariff = isset($row->price_list) ? (int) $row->price_list : 0;
+		echo '<td>'.LARP_Util::h($tariff_names[$tariff] ?? $tariff_names[0]).'</td>';
 		echo '<td>'.HTMLHelper::link($link, $row->leadsource_name).'</td>';
 		echo '</tr>'."\n";
 		}
         
 	echo '</tbody>';
-	echo "\n".'<tfoot><tr><td colspan="4">'.$this->pagination->getListFooter().'</td></tr></tfoot>';
+	echo "\n".'<tfoot><tr><td colspan="5">'.$this->pagination->getListFooter().'</td></tr></tfoot>';
 	echo "\n".'</table></form>';
 	LARP_admin::viewEnd();
 }
@@ -125,6 +133,8 @@ function edit()
 
 	$form->setValue('leadsource_name', null, $this->leadsource_data->leadsource_name);	   
 	echo $form->renderField('leadsource_name');
+	$form->setValue('price_list', null, isset($this->leadsource_data->price_list) ? (int) $this->leadsource_data->price_list : 0);
+	echo $form->renderField('price_list');
     
 // if we have multiple languages, draw the language tabs
 

@@ -54,8 +54,8 @@ define("PAYMENT_TYPE_FULL", 3);
 define("PAYMENT_TIME_DAYS_BEFORE", 0);
 define("PAYMENT_TIME_WEEKS_BEFORE", 1);
 define("PAYMENT_TIME_NOW", 2);
-define("PAYMENT_TIME_DAYS_AFTER", 3); //SP
-define("PAYMENT_TIME_WEEKS_AFTER", 4); //SP ###
+define("PAYMENT_TIME_DAYS_AFTER", 3);
+define("PAYMENT_TIME_WEEKS_AFTER", 4);
 
 define("LARP_SD_APPORTION_ALL", 0);     // security deposit apportion over all payments
 define("LARP_SD_FIRST_PAYMENT", 1);     // security deposit collected with first payment
@@ -817,6 +817,31 @@ static function ensure_sync_export_columns()
 		&& self::ensure_column('#__rentalot_plus_sync', 'checkin_time', "varchar(5) NOT NULL DEFAULT '16:00'")
 		&& self::ensure_column('#__rentalot_plus_sync', 'checkout_time', "varchar(5) NOT NULL DEFAULT '10:00'");
 	return $ok;
+}
+
+//-------------------------------------------------------------------------------
+// Are the price tariffs 1 and 2 in use? (at least one lead source has a price tariff, see Configuration > Lead sources)
+// Only then the prices pages show the tariff prices. Creates the columns if they are missing.
+//
+static function tariffs_in_use()
+{
+	static $in_use = null;
+	if ($in_use !== null)
+		return $in_use;
+	$in_use = false;
+	if (!self::ensure_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT NULL DEFAULT 0")
+	 || !self::ensure_column('#__rentalot_plus_prices', 'advertised_price_1', "decimal(10,2) NOT NULL DEFAULT 0")
+	 || !self::ensure_column('#__rentalot_plus_prices', 'advertised_price_2', "decimal(10,2) NOT NULL DEFAULT 0"))
+		return false;
+	try
+		{
+		$in_use = ((int) Factory::getDbo()->setQuery("SELECT COUNT(*) FROM `#__rentalot_plus_leadsources` WHERE `price_list` > 0")->loadResult()) > 0;
+		}
+	catch (\Throwable $e)
+		{
+		$in_use = false;
+		}
+	return $in_use;
 }
 
 //-------------------------------------------------------------------------------

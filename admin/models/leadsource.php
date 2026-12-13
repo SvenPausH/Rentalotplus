@@ -28,6 +28,8 @@ function initData()
 	$this->_data->published = 1;
 	$this->_data->leadsource_name = '';
 	$this->_data->translations = '';
+	if (LARP_Util::ensure_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT NULL DEFAULT 0"))
+		$this->_data->price_list = 0;			// 0 = standard price, 1 = price list 1, 2 = price list 2
 	return $this->_data;
 }
 	
@@ -90,6 +92,8 @@ function getPostData()
 	$this->_data->id = $jinput->get('id', 0, 'int');
 	$this->_data->published = $jinput->get('published', 0, 'int');
 	$this->_data->leadsource_name = $jinput->get('leadsource_name', '', 'string');
+	if (isset($this->_data->price_list))
+		$this->_data->price_list = min(2, max(0, $jinput->get('price_list', 0, 'int')));
     
     $languages = LARP_Util::get_site_languages();
 	foreach ($languages as $tag => $title)
