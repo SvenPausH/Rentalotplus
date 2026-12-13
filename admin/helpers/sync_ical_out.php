@@ -17,7 +17,8 @@ class LARP_ical_out
 //-------------------------------------------------------------------------------
 // Export bookings in iCal format
 // The options of the sync object decide how the export looks:
-//   date_option: 0 = whole days (default), 1 = with check-in and check-out time (checkin_time, checkout_time)
+//   date_option: 0 = whole days (default), 1 = with check-in and check-out time (checkin_time, checkout_time),
+//                2 = whole days, day of departure included (end date + 1 day)
 //   desc_option: 0 = booking status (default), 1 = text of a template (desc_template_id), 2 = no description
 // $booking_model is only needed for desc_option 1
 //
@@ -74,7 +75,10 @@ static function ical_export($sync_object, $booking_list, $booking_model = null)
         else
             {
             $lines[] = "DTSTART;VALUE=DATE:".self::date_yyyymmdd($booking->date_from);
-            $lines[] = "DTEND;VALUE=DATE:".self::date_yyyymmdd($booking->date_to);
+            $date_to = $booking->date_to;
+            if ($date_option == 2)                                  // day of departure included: the event ends one day later
+                $date_to = date('Y-m-d', strtotime('+1 day', strtotime(substr($date_to, 0, 10))));
+            $lines[] = "DTEND;VALUE=DATE:".self::date_yyyymmdd($date_to);
             }
         $lines[] = "CREATED:".self::date_yyyymmdd($booking->date_booked)."T000000Z";
         $lines[] = "DTSTAMP:".date('Ymd')."T".date('His')."Z";    // date/time this iCal file was created

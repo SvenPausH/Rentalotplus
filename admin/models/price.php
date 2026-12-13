@@ -155,9 +155,16 @@ function save_new_prices($new_price_data, $new_prices)
 		$quoted_published = $this->_db->Quote($price_period['published']);
 		$quoted_discountable = $this->_db->Quote($price_period['discountable']);
 		$quoted_comment = $this->_db->Quote($price_period['comment']);
+$tariff_columns = '';
+		$tariff_values = '';
+		if (isset($price_period['tariff_1']))
+			{
+			$tariff_columns = ', `advertised_price_1`, `advertised_price_2`';
+			$tariff_values = ', '.$this->_db->Quote($price_period['tariff_1']).', '.$this->_db->Quote($price_period['tariff_2']);
+			}
 		$query = "INSERT INTO `#__rentalot_plus_prices` 
-			(`published`, `unit_id`, `date_from`, `date_to`, `advertised_price`, `discountable`, `comment`)
-			VALUES ($quoted_published, $quoted_unit_id, $quoted_date_from, $quoted_date_to, $quoted_price, $quoted_discountable, $quoted_comment)";
+			(`published`, `unit_id`, `date_from`, `date_to`, `advertised_price`, `discountable`, `comment`".$tariff_columns.")
+			VALUES ($quoted_published, $quoted_unit_id, $quoted_date_from, $quoted_date_to, $quoted_price, $quoted_discountable, $quoted_comment".$tariff_values.")";
 		$result = $this->ladb_execute($query);
 		if ($result === false)
 			{
@@ -187,8 +194,17 @@ function check($price_data)
 	if ($price_data->date_from >= $price_data->date_to)
 		$errors[] = Text::_('COM_RENTALOTPLUS_ARRIVAL_BEFORE_DEPARTURE');
 
-	if (!LARP_Util::is_number($price_data->advertised_price))
+if (!LARP_Util::is_number($price_data->advertised_price))
 		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID_PRICE');
+
+	foreach (array('advertised_price_1', 'advertised_price_2') as $tariff_field)		// a tariff price that is empty is 0 (= the standard price is used)
+		if (isset($price_data->$tariff_field))
+			{
+			if (trim((string) $price_data->$tariff_field) === '')
+				$price_data->$tariff_field = 0;
+			elseif (!LARP_Util::is_number($price_data->$tariff_field))
+				$errors[] = Text::_('COM_RENTALOTPLUS_INVALID_PRICE').' ('.$tariff_field.')';
+			}
 
 // don't continue unless valid so far
 
@@ -265,7 +281,7 @@ function generate_clone_prices($clone_data, $precision)
 	$query_count = "SELECT count(*) ";
 	$query_cols  = "SELECT date_format(`date_from`,'%Y-%m-%d') as `date_from`,
 					date_format(`date_to`,'%Y-%m-%d') as `date_to`,
-					`published`, `advertised_price`, `discountable`, `comment` ";
+`published`, `advertised_price`, `discountable`, `comment` ".(LARP_Util::tariffs_in_use() ? ", `advertised_price_1`, `advertised_price_2` " : "");
 	$query_from  = "FROM `#__rentalot_plus_prices` ";
 	$query_where = "WHERE `unit_id` = ".$this->_db->Quote($clone_data->source_unit_id);
     $query_where .= " AND `date_from` >= ".$this->_db->Quote($clone_data->date_from)." AND `date_from` <= ".$this->_db->Quote($clone_data->date_to);
@@ -305,7 +321,12 @@ function generate_clone_prices($clone_data, $precision)
 		$price_period['date_to'] = date('Y-m-d', strtotime($new_start_date.' + '.$source_nights.' days'));
 		$price_period['nights'] = $source_nights;
 		$new_price = floatval($source_price->advertised_price) * floatval($clone_data->price_multiplier);
-		$price_period['price'] = round($new_price, $precision);
+$price_period['price'] = round($new_price, $precision);
+		if (isset($source_price->advertised_price_1))		// the tariff prices
+			{
+			$price_period['tariff_1'] = round(floatval($source_price->advertised_price_1) * floatval($clone_data->price_multiplier), $precision);
+			$price_period['tariff_2'] = round(floatval($source_price->advertised_price_2) * floatval($clone_data->price_multiplier), $precision);
+			}
 		LARP_trace::trace(" ".$price_period['date_from']." to ".$price_period['date_to']." old price ".$source_price->advertised_price." => ".$new_price." => ".$price_period['price']);
 		if ($clone_data->published == 3)        // 3 = copy
 			$price_period['published'] = $source_price->published;
@@ -447,7 +468,7 @@ function getList($config_data)
 	$query_count = "Select count(*) ";
 	$query_cols  = "Select P.`id`, date_format(P.`date_from`,'%a %d %M %Y') as `date_from`,
 					date_format(P.`date_to`,'%a %d %M %Y') as `date_to`,
-					P.`published`, P.`advertised_price`, P.`discountable`, P.`comment`, U.`unit_name` ";
+P.`published`, P.`advertised_price`, P.`discountable`, P.`comment`, U.`unit_name` ".(LARP_Util::tariffs_in_use() ? ", P.`advertised_price_1`, P.`advertised_price_2` " : "");
 	$query_from  = "From `#__rentalot_plus_prices` as P, `#__rentalot_plus_units` as U ";
 	$query_where = $this->make_filters($config_data);
 	$query_order = " Order By P.date_from";
@@ -492,7 +513,7 @@ function getAll($config_data)
 	$query_count = "SELECT count(*) ";
 	$query_cols  = "SELECT P.`id`, P.`unit_id`, date_format(P.`date_from`,'%Y-%m-%d') AS date_from,
 					date_format(P.`date_to`,'%Y-%m-%d') AS date_to,
-					P.`published`, P.`advertised_price`, P.`discountable`, U.`unit_name` ";
+P.`published`, P.`advertised_price`, P.`discountable`, U.`unit_name` ".(LARP_Util::tariffs_in_use() ? ", P.`advertised_price_1`, P.`advertised_price_2` " : "");
 	$query_from  = "FROM `#__rentalot_plus_prices` AS P, `#__rentalot_plus_units` AS U ";
 	$query_where = $this->make_filters($config_data);
 	$query_order = " ORDER BY U.`id`, P.`date_from`";
@@ -530,7 +551,10 @@ function save_all()
     
 // validate all the prices before we save any, and quit on the first error
 
-    foreach ($prices as $price)
+$tariffs = LARP_Util::tariffs_in_use();
+    $prices_1 = $tariffs ? $jinput->get('price1', array(), 'ARRAY') : array();
+    $prices_2 = $tariffs ? $jinput->get('price2', array(), 'ARRAY') : array();
+    foreach (array_merge($prices, $prices_1, $prices_2) as $price)
         if (!LARP_Util::is_number($price))
             {
             $this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_INVALID_PRICE').' ('.$price.')', 'error');
@@ -542,7 +566,10 @@ function save_all()
     $count = 0;
     foreach ($prices as $id => $price)
         {
-		$result = $this->ladb_execute("UPDATE `#__rentalot_plus_prices` SET `advertised_price` = ".$this->_db->Quote($price)." WHERE `id` = ".$this->_db->Quote($id));
+$set = "`advertised_price` = ".$this->_db->Quote($price);
+        if ($tariffs && isset($prices_1[$id]) && isset($prices_2[$id]))
+            $set .= ", `advertised_price_1` = ".$this->_db->Quote($prices_1[$id]).", `advertised_price_2` = ".$this->_db->Quote($prices_2[$id]);
+		$result = $this->ladb_execute("UPDATE `#__rentalot_plus_prices` SET ".$set." WHERE `id` = ".$this->_db->Quote($id));
         $count ++;
         }
 

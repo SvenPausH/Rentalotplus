@@ -14,6 +14,7 @@
 <field name="date_option" type="list" default="0" label="COM_RENTALOTPLUS_SYNC_DATE_OPTION" description="COM_RENTALOTPLUS_SYNC_DATE_OPTION_DESC" >
             <option value="0">COM_RENTALOTPLUS_SYNC_DATE_DAYS</option>
             <option value="1">COM_RENTALOTPLUS_SYNC_DATE_TIMES</option>
+            <option value="2">COM_RENTALOTPLUS_SYNC_DATE_DAYS_PLUS</option>
         </field>
         <field name="checkin_time" type="text" default="16:00" maxlength="5" class="input-small" label="COM_RENTALOTPLUS_SYNC_CHECKIN_TIME" showon="date_option:1" />
         <field name="checkout_time" type="text" default="10:00" maxlength="5" class="input-small" label="COM_RENTALOTPLUS_SYNC_CHECKOUT_TIME" showon="date_option:1" />

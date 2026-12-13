@@ -65,6 +65,7 @@ function display($tpl = null)
 
 // don't show the comments column if there are no comments
 
+$tariffs = LARP_Util::tariffs_in_use();				// columns for the tariff prices only if a lead source uses a price tariff
 	$comment_column = false;
 	foreach ($this->price_list as $row)
 		if (!empty($row->comment))
@@ -102,7 +103,9 @@ function display($tpl = null)
     echo '<th>'.Text::_('COM_RENTALOTPLUS_DEPARTURE').'</th>';
 	if ($multiple_units && ($filter_unit == 0))
     	echo '<th>'.Text::_('COM_RENTALOTPLUS_UNIT').'</th>';
-    echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+	if ($tariffs)
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
 	if ($comment_column)
 	    echo '<th>'.LARP_admin::str_split('COM_RENTALOTPLUS_COMMENT').'</th>';
     echo '<th style="text-align:center">'.LARP_admin::str_split('COM_RENTALOTPLUS_DISCOUNTABLE').'</th>';
@@ -123,7 +126,9 @@ function display($tpl = null)
 		echo '<td>'.HTMLHelper::link($link, $row->date_to).'</td>';
 		if ($multiple_units && ($filter_unit == 0))
 			echo '<td>'.$row->unit_name.'</td>';
-		echo '<td>'.$row->advertised_price.'</td>';
+echo '<td>'.$row->advertised_price.'</td>';
+		if ($tariffs)
+			echo '<td>'.$row->advertised_price_1.'</td><td>'.$row->advertised_price_2.'</td>';
 		if ($comment_column)
 			echo '<td>'.LARP_admin::str_truncate($row->comment, 15).'</td>';
 		echo '<td style="text-align:center">'.$discounted.'</td>';
@@ -261,7 +266,12 @@ function edit()
 // load the form definition
 			
 	Form::addFieldPath(LARP_FORM_FIELD_PATH);
-   	$form = Form::getInstance('price_form', LARP_FORMS_PATH.'/price.xml');
+$form = Form::getInstance('price_form', LARP_FORMS_PATH.'/price.xml');
+	if (!LARP_Util::tariffs_in_use())			// the tariff prices only if a lead source uses a price tariff
+		{
+		$form->removeField('advertised_price_1');
+		$form->removeField('advertised_price_2');
+		}
 	$form->bind($this->price_data);
 			
 	echo '<form method="post" name="adminForm" id="adminForm" class="form-horizontal">';
@@ -325,7 +335,12 @@ function edit_all()
         $date_from = LARP_Util::format_date($row->date_from, $this->config_data->admin_date_format_input);
         $date_to = LARP_Util::format_date($row->date_to, $this->config_data->admin_date_format_input);
 		echo $date_from.' - '.$date_to.' ';
-        echo '<input type="text" name="'.$fieldname.'" id="'.$fieldname.'" value = "'.$row->advertised_price.'">';
+echo '<input type="text" name="'.$fieldname.'" id="'.$fieldname.'" value = "'.$row->advertised_price.'">';
+        if (LARP_Util::tariffs_in_use())							// the tariff prices of this period
+            {
+            echo ' <input type="text" name="price1['.$row->id.']" value="'.$row->advertised_price_1.'" size="7" title="'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'">';
+            echo ' <input type="text" name="price2['.$row->id.']" value="'.$row->advertised_price_2.'" size="7" title="'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'">';
+            }
         $checkbox_name = 'check['.$row->id.']';
 		$checkbox = '<input type="checkbox" name="cb[]" class="form-check-input rpj_all rpj_price '.$unit_class.'" data-dbid="'.$row->id.'">';
         echo $checkbox;

@@ -29,6 +29,33 @@ jobs:
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
       
+      - name: Check the version of the tag
+        if: github.ref_type == 'tag'
+        run: |
+          # The tag is the version of the component (tag v22.03 = version 22.03). The installer compares it with the
+          # version that is installed, so it must look like 22.03 (or 22.03.1) and must not be lower than the one in rentalotplus.xml.
+          VERSION="${{ steps.get_version.outputs.version }}"
+          CURRENT=$(sed -n 's#.*<version>\(.*\)</version>.*#\1#p' rentalotplus.xml | head -1 | tr -d '\r')
+          if ! echo "$VERSION" | grep -Eq '^[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$'; then
+            echo "::error::The tag must look like v22.03 (year.number), but it is v$VERSION"
+            exit 1
+          fi
+          if [ "$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+            echo "::error::Version $VERSION is lower than the version $CURRENT in rentalotplus.xml"
+            exit 1
+          fi
+
+      - name: Write the version of the tag into the manifests
+        if: github.ref_type == 'tag'
+        run: |
+          # only in the package: the files in the repository are not changed
+          VERSION="${{ steps.get_version.outputs.version }}"
+          DATE=$(date +%d.%m.%y)
+          for f in rentalotplus.xml admin/rentalotplus.xml; do
+            sed -i "s#<version>[^<]*</version>#<version>${VERSION}</version>#; s#<creationDate>[^<]*</creationDate>#<creationDate>${DATE}</creationDate>#" "$f"
+          done
+          grep -H "<version>\|<creationDate>" rentalotplus.xml admin/rentalotplus.xml
+
       - name: Create package directory
         run: |
           mkdir -p package/com_rentalotplus_${{ steps.get_version.outputs.version }}

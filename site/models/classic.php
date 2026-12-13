@@ -39,28 +39,8 @@ function getData($unit_id, $date_from, $date_to, $date_format, $week_number_opti
 
 // get prices and availability
 // v4.15: added unit_id to outer query to improve performance
-// SP STATE_ENQUIRIES
-	// v0.22.05 Alte Abfrage ist langsam deshalb über eine extra Tabelle die regelmäßig neu generiert wird.
+// The schedule is read from the cache table that rentalot_plus_sp_refresh_cal() fills (see install.php): the query behind it is slow.
 	$query = "SELECT * FROM `#__rentalot_plus_cal` order by date_from ";
-/*
-	$query = "SELECT DISTINCT(date_format(P1.`date_from`, '%Y-%m-%d')) as `date_from`, date_format(P1.`date_to`, '%Y-%m-%d') as `date_to`, 
-					 WEEK(DATE_ADD(P1.`date_from`, INTERVAL ".$day_offset." DAY), ".$week_number_option.") as `week_number`,
-					 date_format(P1.`date_from`,'".$date_format_string."') as `formatted_date_from`, 
-					 date_format(P1.`date_to`,'".$date_format_string."') as `formatted_date_to`, 
-					 P1.`unit_id`, P1.`advertised_price` * $currency_rate as `price`, P1.`comment`, B1.`state`
-		FROM `#__rentalot_plus_prices` as P1 
-		LEFT OUTER JOIN (SELECT P.`date_from`, P.`date_to`, P.`advertised_price`, B.`state`, B.`id`, B.`forenames`, B.`salutation`, B.`surname`, B.`unit_id`
-			FROM `#__rentalot_plus_prices` as P, `#__rentalot_plus_bookings` as B
-			WHERE (P.`unit_id` = B.`unit_id` AND P.`unit_id` = $unit_id
-			  AND ((P.`date_from` <= B.`date_from` AND P.`date_to` > B.`date_from`)
-				  OR (P.`date_from` < B.`date_to` AND P.`date_to` >= B.`date_to`)
-				  OR (P.`date_from` >= B.`date_from` AND P.`date_to` <= B.`date_to`)))
-                          and (B.state != '".STATE_INACTIVE."') AND (B.`state` != '".STATE_ENQUIRIES."') ) as B1
-		ON (P1.`date_from` = B1.`date_from`) AND (P1.`unit_id` = B1.`unit_id`)
-		WHERE P1.`unit_id` = ".$unit_id." AND P1.`date_to` >= ".$this->_db->Quote($date_from)." AND P1.`date_to` <= ".$this->_db->Quote($date_to)." AND P1.`published` = 1 
-		ORDER BY P1.`date_from`";
-		*/
-// ??		WHERE P1.`unit_id` = ".$unit_id." AND P1.`date_from` >= ".$this->_db->Quote($date_from)." AND P1.`date_from` <= ".$this->_db->Quote($date_to)." AND P1.`published` = 1 		
 	$rows = $this->ladb_loadObjectList($query);
 	if ($rows === false)
 		{
@@ -68,7 +48,7 @@ function getData($unit_id, $date_from, $date_to, $date_format, $week_number_opti
 		$ret = false;
 		return $ret;
 		}
-foreach ($rows as $row)
+	foreach ($rows as $row)
 		if ($row->state == STATE_BLOCKED)
 			$row->state = STATE_BOOKED;		// blocked days look like booked days in the calendars
 	if (LARP_trace::tracing())

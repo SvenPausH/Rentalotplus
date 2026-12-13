@@ -108,6 +108,23 @@ function initData()
 // get an existing row
 // return false with an error if we couldn't find it
 //
+// The price list (0 = standard, 1 or 2) of a lead source. The columns are created if they are missing.
+//
+function get_price_list($leadsource_id)
+{
+	$leadsource_id = (int) $leadsource_id;
+	if (($leadsource_id <= 0) || !LARP_Util::ensure_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT NULL DEFAULT 0"))
+		return 0;
+	$price_list = (int) $this->ladb_loadResult("SELECT `price_list` FROM `#__rentalot_plus_leadsources` WHERE `id` = ".$leadsource_id);
+	if (($price_list < 1) || ($price_list > 2))
+		return 0;
+	if (!LARP_Util::ensure_column('#__rentalot_plus_prices', 'advertised_price_1', "decimal(10,2) NOT NULL DEFAULT 0")
+	 || !LARP_Util::ensure_column('#__rentalot_plus_prices', 'advertised_price_2', "decimal(10,2) NOT NULL DEFAULT 0"))
+		return 0;
+	return $price_list;
+}
+
+//-------------------------------------------------------------------------------
 function getOne($value, $column='id')
 {
 	$column = preg_replace('/[^A-Za-z0-9_]/', '', $column);		// a column name, nothing else
@@ -367,14 +384,13 @@ function calculateOnePaymentDate($startdate, $payment_type, $payment_time_type, 
 			break;
 		case PAYMENT_TIME_NOW:
 			$payment_date = time();
-                //SP
-                       break;
-		case PAYMENT_TIME_DAYS_AFTER:
-                        $payment_date = strtotime("now".' + '.$payment_time.' days');
-                        break;
-		case PAYMENT_TIME_WEEKS_AFTER:
-                        $payment_date = strtotime("now".' + '.$payment_time.' weeks');
-                //SP NEW		$payment_date = time()+14;
+			break;
+		case PAYMENT_TIME_DAYS_AFTER:			// a number of days after the booking
+			$payment_date = strtotime('now + '.$payment_time.' days');
+			break;
+		case PAYMENT_TIME_WEEKS_AFTER:			// a number of weeks after the booking
+			$payment_date = strtotime('now + '.$payment_time.' weeks');
+			break;
 		}
 	if ($payment_date < time())
 		$payment_date = time();
@@ -469,35 +485,20 @@ function calculateBookingPrices($config_data, $unit_data, &$message, &$rows, $cu
 	$sqlstartdate = date("Y-m-d", $date_from);
 	$sqlenddate = date("Y-m-d", $date_to);
 
-	// SP
+	// The price list of the lead source (Configuration > Lead sources): standard price, or the price of list 1 or 2.
+	// A list price of 0 means "not set", the standard price is used then.
 	$feld = "advertised_price";
-	$quelle = $this->_data->leadsource_id;
-	if ($quelle == 11) {
+	$price_list = $this->get_price_list($this->_data->leadsource_id);
+	if ($price_list == 1)
 		$feld = "advertised_price_1";
-	}
-	if ($quelle == 5 || $quelle == 5 || $quelle == 10) {
+	elseif ($price_list == 2)
 		$feld = "advertised_price_2";
-	}
-
-	// $this->_data->leadsource_id
-	// Preis_typ 1= 11=HRS
-	// preis_typ 2 = 5=Traumferienwohnungen, 7=Ferienhausmiete, 10=Ferienunterkunft
-	// ALTER TABLE `jos_rentalot_plus_prices` ADD `advertised_price_1` DECIMAL(10,2) NOT NULL DEFAULT '0.00' ;
-	//ALTER TABLE `jos_rentalot_plus_prices` ADD `advertised_price_2` DECIMAL(10,2) NOT NULL DEFAULT '0.00' ;
-	// update `jos_rentalot_plus_prices` set `advertised_price_1` = 140 , `advertised_price_2` = 105 where advertised_price = 98 and date_from > '2024-1-1'
-	// update `jos_rentalot_plus_prices` set `advertised_price_1` = 160 , `advertised_price_2` = 135 where advertised_price = 128 and date_from > '2024-1-1'
-	// update `jos_rentalot_plus_prices` set `advertised_price_1` = 190 , `advertised_price_2` = 145 where advertised_price = 145 and date_from > '2024-1-1'
-	// update `jos_rentalot_plus_prices` set `advertised_price_1` = 240 , `advertised_price_2` = 195 where advertised_price = 185 and date_from > '2024-1-1'
-
-	//var_dump($this->_data);
-	//echo "$quelle";
 
 	if ($this->app->isClient('administrator'))
 		$query_and = " ";							// in the back end we get both published and unpublished prices
 	else
 		$query_and = " and `published` = '1' ";		// in the front end we only get published prices
-    //SP Query $feld
-	$query = "Select `date_from`, `date_to`, `$feld` as advertised_price, `discountable`
+	$query = "Select `date_from`, `date_to`, IF(`$feld` > 0, `$feld`, `advertised_price`) as advertised_price, `discountable`
 		From `#__rentalot_plus_prices`
 		Where `unit_id` = ".$this->_db->Quote($unit_id).$query_and
 		."and ( (`date_from` <= '$sqlstartdate' and `date_to` > '$sqlstartdate')
@@ -887,8 +888,6 @@ function checkForBookingOverlaps(&$message)
 	$date_to = strtotime($this->_data->date_to);
 	$sqldate_from = date("Y-m-d", $date_from);
 	$sqldate_to = date("Y-m-d", $date_to);
-//SP  +             and `state` != ".STATE_ENQUIRIES."
-
 	$query = "Select `id`, `forenames`, `salutation`, `surname`, `date_from`, `date_to`
 			  From `#__rentalot_plus_bookings`
 			  Where `unit_id` = ".$this->_db->Quote($unit_id)."

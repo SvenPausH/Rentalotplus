@@ -411,7 +411,6 @@ function financial_bar()
 	$query_cols  = "Select date_format(B.`date_from`, '%Y') as Yr, 
 					truncate(sum((B.base_price+B.extras_price+B.security_price-B.deposit_return_amount)/B.currency_rate), 2) as Profit";         
 	$query_from  = " From `#__rentalot_plus_bookings` as B";	
-//SP
     $query_where = $common_where." AND B.state !=".STATE_INACTIVE." and state != ".STATE_ENQUIRIES." and state != ".STATE_BLOCKED;
     
 	$query_group = " group by date_format(B.date_from, '%Y')";
@@ -491,7 +490,6 @@ $query_from = " FROM
         }
 
 // Get the total outstanding
-//SP  and state != ".STATE_ENQUIRIES."
 	$total_query = "Select sum(T.total) FROM
 	 			(Select B.*, U.unit_name FROM 
 					(SELECT id, state, currency, currency_rate, unit_id, date_from, forenames, salutation, surname, payment1_due as payment_due, payment1_amount as amount,

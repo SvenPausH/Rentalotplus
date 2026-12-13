@@ -253,7 +253,7 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 //
 
 
-//SP Ausgabe Email T_EXTRAS
+// The extras of a booking as a table for the e-mail variable %T_EXTRAS%, prices in the currency of the booking
 function getExtraDetails($booking_id, $language='')
 {
 	$query = 'SELECT `E`.`extra_id`, `E`.`quantity`, `E`.`total_price` FROM `#__rentalot_plus_bookingextras` AS E, `#__rentalot_plus_extras` AS X
