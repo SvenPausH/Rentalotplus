@@ -214,6 +214,7 @@ $prices_1 = $this->input->get( 'price1', array(), 'ARRAY' );
         $view = $this->getView('price', 'html');
         $view->price_list = $price_list;
         $view->total_number = $this->price_model->total_number;
+        $view->config_data = $config_data;
         $view->edit_all();
         return;
         }
@@ -386,6 +387,33 @@ function export_csv()
 	$config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL);
 	$ret = $this->price_model->export_csv($config_data);
 	exit;
+}
+
+//-------------------------------------------------------------------------------
+// Check the selected period (and unit) for days without a price, then show the price list again
+//
+function check_gaps()
+{
+	$config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL);
+	$unit_model = $this->getModel('unit');
+	$this->price_model->check_gaps($config_data, $unit_model->getUnitArray());
+	$this->display();
+}
+
+//-------------------------------------------------------------------------------
+// Price report: the prices of the selected period as seasons (a new season whenever a price changes)
+//
+function price_report()
+{
+	$config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL);
+	$unit_model = $this->getModel('unit');
+	$unit_list = $unit_model->getUnitArray();
+	$seasons = $this->price_model->get_seasons($config_data, $unit_list);
+	$view = $this->getView('price', 'html');
+	$view->seasons = ($seasons === false) ? array() : $seasons;
+	$view->unit_list = $unit_model->getUnitArray(Text::_('COM_RENTALOTPLUS_ALL_UNITS'));
+	$view->config_data = $config_data;
+	$view->price_report();
 }
 
 //-------------------------------------------------------------------------------

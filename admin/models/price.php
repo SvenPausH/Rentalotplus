@@ -20,6 +20,7 @@ var $_pagination = null;
 var $total_number;
 var $limit;
 var $limitstart;
+var $filters;
 
 //-------------------------------------------------------------------------------
 // Validate data from the new prices page
@@ -44,6 +45,9 @@ function validate_new_price_data($new_price_data)
 			$errors['nights'] = Text::_('COM_RENTALOTPLUS_INVALID_NIGHTS').": $nights";
 		if (!LARP_Util::is_number($price, true))
 			$errors['prices'] = Text::_('COM_RENTALOTPLUS_INVALID_PRICE').": $price";
+		foreach (array('tariff1_'.$i, 'tariff2_'.$i) as $tariff_field)		// tariff prices: empty = 0 = the standard price is used
+			if (isset($new_price_data->$tariff_field) && !LARP_Util::is_number(trim((string) $new_price_data->$tariff_field), true))
+				$errors['prices'] = Text::_('COM_RENTALOTPLUS_INVALID_PRICE').": ".$new_price_data->$tariff_field;
 		if (!empty($nights))
 			$count ++;
 		}
@@ -68,6 +72,7 @@ function generate_new_prices($new_price_data)
 	else
 		$end_date = $new_price_data->date_to;
 	$new_prices = array();
+	$tariffs = LARP_Util::tariffs_in_use();
 	$date_from = $start_date;
 	while ($date_from < $end_date)
 		{
@@ -91,6 +96,13 @@ function generate_new_prices($new_price_data)
 				$price_period['published'] = $new_price_data->published;
 				$price_period['discountable'] = $new_price_data->discountable;
 				$price_period['comment'] = $comment;
+				if ($tariffs)
+					{
+					$tariff1_field = 'tariff1_'.$i;
+					$tariff2_field = 'tariff2_'.$i;
+					$price_period['tariff_1'] = self::tariff_value($new_price_data->$tariff1_field ?? '');
+					$price_period['tariff_2'] = self::tariff_value($new_price_data->$tariff2_field ?? '');
+					}
 				$new_prices[] = $price_period;
 				$date_from = $date_to;
 				}
@@ -101,6 +113,17 @@ function generate_new_prices($new_price_data)
 			return $new_prices;
 		}
 	return $new_prices;
+}
+
+//-------------------------------------------------------------------------------
+// A tariff price as entered: empty means 0 (= the standard price is used)
+//
+static function tariff_value($value)
+{
+	$value = trim((string) $value);
+	if ($value === '')
+		return 0;
+	return $value;
 }
 
 //-------------------------------------------------------------------------------
@@ -451,6 +474,182 @@ function make_filters($config_data)
 }
 
 //-------------------------------------------------------------------------------
+// The filter values of the price list (dates as YYYY-MM-DD)
+// - used by the gap check and the price report, so they work on the selected period and unit
+//
+function get_filter_values($config_data)
+{
+    $one_week_ago    = LARP_Util::format_date(date('Y-m-d', strtotime('-1 week')), $config_data->admin_date_format_input);
+    $one_year_future = LARP_Util::format_date(date('Y-m-d', strtotime('+1 year')), $config_data->admin_date_format_input);
+	$filters = new stdClass();
+	$filters->state     = $this->app->getUserStateFromRequest(LARP_COMPONENT.'.filter_state','filter_state','','word');
+	$filters->unit_id   = $this->app->getUserStateFromRequest(LARP_COMPONENT.'.filter_unit','filter_unit',0,'int');
+	$filters->date_from = LARP_Util::parse_date(LARP_admin::getPersistentFilterState('price_filter_start_date',$one_week_ago,'string'), $config_data->admin_date_format_input);
+	$filters->date_to   = LARP_Util::parse_date(LARP_admin::getPersistentFilterState('price_filter_end_date',$one_year_future,'string'), $config_data->admin_date_format_input);
+	return $filters;
+}
+
+//-------------------------------------------------------------------------------
+// Build the price seasons of the selected period, per unit
+// - a new season starts whenever one of the prices (standard, tariff 1, tariff 2) changes
+// - days without a price are returned as gaps; a gap always ends a season, so the same price
+//   before and after a gap (or in January and December) gives two separate seasons
+// - $unit_list is id => name of all units; if a unit is selected in the filter, only that one is used
+// - returns false with an error message if the period is not valid
+//
+// Returns array(unit_id => object(unit_name, seasons => array(object(type, date_from, date_last, nights, price, price_1, price_2)), gaps))
+// date_last is the last night of the season (not the departure date)
+//
+function get_seasons($config_data, $unit_list)
+{
+	$filters = $this->get_filter_values($config_data);
+	if (!LARP_Util::validDate($filters->date_from) || !LARP_Util::validDate($filters->date_to) || ($filters->date_from > $filters->date_to))
+		{
+		$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_PRICE_SEASONS_PERIOD_ERROR'), 'error');
+		return false;
+		}
+	$this->filters = $filters;
+	$tariffs = LARP_Util::tariffs_in_use();
+	$period_end = date('Y-m-d', strtotime($filters->date_to.' + 1 days'));		// exclusive: the last night of the period is date_to
+
+	if ($filters->unit_id > 0)
+		{
+		if (!isset($unit_list[$filters->unit_id]))
+			return array();
+		$units = array($filters->unit_id => $unit_list[$filters->unit_id]);
+		}
+	else
+		$units = $unit_list;
+
+	$result = array();
+	foreach ($units as $unit_id => $unit_name)
+		{
+		if ($unit_id == 0)
+			continue;
+		$query = "SELECT date_format(`date_from`,'%Y-%m-%d') AS `date_from`, date_format(`date_to`,'%Y-%m-%d') AS `date_to`, `advertised_price`".
+			($tariffs ? ", `advertised_price_1`, `advertised_price_2`" : "").
+			" FROM `#__rentalot_plus_prices` WHERE `unit_id` = ".$this->_db->Quote($unit_id).
+			" AND `date_to` > ".$this->_db->Quote($filters->date_from)." AND `date_from` < ".$this->_db->Quote($period_end);
+		if ($filters->state == 'P')
+			$query .= " AND `published` = 1";
+		if ($filters->state == 'U')
+			$query .= " AND `published` = 0";
+		$query .= " ORDER BY `date_from`, `date_to`";
+		$rows = $this->ladb_loadObjectList($query);
+		if ($rows === false)
+			{
+			$this->app->enqueueMessage($this->ladb_error_text, 'error');
+			return false;
+			}
+
+		$seasons = array();
+		$season = null;								// the season we are building
+		$cursor = $filters->date_from;				// the first night that is not yet covered
+		$gaps = 0;
+		foreach ($rows as $row)
+			{
+			$start = max($row->date_from, $cursor);		// overlapping prices: the first one wins
+			$end = min($row->date_to, $period_end);
+			if ($end <= $start)
+				continue;
+			if ($start > $cursor)						// days without a price
+				{
+				if ($season !== null)
+					$seasons[] = $season;
+				$season = null;
+				$seasons[] = self::make_season('gap', $cursor, $start);
+				$gaps ++;
+				}
+			$price   = round((float) $row->advertised_price, 2);
+			$price_1 = $tariffs ? round((float) $row->advertised_price_1, 2) : 0;
+			$price_2 = $tariffs ? round((float) $row->advertised_price_2, 2) : 0;
+			if (($season !== null) && ($season->price == $price) && ($season->price_1 == $price_1) && ($season->price_2 == $price_2))
+				self::extend_season($season, $end);		// same prices: the season goes on
+			else
+				{
+				if ($season !== null)
+					$seasons[] = $season;
+				$season = self::make_season('price', $start, $end, $price, $price_1, $price_2);
+				}
+			$cursor = $end;
+			}
+		if ($season !== null)
+			$seasons[] = $season;
+		if ($cursor < $period_end)						// no prices up to the end of the period
+			{
+			$seasons[] = self::make_season('gap', $cursor, $period_end);
+			$gaps ++;
+			}
+
+		$unit_result = new stdClass();
+		$unit_result->unit_name = $unit_name;
+		$unit_result->seasons = $seasons;
+		$unit_result->gaps = $gaps;
+		$result[$unit_id] = $unit_result;
+		}
+	return $result;
+}
+
+//-------------------------------------------------------------------------------
+// A season or a gap from $start (first night) to $end (exclusive, = departure date)
+//
+static function make_season($type, $start, $end, $price = 0, $price_1 = 0, $price_2 = 0)
+{
+	$season = new stdClass();
+	$season->type = $type;
+	$season->date_from = $start;
+	$season->price = $price;
+	$season->price_1 = $price_1;
+	$season->price_2 = $price_2;
+	self::extend_season($season, $end);
+	return $season;
+}
+
+static function extend_season($season, $end)
+{
+	$season->date_end = $end;
+	$season->date_last = date('Y-m-d', strtotime($end.' - 1 days'));
+	$season->nights = LARP_Util::number_of_nights($season->date_from, $end);
+}
+
+//-------------------------------------------------------------------------------
+// Check the selected period for days without a price and enqueue the result
+//
+function check_gaps($config_data, $unit_list)
+{
+	$seasons = $this->get_seasons($config_data, $unit_list);
+	if ($seasons === false)
+		return false;
+	$date_format = $config_data->admin_date_format_input;
+	$period = LARP_Util::format_date($this->filters->date_from, $date_format).' - '.LARP_Util::format_date($this->filters->date_to, $date_format);
+	$messages = array();
+	$total_gaps = 0;
+	foreach ($seasons as $unit_id => $unit_result)
+		{
+		if ($unit_result->gaps == 0)
+			continue;
+		$lines = array();
+		foreach ($unit_result->seasons as $season)
+			if ($season->type == 'gap')
+				{
+				$total_gaps ++;
+				if (count($lines) >= 50)
+					continue;
+				$lines[] = LARP_Util::format_date($season->date_from, $date_format).' - '.LARP_Util::format_date($season->date_last, $date_format).
+					' ('.$season->nights.' '.Text::_('COM_RENTALOTPLUS_NIGHTS').')';
+				}
+		if ($unit_result->gaps > 50)
+			$lines[] = '...';
+		$messages[] = '<b>'.htmlspecialchars($unit_result->unit_name).'</b>: '.Text::sprintf('COM_RENTALOTPLUS_PRICE_GAPS_X', $unit_result->gaps).'<br>'.implode('<br>', $lines);
+		}
+	if ($total_gaps == 0)
+		$this->app->enqueueMessage(Text::sprintf('COM_RENTALOTPLUS_PRICE_GAPS_NONE', $period), 'message');
+	else
+		$this->app->enqueueMessage(Text::sprintf('COM_RENTALOTPLUS_PRICE_GAPS_FOUND', $period).'<br>'.implode('<br><br>', $messages), 'warning');
+	return true;
+}
+
+//-------------------------------------------------------------------------------
 // Return a pointer to the pagination object
 //
 function getPagination()
@@ -551,10 +750,20 @@ function save_all()
     
 // validate all the prices before we save any, and quit on the first error
 
-$tariffs = LARP_Util::tariffs_in_use();
+	$tariffs = LARP_Util::tariffs_in_use();
     $prices_1 = $tariffs ? $jinput->get('price1', array(), 'ARRAY') : array();
     $prices_2 = $tariffs ? $jinput->get('price2', array(), 'ARRAY') : array();
-    foreach (array_merge($prices, $prices_1, $prices_2) as $price)
+    foreach ($prices_1 as $id => $price)		// an empty tariff price is 0 (= the standard price is used)
+        $prices_1[$id] = self::tariff_value($price);
+    foreach ($prices_2 as $id => $price)
+        $prices_2[$id] = self::tariff_value($price);
+    foreach ($prices as $price)
+        if (!LARP_Util::is_number($price, false))
+            {
+            $this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_INVALID_PRICE').' ('.$price.')', 'error');
+            return false;
+            }
+    foreach (array_merge(array_values($prices_1), array_values($prices_2)) as $price)
         if (!LARP_Util::is_number($price))
             {
             $this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_INVALID_PRICE').' ('.$price.')', 'error');
@@ -566,7 +775,7 @@ $tariffs = LARP_Util::tariffs_in_use();
     $count = 0;
     foreach ($prices as $id => $price)
         {
-$set = "`advertised_price` = ".$this->_db->Quote($price);
+		$set = "`advertised_price` = ".$this->_db->Quote($price);
         if ($tariffs && isset($prices_1[$id]) && isset($prices_2[$id]))
             $set .= ", `advertised_price_1` = ".$this->_db->Quote($prices_1[$id]).", `advertised_price_2` = ".$this->_db->Quote($prices_2[$id]);
 		$result = $this->ladb_execute("UPDATE `#__rentalot_plus_prices` SET ".$set." WHERE `id` = ".$this->_db->Quote($id));
@@ -646,6 +855,9 @@ function export_csv($config_data)
 	$query_cols  = "Select P.`id`, date_format(P.`date_from`,'%Y-%m-%d') as `date_from`,
 					date_format(P.`date_to`,'%Y-%m-%d') as `date_to`,
 					P.`published`, P.`advertised_price`, P.`discountable`, P.`unit_id`, U.`unit_name` ";
+	$tariffs = LARP_Util::tariffs_in_use();
+	if ($tariffs)
+		$query_cols .= ", P.`advertised_price_1`, P.`advertised_price_2` ";
 	$query_from  = "From `#__rentalot_plus_prices` as P, `#__rentalot_plus_units` as U ";
 	$query_where = $this->make_filters($config_data);
 	$query_order = " Order By U.`unit_name`, P.`date_from`";
@@ -676,7 +888,10 @@ function export_csv($config_data)
 	$output .= '"'.IMPORT_HEADING_DATE_TO.'"'.$delim;
 	$output .= '"'.IMPORT_HEADING_PRICE.'"'.$delim;
 	$output .= '"'.IMPORT_HEADING_DISCOUNTABLE.'"'.$delim;
-	$output .= '"'.IMPORT_HEADING_UNIT_NAME.'"'."\r\n";
+	$output .= '"'.IMPORT_HEADING_UNIT_NAME.'"';
+	if ($tariffs)
+		$output .= $delim.'"'.IMPORT_HEADING_PRICE_1.'"'.$delim.'"'.IMPORT_HEADING_PRICE_2.'"';
+	$output .= "\r\n";
 	
 	foreach($price_list as $row) 
 		{
@@ -686,7 +901,10 @@ function export_csv($config_data)
 		$output .= '"'.$row->date_to.'"'.$delim;
 		$output .= '"'.$row->advertised_price.'"'.$delim;
 		$output .= '"'.$row->discountable.'"'.$delim;
-		$output .= '"'.$row->unit_name.'"'."\r\n";
+		$output .= '"'.$row->unit_name.'"';
+		if ($tariffs)
+			$output .= $delim.'"'.$row->advertised_price_1.'"'.$delim.'"'.$row->advertised_price_2.'"';
+		$output .= "\r\n";
 		}
 
 	LARP_admin::file_download($output, $file_name, 'text/plain')	;
@@ -811,6 +1029,22 @@ function check_csv($unit_list)
 			return false;
 			}
 
+// the tariff prices are optional: either both columns or none
+
+	$with_tariffs = false;
+	if ($count_cols > IMPORT_COLUMN_PRICE_1)
+		{
+		if ((trim($header_row[IMPORT_COLUMN_PRICE_1]) != IMPORT_HEADING_PRICE_1)
+		 || !isset($header_row[IMPORT_COLUMN_PRICE_2]) || (trim($header_row[IMPORT_COLUMN_PRICE_2]) != IMPORT_HEADING_PRICE_2))
+			{
+			$error_msg = Text::_('COM_RENTALOTPLUS_UPLOAD_INVALID_HEADER').' ['.implode(', ',$header_row).']';
+			$this->app->enqueueMessage($error_msg, 'error');
+			return false;
+			}
+		$with_tariffs = true;
+		LARP_Util::tariffs_in_use();		// makes sure that the tariff columns exist
+		}
+
 // check the data and format the dates and prices
 
 	$errors = array();
@@ -840,6 +1074,15 @@ function check_csv($unit_list)
 		if (!LARP_Util::is_number($price, false))
 			$errors[] = Text::_('COM_RENTALOTPLUS_INVALID_PRICE').' ('.$row[IMPORT_COLUMN_PRICE].')';
 				
+		if ($with_tariffs)
+			foreach (array(IMPORT_COLUMN_PRICE_1 => IMPORT_HEADING_PRICE_1, IMPORT_COLUMN_PRICE_2 => IMPORT_HEADING_PRICE_2) as $column => $heading)
+				{
+				$tariff = trim((string) ($row[$column] ?? ''));		// empty = 0 = the standard price is used
+				$tariff = ($tariff === '') ? 0 : LARP_Util::unformat_money($tariff, $currency_format);
+				if (!LARP_Util::is_number($tariff, false))
+					$errors[] = Text::_('COM_RENTALOTPLUS_INVALID_PRICE').' ('.$heading.': '.$row[$column].')';
+				}
+
 		$date_from = LARP_Util::parse_date($row[IMPORT_COLUMN_DATE_FROM], $date_format);
 		$date_to = LARP_Util::parse_date($row[IMPORT_COLUMN_DATE_TO], $date_format);
 		if (!LARP_Util::validDate($date_from) || !LARP_Util::validDate($date_to))
@@ -858,6 +1101,12 @@ function check_csv($unit_list)
 		$rows[$i][IMPORT_COLUMN_DATE_FROM] = LARP_Util::parse_date($row[IMPORT_COLUMN_DATE_FROM], $date_format);
 		$rows[$i][IMPORT_COLUMN_DATE_TO] = LARP_Util::parse_date($row[IMPORT_COLUMN_DATE_TO], $date_format);
 		$rows[$i][IMPORT_COLUMN_PRICE] = LARP_Util::unformat_money($row[IMPORT_COLUMN_PRICE], $currency_format);
+		if ($with_tariffs)
+			foreach (array(IMPORT_COLUMN_PRICE_1, IMPORT_COLUMN_PRICE_2) as $column)
+				{
+				$tariff = trim((string) ($row[$column] ?? ''));
+				$rows[$i][$column] = ($tariff === '') ? 0 : LARP_Util::unformat_money($tariff, $currency_format);
+				}
 		}
 		
 	if (!empty($errors))
@@ -931,6 +1180,7 @@ function check_csv($unit_list)
 	$import_data = new stdclass();
 	$import_data->rows = $rows;
 	$import_data->summary = $summary;
+	$import_data->with_tariffs = $with_tariffs;
 	$this->app->setUserState(LARP_COMPONENT."price_import", $import_data);
 	LARP_trace::trace("CSV check complete");
 	return $import_data;
@@ -977,7 +1227,10 @@ function upload_csv()
 	
 // insert the new prices, 500 entries per query (default MySQL setting is 8Mb for bulk inserts)
 	
-	$query_base = "Insert into `#__rentalot_plus_prices` (`published`, `unit_id`, `date_from`, `date_to`, `advertised_price`, `discountable`) VALUES \n";
+	$with_tariffs = !empty($data->with_tariffs);
+	$query_base = "Insert into `#__rentalot_plus_prices` (`published`, `unit_id`, `date_from`, `date_to`, `advertised_price`, `discountable`".
+		($with_tariffs ? ", `advertised_price_1`, `advertised_price_2`" : "").") VALUES \n";
+	$inserted = 0;
 	$query = '';
 	$count_rows = count($data->rows);
 	$counter = 1;						
@@ -993,7 +1246,8 @@ function upload_csv()
 			$this->_db->Quote($row[IMPORT_COLUMN_DATE_FROM]).", ".
 			$this->_db->Quote($row[IMPORT_COLUMN_DATE_TO]).", ".
 			$this->_db->Quote($row[IMPORT_COLUMN_PRICE]).", ".
-			$this->_db->Quote($row[IMPORT_COLUMN_DISCOUNTABLE]).")";
+			$this->_db->Quote($row[IMPORT_COLUMN_DISCOUNTABLE]).
+			($with_tariffs ? ", ".$this->_db->Quote($row[IMPORT_COLUMN_PRICE_1]).", ".$this->_db->Quote($row[IMPORT_COLUMN_PRICE_2]) : "").")";
 		if (($counter % 500) == 0)
 			{
 			$query .= ';';									// terminate current query and run it

@@ -36,6 +36,8 @@ function display($tpl = null)
 	ToolbarHelper::custom('export_csv', 'download.png', 'export', 'COM_RENTALOTPLUS_EXPORT', false);
 	ToolbarHelper::custom('import_csv', 'upload.png', 'upload_f2.png', 'COM_RENTALOTPLUS_IMPORT', false);
 	ToolbarHelper::custom('clone_price', 'copy.png', 'copy_f2.png', 'COM_RENTALOTPLUS_CLONE',false);
+	ToolbarHelper::custom('check_gaps', 'calendar.png', 'calendar.png', 'COM_RENTALOTPLUS_PRICE_GAPS_CHECK', false);
+	ToolbarHelper::custom('price_report', 'chart.png', 'chart.png', 'COM_RENTALOTPLUS_PRICE_REPORT', false);
 	ToolbarHelper::deleteList();
 	LARP_admin::viewStart();
 
@@ -191,12 +193,22 @@ function new_prices()
 	echo '<div class="control-group">';
 	echo '<div class="control-label"><label>'.Text::_('COM_RENTALOTPLUS_PRICE_PERIODS').' '.$info.'</label></div>';
 	echo '</div>';
+	$tariffs = LARP_Util::tariffs_in_use();			// columns for the tariff prices only if a lead source uses a price tariff
     $html = '<table class="table table-bordered table-condensed table-striped table-centered width-auto">';
-	$html .= '<tr><th>'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_NIGHTS').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th><th>'.Text::_('COM_RENTALOTPLUS_COMMENT').'</th></tr>';
+	$html .= '<tr><th>'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_NIGHTS').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+	if ($tariffs)
+		$html .= '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
+	$html .= '<th>'.Text::_('COM_RENTALOTPLUS_COMMENT').'</th></tr>';
 	for ($i=1; $i <= 7; $i++)
 		{
+		$html .= '<tr>';
 		$html .= '<td>'.$form->getInput('nights_'.$i).'</td>';
 		$html .= '<td>'.$form->getInput('price_'.$i).'</td>';
+		if ($tariffs)
+			{
+			$html .= '<td>'.$form->getInput('tariff1_'.$i).'</td>';
+			$html .= '<td>'.$form->getInput('tariff2_'.$i).'</td>';
+			}
 		$html .= '<td>'.$form->getInput('comment_'.$i).'</td>';
 		$html .= '</tr>';
 		}
@@ -222,14 +234,21 @@ function show_preview_prices()
 	else
 		$num_shown = $count;
 	$comments = false;
-	foreach ($this->new_prices as $price_period)  // any comments?
+	$tariffs = false;
+	foreach ($this->new_prices as $price_period)  // any comments? any tariff prices?
+		{
 		if (!empty($price_period['comment']))
 			$comments = true;
+		if (isset($price_period['tariff_1']))
+			$tariffs = true;
+		}
 	echo '<fieldset class="lad-fieldset width-auto" >';
 	echo '<table class="table table-bordered table-condensed table-striped width-auto">';
 	echo '<tr><th colspan="7">'.Text::sprintf('COM_RENTALOTPLUS_PRICES_X_OF_X',$num_shown,$count).'</th></tr>';
 	echo '<tr><th>'.Text::_('COM_RENTALOTPLUS_ARRIVAL').'<th>'.Text::_('COM_RENTALOTPLUS_DEPARTURE').'</th>';
 	echo '<th>'.ucfirst(Text::_('COM_RENTALOTPLUS_NIGHTS')).'<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+	if ($tariffs)
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
 	if ($comments)
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_COMMENT').'</th>';
 	echo '<th></th></tr>';
@@ -241,6 +260,8 @@ function show_preview_prices()
 		$published 	= LARP_admin::published($price_period['published'], 0, false);
    		$discounted = self::discounted($price_period['discountable'], 0, false);
 		echo '<tr><td>'.$date_from.'</td><td>'.$date_to.'</td><td>'.$price_period['nights'].'</td><td>'.$price_period['price'].'</td>';
+		if ($tariffs)
+			echo '<td>'.($price_period['tariff_1'] ?? '').'</td><td>'.($price_period['tariff_2'] ?? '').'</td>';
 		if ($comments)
 			echo '<td>'.$price_period['comment'].'</td>';
 		echo '<td>'.$published.' '.$discounted.'</td></tr>';
@@ -307,11 +328,19 @@ function edit_all()
     echo '<input type="hidden" name="option" value="com_rentalotplus">';
 	echo '<input type="hidden" name="task" value="">';
 	echo '<input type="hidden" name="controller" value="price">';
-    echo '<div class="lad-filterform lad-larger lad-emphasis" style="margin-bottom:15px">';
-	echo '<label for="check_all">'.Text::_('COM_RENTALOTPLUS_CHECK_ALL').'</label>';
+	$tariffs = LARP_Util::tariffs_in_use();				// the tariff prices only if a lead source uses a price tariff
+    echo '<div class="lad-filterform lad-larger lad-emphasis price_set_bar" style="margin-bottom:15px">';
+	echo '<label for="check_all" style="margin-left:0">'.Text::_('COM_RENTALOTPLUS_CHECK_ALL').'</label>';
 	echo '<input type="checkbox" name="check_all" class="form-check-input rpj-check-toggle" data-class=".rpj_all">';
     echo '<label for="new_price" style="margin-left:30px">'.Text::_('COM_RENTALOTPLUS_PRICE_NEW').'</label>';
-    echo ' <input type="text" name="new_price" id="new_price" class="form-control lad-input-inline input-medium ladj-numbers-only">';
+    echo ' <input type="text" name="new_price" id="new_price" class="form-control lad-input-inline input-small ladj-numbers-only">';
+	if ($tariffs)
+		{
+		echo '<label for="new_price1">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</label>';
+		echo ' <input type="text" name="new_price1" id="new_price1" class="form-control lad-input-inline input-small ladj-numbers-only">';
+		echo '<label for="new_price2">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</label>';
+		echo ' <input type="text" name="new_price2" id="new_price2" class="form-control lad-input-inline input-small ladj-numbers-only">';
+		}
     echo ' <button type="button" class="btn btn-info rpj-price-set-checked">'.Text::_('COM_RENTALOTPLUS_SET').'</button> ';
     echo LARP_admin::make_info(Text::_('COM_RENTALOTPLUS_SET_ALL_DESC'));
     echo '</div>';
@@ -327,27 +356,36 @@ function edit_all()
             echo '<div class="lad-filterform lad-larger lad-emphasis" style="margin-top:15px"><label for="'.$checkbox_name.'">'.$row->unit_name.'</label> '.$checkbox.'</div>';
             $current_unit = $row->unit_id;
             }
-        $fieldname = 'price['.$row->id.']';
+// line 1: status, dates and check box - line 2: all the prices of this period
+
 		$published 	= LARP_admin::published($row, 0, false);
    		$discounted = self::discounted($row, 0, false);
-        echo '<div class="price_cell">';
-        echo $published.' '.$discounted.' ';
         $date_from = LARP_Util::format_date($row->date_from, $this->config_data->admin_date_format_input);
         $date_to = LARP_Util::format_date($row->date_to, $this->config_data->admin_date_format_input);
-		echo $date_from.' - '.$date_to.' ';
-echo '<input type="text" name="'.$fieldname.'" id="'.$fieldname.'" value = "'.$row->advertised_price.'">';
-        if (LARP_Util::tariffs_in_use())							// the tariff prices of this period
-            {
-            echo ' <input type="text" name="price1['.$row->id.']" value="'.$row->advertised_price_1.'" size="7" title="'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'">';
-            echo ' <input type="text" name="price2['.$row->id.']" value="'.$row->advertised_price_2.'" size="7" title="'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'">';
-            }
-        $checkbox_name = 'check['.$row->id.']';
 		$checkbox = '<input type="checkbox" name="cb[]" class="form-check-input rpj_all rpj_price '.$unit_class.'" data-dbid="'.$row->id.'">';
-        echo $checkbox;
-        echo '</div>';
+        echo '<div class="price_cell'.($tariffs ? ' price_cell_tariffs' : '').'">';
+        echo '<div class="price_cell_head">'.$published.' '.$discounted.' <span class="price_cell_dates">'.$date_from.' - '.$date_to.'</span>'.$checkbox.'</div>';
+        echo '<div class="price_cell_prices">';
+        echo self::price_input('price['.$row->id.']', $row->advertised_price, Text::_('COM_RENTALOTPLUS_PRICE'));
+        if ($tariffs)
+            {
+            echo self::price_input('price1['.$row->id.']', $row->advertised_price_1 ?? '', Text::_('COM_RENTALOTPLUS_PRICE_LIST_1'));
+            echo self::price_input('price2['.$row->id.']', $row->advertised_price_2 ?? '', Text::_('COM_RENTALOTPLUS_PRICE_LIST_2'));
+            }
+        echo '</div></div>';
         }
 
 	LARP_admin::viewEnd();
+}
+
+//-------------------------------------------------------------------------------
+// One price input with a small label above it, for the edit all page
+//
+static function price_input($name, $value, $label)
+{
+	$name = htmlspecialchars($name);
+	return '<div><label for="'.$name.'">'.$label.'</label>'.
+		'<input type="text" name="'.$name.'" id="'.$name.'" value="'.htmlspecialchars((string) $value).'" class="ladj-numbers-only"></div>';
 }
 
 //-------------------------------------------------------------------------------
@@ -481,6 +519,9 @@ function importconfirm()
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_DEPARTURE').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_UNIT').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+	$with_tariffs = !empty($this->file_data->with_tariffs);
+	if ($with_tariffs)
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
 	echo '<th style="text-align:center">'.Text::_('COM_RENTALOTPLUS_DISCOUNTABLE').'</th>';
 	echo '</tr></thead>';
 		
@@ -499,12 +540,105 @@ function importconfirm()
 		echo '<td>'.LARP_Util::format_date($row[IMPORT_COLUMN_DATE_TO], 15).'</td>';
 		echo '<td>'.$this->unit_list[$row[IMPORT_COLUMN_UNIT]].'</td>';
 		echo '<td>'.$row[IMPORT_COLUMN_PRICE].'</td>';
+		if ($with_tariffs)
+			echo '<td>'.$row[IMPORT_COLUMN_PRICE_1].'</td><td>'.$row[IMPORT_COLUMN_PRICE_2].'</td>';
 		echo '<td style="text-align:center">'.$discountable.'</td>';
 		echo '</tr>';
 		}
 
 	echo '</table></fieldset></form>';
 	LARP_admin::viewEnd();
+}
+
+//-------------------------------------------------------------------------------
+// Price report: the prices of the selected period as seasons, per unit
+// - a new season starts whenever a price changes; days without a price are shown as gaps
+//
+function price_report()
+{
+	LARP_admin::addSubMenu('price');
+	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_PRICE_REPORT'), 'lad.png');
+	ToolbarHelper::cancel('cancel', 'COM_RENTALOTPLUS_BACK');
+	LARP_admin::viewStart();
+
+	$app = Factory::getApplication();
+	$date_format = $this->config_data->admin_date_format_input;
+	$filter_unit = $app->getUserStateFromRequest(LARP_COMPONENT.'.filter_unit','filter_unit',0,'int');
+	$filter_state = $app->getUserStateFromRequest(LARP_COMPONENT.'.filter_state','filter_state','','word');
+	$one_week_ago = LARP_Util::format_date(date('Y-m-d', strtotime('-1 week')), $date_format);
+	$one_year_future = LARP_Util::format_date(date('Y-m-d', strtotime('+1 year')), $date_format);
+	$filter_start_date = LARP_admin::getPersistentFilterState('price_filter_start_date',$one_week_ago,'string');
+	$filter_end_date = LARP_admin::getPersistentFilterState('price_filter_end_date',$one_year_future,'string');
+	$tariffs = LARP_Util::tariffs_in_use();
+	$multiple_units = (count($this->unit_list) > 2);		// the list includes the "All units" option
+
+// the filters: period, unit and status, the same as on the price list
+
+	echo '<form method="get" name="adminForm" id="adminForm" class="lad-filterform">';
+	echo HTMLHelper::_('form.token');
+    echo '<input type="hidden" name="option" value="com_rentalotplus">';
+	echo '<input type="hidden" name="task" id="task" value="price_report">';
+	echo '<input type="hidden" name="controller" value="price">';
+	echo '<div>&nbsp;<div class="lad-filterform-left">';
+    echo '<label>'.Text::_('COM_RENTALOTPLUS_FROM').'</label> '.LARP_date_picker::make_calendar_field($filter_start_date, 'price_filter_start_date', $date_format);
+    echo ' <label>'.Text::_('COM_RENTALOTPLUS_TO').'</label> '.LARP_date_picker::make_calendar_field($filter_end_date, 'price_filter_end_date', $date_format);
+	if ($multiple_units)
+	    echo ' '.LARP_admin::make_list('filter_unit', $filter_unit, $this->unit_list, 'ladj-change-submit');
+	$states = array('' => Text::_('COM_RENTALOTPLUS_ALL_STATUSES'), 'P' => Text::_('JPUBLISHED'), 'U' => Text::_('JUNPUBLISHED'));
+	echo ' '.LARP_admin::make_list('filter_state', $filter_state, $states, 'ladj-change-submit');
+    echo ' <button type="button" class="btn btn-primary ladj-click-submit" data-task="price_report">'.Text::_('COM_RENTALOTPLUS_GO').'</button>';
+	echo '</div></div>';
+	echo '</form>';
+
+// one table per unit
+
+	$colspan = $tariffs ? 6 : 4;
+	foreach ($this->seasons as $unit_id => $unit_result)
+		{
+		echo '<table class="table table-striped table-condensed width-auto rp-price-report" style="margin-top:15px">';
+		echo '<thead>';
+		if ($multiple_units)
+			echo '<tr><th colspan="'.$colspan.'" class="lad-larger">'.htmlspecialchars($unit_result->unit_name).'</th></tr>';
+		echo '<tr>';
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_FROM').'</th>';
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_TO').'</th>';
+		echo '<th class="rp-num">'.ucfirst(Text::_('COM_RENTALOTPLUS_NIGHTS')).'</th>';
+		echo '<th class="rp-num">'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+		if ($tariffs)
+			echo '<th class="rp-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th class="rp-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
+		echo '</tr></thead><tbody>';
+		foreach ($unit_result->seasons as $season)
+			{
+			echo '<tr>';
+			echo '<td>'.LARP_Util::format_date($season->date_from, $date_format).'</td>';
+			echo '<td>'.LARP_Util::format_date($season->date_last, $date_format).'</td>';
+			echo '<td class="rp-num">'.$season->nights.'</td>';
+			if ($season->type == 'gap')
+				echo '<td colspan="'.($colspan - 3).'" class="rp-price-gap">'.Text::_('COM_RENTALOTPLUS_PRICE_GAP').'</td>';
+			else
+				{
+				echo '<td class="rp-num">'.self::report_price($season->price).'</td>';
+				if ($tariffs)
+					echo '<td class="rp-num">'.self::report_price($season->price_1).'</td><td class="rp-num">'.self::report_price($season->price_2).'</td>';
+				}
+			echo '</tr>';
+			}
+		echo '</tbody>';
+		if ($unit_result->gaps > 0)
+			echo '<tfoot><tr><td colspan="'.$colspan.'" class="rp-price-gap">'.Text::sprintf('COM_RENTALOTPLUS_PRICE_GAPS_X', $unit_result->gaps).'</td></tr></tfoot>';
+		echo '</table>';
+		}
+	if (!empty($this->seasons) && $tariffs)
+		echo '<p class="small">'.Text::_('COM_RENTALOTPLUS_PRICE_REPORT_TARIFF_NOTE').'</p>';
+	LARP_admin::viewEnd();
+}
+
+//-------------------------------------------------------------------------------
+// A price of the price report, with two decimals (as in the price list)
+//
+static function report_price($price)
+{
+	return number_format((float) $price, 2, '.', '');
 }
 
 }

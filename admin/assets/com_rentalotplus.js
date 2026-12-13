@@ -263,25 +263,48 @@ function rp_check_toggle()
 
 // ------------------------------------------------------------------------------------
 // Edit all prices page ...
-// - Check the new price and propagate it to all price fields that have their checkbox checked
+// - Check the new prices (standard, tariff 1, tariff 2) and propagate them to all price fields that have their checkbox checked
+// - an empty new price field leaves that price unchanged
 //
 function rp_price_set_checked()
 {
-    var new_price = jQuery('#new_price').val();
-    if (!jQuery.isNumeric(new_price))
+    var fields = [['#new_price', 'price'], ['#new_price1', 'price1'], ['#new_price2', 'price2']];
+    var values = [];
+    var ok = true;
+    for (var f = 0; f < fields.length; f++)
+        {
+        var field = jQuery(fields[f][0]);
+        if (field.length == 0)
+            continue;
+        var value = String(field.val()).trim().replace(',', '.');
+        field.css({backgroundColor:''});
+        if (value === '')
+            continue;
+        if (!jQuery.isNumeric(value))
+            {
+            field.css({backgroundColor:'#f5adad'});
+            ok = false;
+            continue;
+            }
+        values.push([fields[f][1], value]);
+        }
+    if (!ok)
+        return;
+    if (values.length == 0)
         {
         jQuery('#new_price').css({backgroundColor:'#f5adad'});
         return;
         }
-    jQuery('#new_price').css({backgroundColor:'white'});
     var checkboxes = jQuery('.rpj_price:checkbox:checked');
-    var db_id = 0;
-    var input_id = 0;
     for (var i = 0; i < checkboxes.length; i++)
         {
-        db_id = jQuery(checkboxes[i]).attr('data-dbid');
-        input_id = 'price['+db_id+']';
-        document.getElementById(input_id).value = new_price;
+        var db_id = jQuery(checkboxes[i]).attr('data-dbid');
+        for (var v = 0; v < values.length; v++)
+            {
+            var input = document.getElementById(values[v][0]+'['+db_id+']');
+            if (input)
+                input.value = values[v][1];
+            }
         }
     return true;
 }

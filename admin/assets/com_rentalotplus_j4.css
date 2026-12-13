@@ -107,9 +107,19 @@ select.form-control {background-color:black}
 /* Rentalot Plus Specific */
 
 .rp-booking-payment-table .switcher {width:9rem}
-.price_cell           {display:inline-block; width:360px; background-color:#fbfbfb; border:1px solid lightgray; border-radius:4px; margin:3px; padding:5px}
-.price_cell input[type="text"] {border:1px solid lightgray;width:95px;margin:0 2px}
+.price_cell           {display:inline-block; vertical-align:top; width:250px; background-color:#fbfbfb; border:1px solid lightgray; border-radius:4px; margin:3px; padding:5px 8px}
+.price_cell.price_cell_tariffs {width:330px}
+.price_cell_head      {display:flex; align-items:center; gap:4px; margin-bottom:4px}
+.price_cell_head .price_cell_dates {flex:1; white-space:nowrap}
+.price_cell_prices    {display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px}
+.price_cell_prices label {display:block; margin:0; font-size:0.75rem; color:#6c757d; white-space:nowrap}
+.price_cell input[type="text"] {border:1px solid lightgray; width:100%; margin:0; padding:1px 4px}
 .price_cell input[type="checkbox"] { margin: 0 0 0 4px !important}
+.price_set_bar label  {margin:0 4px 0 20px}
+.rp-price-report td.rp-price-gap {color:#cc0606; font-weight:bold}
+.rp-price-report td, .rp-price-report th {white-space:nowrap}
+.rp-price-report .rp-num {text-align:right}
+@media print {.price_cell, .rp-price-report {break-inside:avoid}}
 .rp_attrib_cell       {display:inline-block;vertical-align:bottom;width:190px;border:1px solid gray;margin:1px;padding:5px;word-wrap:break-word;word-break:break-word}
 .rp_attrib_cell img   {float:left; border:none; margin:0 5px 0 0}
 .rp_log_entry         {border:1px solid lightgray;padding:5px;background-color:white}
