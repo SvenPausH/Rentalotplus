@@ -103,6 +103,14 @@
         <field name="admin_email_language" type="language" client="administrator" default="en-GB" label="COM_RENTALOTPLUS_ADMIN_EMAIL_LANG" />
    	</fieldset>
     
+	<fieldset name="cal_cache" label="COM_RENTALOTPLUS_CAL_CACHE" class="lad-fieldset lad-border lad-half">
+        <field name="cal_cache" type="list" default="0" label="COM_RENTALOTPLUS_CAL_CACHE_ON" description="COM_RENTALOTPLUS_CAL_CACHE_ON_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="_cal_cache_status" type="ladcalcache" label="COM_RENTALOTPLUS_CAL_CACHE_STATUS" />
+	</fieldset>
+
    	<fieldset name="translatables" label="" class="">
 		<field name="xx_XX_front_unit_name" type="text" label="COM_RENTALOTPLUS_FRONT_UNIT_NAME" default="" />
 		<field name="xx_XX_front_extras_name" type="text" label="COM_RENTALOTPLUS_FRONT_EXTRA_NAME" default="" />

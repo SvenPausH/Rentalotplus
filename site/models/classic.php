@@ -38,13 +38,15 @@ function getData($unit_id, $date_from, $date_to, $date_format, $week_number_opti
 	$this->setDbLanguage();
 
 // get prices and availability
-// v4.15: added unit_id to outer query to improve performance
-// The schedule is read from the cache table that rentalot_plus_sp_refresh_cal() fills (see install.php): the query behind it is slow.
-	$query = "SELECT * FROM `#__rentalot_plus_cal` order by date_from ";
-	$rows = $this->ladb_loadObjectList($query);
+// - with the calendar acceleration on, from the cache table that rentalot_plus_sp_refresh_cal() fills, otherwise directly
+//   (see admin/helpers/cal_cache_helper.php)
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/cal_cache_helper.php';
+	$query = '';
+	$error = '';
+	$rows = LARP_cal_cache::get_rows($unit_id, $date_from, $date_to, $date_format_string, $week_number_option, $currency_rate, $day_offset, $error, $query);
 	if ($rows === false)
 		{
-        LARP_trace::trace("Database error loading classic availability: ".$this->ladb_error_text."\n - Query: ".$query);
+        LARP_trace::trace("Database error loading classic availability: ".$error."\n - Query: ".$query);
 		$ret = false;
 		return $ret;
 		}

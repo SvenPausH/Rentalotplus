@@ -553,6 +553,55 @@ function check_general()
 
 	if (!LARP_Util::is_email($this->_data->email_cc))
 		$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID_EMAIL_ADDRESS').': '.Text::_('COM_RENTALOTPLUS_CONFIG_EMAIL_CC');	      
+
+	if (empty($this->errors))
+		$this->switch_calendar_cache();
+}
+
+// ------------------------------------------------------------------------------------
+// Switch the calendar acceleration on or off (option cal_cache)
+// - switching on first checks whether the database server allows it (procedure, first rebuild);
+//   if not, the option stays off and a warning says why, the other settings are saved anyway
+//
+function switch_calendar_cache()
+{
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/cal_cache_helper.php';
+	$want = (isset($this->_data->cal_cache) && ($this->_data->cal_cache == '1'));
+	$this->_data->cal_cache = $want ? '1' : '0';
+	$is_on = LARP_cal_cache::enabled();
+
+	if (!$want)
+		{
+		if ($is_on)
+			{
+			LARP_cal_cache::disable();
+			$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_CAL_CACHE_DISABLED'));
+			}
+		return;
+		}
+
+	if ($is_on && (LARP_cal_cache::routine_exists() !== false))
+		return;                                                     // already on, nothing to do
+
+	$error = '';
+	$notes = array();
+	if (LARP_cal_cache::enable($error, $notes))
+		{
+		$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_CAL_CACHE_ENABLED'));
+		if (in_array('no_event', $notes))
+			$this->warnings[] = Text::_('COM_RENTALOTPLUS_CAL_CACHE_NO_EVENT');
+		if (in_array('event_scheduler_off', $notes))
+			$this->warnings[] = Text::_('COM_RENTALOTPLUS_CAL_CACHE_EVENT_SCHEDULER_OFF');
+		return;
+		}
+
+	LARP_trace::trace("Calendar acceleration cannot be switched on: ".$error);
+	LARP_cal_cache::disable();
+	$this->_data->cal_cache = '0';
+	$message = Text::sprintf('COM_RENTALOTPLUS_CAL_CACHE_NOT_POSSIBLE', htmlspecialchars($error, ENT_QUOTES));
+	if (stripos($error, 'denied') !== false)
+		$message .= '<br>'.Text::_('COM_RENTALOTPLUS_CAL_CACHE_NO_RIGHTS');
+	$this->warnings[] = $message;
 }
 
 // ------------------------------------------------------------------------------------

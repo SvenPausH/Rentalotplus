@@ -158,6 +158,59 @@ function email_test()
     $this->setRedirect(LARP_COMPONENT_LINK.'&controller=config&function=edit_form&form_name=config_general',$return_message);
 }
 
+//-------------------------------------------------------------------------------
+// Speed test of the calendar query without and with the cache table (Konfiguration > Allgemein)
+//
+function calendar_speedtest()
+{
+	$this->checkToken();
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/cal_cache_helper.php';
+	$date_format = (int) LARP_Util::get_config_value('date_format');
+	if ($date_format < 1)
+		$date_format = 1;
+	$result = LARP_cal_cache::speedtest(constant("LARP_DATE_FORMAT_".$date_format));
+
+	if (isset($result->error))
+		{
+		$this->app->enqueueMessage(htmlspecialchars($result->error, ENT_QUOTES), 'error');
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=config&function=edit_form&form_name=config_general');
+		return;
+		}
+	if (empty($result->units))
+		{
+		$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST_NO_UNITS'), 'notice');
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=config&function=edit_form&form_name=config_general');
+		return;
+		}
+
+// Joomla shows messages with a restricted set of HTML tags (no tables), so one line per unit
+
+	$ms = function ($value) { return ($value === null) ? '-' : number_format($value, 1, ',', '.').' ms'; };
+	$lines = array('<strong>'.Text::_('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST').'</strong>');
+	foreach ($result->units as $line)
+		{
+		$name = htmlspecialchars($line->unit_name, ENT_QUOTES);
+		if (($line->ms_direct === null) || ($result->enabled && ($line->ms_cache === null)))
+			$lines[] = $name.': '.Text::_('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST_FAILED');
+		elseif (!$result->enabled)
+			$lines[] = Text::sprintf('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST_LINE_OFF', $name, $ms($line->ms_direct), $line->rows_direct);
+		elseif ($line->ms_cache < $line->ms_direct)
+			{
+			$factor = ($line->ms_cache > 0) ? number_format($line->ms_direct / $line->ms_cache, 0, ',', '.') : '-';
+			$lines[] = Text::sprintf('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST_LINE', $name, $ms($line->ms_direct), $ms($line->ms_cache), $factor, $line->rows_direct);
+			}
+		else
+			$lines[] = Text::sprintf('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST_LINE_SLOW', $name, $ms($line->ms_direct), $ms($line->ms_cache), $line->rows_direct);
+		if ($result->enabled && ($line->rows_cache !== null) && ($line->rows_cache != $line->rows_direct))
+			$lines[] = Text::sprintf('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST_DIFF', $line->rows_cache, $line->rows_direct);
+		}
+	if (!$result->enabled)
+		$lines[] = Text::_('COM_RENTALOTPLUS_CAL_CACHE_SPEEDTEST_OFF');
+	$html = implode('<br>', $lines);
+	$this->app->enqueueMessage($html, 'message');
+	$this->setRedirect(LARP_COMPONENT_LINK.'&controller=config&function=edit_form&form_name=config_general');
+}
+
 //--------------------------------------------------------
 // Multi-purpose Cancel option
 //
