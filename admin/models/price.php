@@ -526,7 +526,7 @@ function get_seasons($config_data, $unit_list)
 		{
 		if ($unit_id == 0)
 			continue;
-		$query = "SELECT date_format(`date_from`,'%Y-%m-%d') AS `date_from`, date_format(`date_to`,'%Y-%m-%d') AS `date_to`, `advertised_price`".
+		$query = "SELECT date_format(`date_from`,'%Y-%m-%d') AS `date_from`, date_format(`date_to`,'%Y-%m-%d') AS `date_to`, `advertised_price`, `comment`".
 			($tariffs ? ", `advertised_price_1`, `advertised_price_2`" : "").
 			" FROM `#__rentalot_plus_prices` WHERE `unit_id` = ".$this->_db->Quote($unit_id).
 			" AND `date_to` > ".$this->_db->Quote($filters->date_from)." AND `date_from` < ".$this->_db->Quote($period_end);
@@ -563,13 +563,14 @@ function get_seasons($config_data, $unit_list)
 			$price   = round((float) $row->advertised_price, 2);
 			$price_1 = $tariffs ? round((float) $row->advertised_price_1, 2) : 0;
 			$price_2 = $tariffs ? round((float) $row->advertised_price_2, 2) : 0;
-			if (($season !== null) && ($season->price == $price) && ($season->price_1 == $price_1) && ($season->price_2 == $price_2))
-				self::extend_season($season, $end);		// same prices: the season goes on
+			$comment = trim((string) $row->comment);
+			if (($season !== null) && ($season->date_end == $start) && ($season->price == $price) && ($season->price_1 == $price_1) && ($season->price_2 == $price_2) && ($season->comment === $comment))
+				self::extend_season($season, $end);		// same prices and comment: the season goes on
 			else
 				{
 				if ($season !== null)
 					$seasons[] = $season;
-				$season = self::make_season('price', $start, $end, $price, $price_1, $price_2);
+				$season = self::make_season('price', $start, $end, $price, $price_1, $price_2, $comment);
 				}
 			$cursor = $end;
 			}
@@ -593,7 +594,7 @@ function get_seasons($config_data, $unit_list)
 //-------------------------------------------------------------------------------
 // A season or a gap from $start (first night) to $end (exclusive, = departure date)
 //
-static function make_season($type, $start, $end, $price = 0, $price_1 = 0, $price_2 = 0)
+static function make_season($type, $start, $end, $price = 0, $price_1 = 0, $price_2 = 0, $comment = '')
 {
 	$season = new stdClass();
 	$season->type = $type;
@@ -601,6 +602,7 @@ static function make_season($type, $start, $end, $price = 0, $price_1 = 0, $pric
 	$season->price = $price;
 	$season->price_1 = $price_1;
 	$season->price_2 = $price_2;
+	$season->comment = $comment;
 	self::extend_season($season, $end);
 	return $season;
 }
@@ -712,7 +714,7 @@ function getAll($config_data)
 	$query_count = "SELECT count(*) ";
 	$query_cols  = "SELECT P.`id`, P.`unit_id`, date_format(P.`date_from`,'%Y-%m-%d') AS date_from,
 					date_format(P.`date_to`,'%Y-%m-%d') AS date_to,
-P.`published`, P.`advertised_price`, P.`discountable`, U.`unit_name` ".(LARP_Util::tariffs_in_use() ? ", P.`advertised_price_1`, P.`advertised_price_2` " : "");
+P.`published`, P.`advertised_price`, P.`discountable`, P.`comment`, U.`unit_name` ".(LARP_Util::tariffs_in_use() ? ", P.`advertised_price_1`, P.`advertised_price_2` " : "");
 	$query_from  = "FROM `#__rentalot_plus_prices` AS P, `#__rentalot_plus_units` AS U ";
 	$query_where = $this->make_filters($config_data);
 	$query_order = " ORDER BY U.`id`, P.`date_from`";
@@ -746,6 +748,7 @@ function save_all()
     LARP_trace::trace("price model save_all()");
 	$jinput = Factory::getApplication()->input;
 	$prices = $jinput->get( 'price', array(), 'ARRAY' );
+	$comments = $jinput->get( 'comment', array(), 'ARRAY' );
     LARP_trace::trace("got prices: ".print_r($prices,true));
     
 // validate all the prices before we save any, and quit on the first error
@@ -778,6 +781,8 @@ function save_all()
 		$set = "`advertised_price` = ".$this->_db->Quote($price);
         if ($tariffs && isset($prices_1[$id]) && isset($prices_2[$id]))
             $set .= ", `advertised_price_1` = ".$this->_db->Quote($prices_1[$id]).", `advertised_price_2` = ".$this->_db->Quote($prices_2[$id]);
+        if (isset($comments[$id]))
+            $set .= ", `comment` = ".$this->_db->Quote(mb_substr(trim((string) $comments[$id]), 0, 255));
 		$result = $this->ladb_execute("UPDATE `#__rentalot_plus_prices` SET ".$set." WHERE `id` = ".$this->_db->Quote($id));
         $count ++;
         }

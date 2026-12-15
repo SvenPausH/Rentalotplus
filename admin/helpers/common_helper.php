@@ -367,6 +367,7 @@ static function parse_date($date, $date_format)
 {
 	if ($date == '')
 		return '';
+	$date = self::pad_date($date, $date_format);		// 1.1.2028 -> 01.01.2028
 	switch ($date_format)
 		{
 		case 7: return '20'.substr($date,6,2).'-'.substr($date,3,2).'-'.substr($date,0,2);
@@ -381,6 +382,29 @@ static function parse_date($date, $date_format)
 			return substr($date,6,4).'-'.substr($date,0,2).'-'.substr($date,3,2);
 		default: return '';
 		}
+}
+
+//-------------------------------------------------------------------------------
+// Add the missing leading zeros to a typed date, e.g. 1.1.2028 -> 01.01.2028 or 2028-1-1 -> 2028-01-01
+// - a 2 digit year in a format with a 4 digit year gets "20" in front (1.1.28 -> 01.01.2028)
+// - anything that doesn't have exactly three numbers is returned unchanged, so it still fails validation
+//
+static function pad_date($date, $date_format)
+{
+	$date = trim($date);
+	if (!preg_match('/^(\d{1,4})(\D)(\d{1,2})\2(\d{1,4})$/', $date, $m))
+		return $date;
+	$sep = $m[2];
+	if ($date_format == 10)								// yyyy-mm-dd
+		return str_pad($m[1], 4, '20', STR_PAD_LEFT).$sep.str_pad($m[3], 2, '0', STR_PAD_LEFT).$sep.str_pad($m[4], 2, '0', STR_PAD_LEFT);
+	if (strlen($m[1]) > 2)								// first part must be day or month
+		return $date;
+	$year = $m[4];
+	if (($date_format == 7) || ($date_format == 8))		// 2 digit year
+		$year = (strlen($year) == 4) ? substr($year, 2, 2) : str_pad($year, 2, '0', STR_PAD_LEFT);
+	elseif (strlen($year) <= 2)							// 4 digit year
+		$year = '20'.str_pad($year, 2, '0', STR_PAD_LEFT);
+	return str_pad($m[1], 2, '0', STR_PAD_LEFT).$sep.str_pad($m[3], 2, '0', STR_PAD_LEFT).$sep.$year;
 }
 
 //-------------------------------------------------------------------------------

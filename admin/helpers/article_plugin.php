@@ -184,6 +184,10 @@ function article_plugin(&$plugin_object, $joomla_context, &$article, &$article_p
 				$html = $this->display_classic();
 				break;
 			
+			case 'prices':
+				$html = $this->display_prices();
+				break;
+			
 			case 'daily':
 				$html = $this->display_daily();
 				break;
@@ -436,6 +440,43 @@ function display_classic()
 		require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/view_classic_helper.php';
 		$html .= LARP_classic_view::draw_classic_table($items, $this->config_data, $this->current_currency_row, $unit_id);
 		}
+	return $html;
+}
+
+// -------------------------------------------------------------------------------
+// Display the season price table
+//
+function display_prices()
+{
+	$unit_id = $this->resolved_params->unit_id;
+	$html = '';
+	if ($this->resolved_params->show_selectors)
+		{
+		if (empty($unit_id))
+			$unit_list = $this->unit_list;
+		else
+			$unit_list = array();
+		$html =  LARP_view::draw_selectors($unit_list, $this->currency_list, $this->config_data->front_unit_name);
+		$html .= '<div class="rp_after_selectors"></div>';
+		}
+	if (empty($unit_id))
+		$unit_id = $this->context['unit_id'];
+	LARP_trace::trace("Plugin drawing prices view for unit $unit_id, extras [".implode(',', $this->resolved_params->extra_ids)."]");
+
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/view_prices_helper.php';
+	$extra_names = array();
+	$rows = LARP_prices_view::get_rows($unit_id,
+					$this->resolved_params->date_from,
+					$this->resolved_params->date_to,
+					$this->current_currency_row->customer_rate,
+					$this->resolved_params->extra_ids,
+					$extra_names);
+	if (is_string($rows))
+		return "<strong>{rentalot_plus: ".$rows."}</strong>";
+	if (empty($rows))
+		return $html.Text::_('COM_RENTALOTPLUS_NO_PRICE_UNIT');
+
+	$html .= LARP_prices_view::draw_table($rows, $this->config_data, $this->current_currency_row, $extra_names);
 	return $html;
 }
 
@@ -1031,7 +1072,8 @@ function resolve_params($match1)
 		array('name' => 'enquiry_link',   'default' => 'config',        'bool' => true),
 		array('name' => 'book_link',      'default' => 'config',        'bool' => true),
 		array('name' => 'enquiry_button', 'default' => 'config',        'bool' => true),
-		array('name' => 'book_button',    'default' => 'config',        'bool' => true));
+		array('name' => 'book_button',    'default' => 'config',        'bool' => true),
+		array('name' => 'extra_id',       'default' => '',              'bool' => false));		// view=prices: extras included in the price, e.g. 5 or 5+7
 
 // $match1 contains the unparsed call parameters for this instance, e.g:
 //	  view=block  unit_id=2  date_from="Y"  date_to='y'  heading=No
@@ -1122,6 +1164,15 @@ function resolve_params($match1)
 
 	if (($params->max_months != 'config') && !LARP_Util::is_posint($params->max_months, false))
 		return Text::_('COM_RENTALOTPLUS_INVALID').' max_months='.$params->max_months;
+
+	$params->extra_ids = array();
+	if ($params->extra_id !== '')
+		foreach (explode('+', $params->extra_id) as $extra_id)
+			{
+			if (!LARP_Util::is_posint($extra_id, false, 1))
+				return Text::_('COM_RENTALOTPLUS_INVALID').' extra_id='.$params->extra_id;
+			$params->extra_ids[] = (int) $extra_id;
+			}
 
 	if (LARP_trace::tracing())
 		LARP_trace::trace("Resolved Plugin Parameters: ".print_r($params,true));

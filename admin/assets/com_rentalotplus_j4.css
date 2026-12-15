@@ -115,6 +115,8 @@ select.form-control {background-color:black}
 .price_cell_prices label {display:block; margin:0; font-size:0.75rem; color:#6c757d; white-space:nowrap}
 .price_cell input[type="text"] {border:1px solid lightgray; width:100%; margin:0; padding:1px 4px}
 .price_cell input[type="checkbox"] { margin: 0 0 0 4px !important}
+.price_cell_comment   {margin-top:4px}
+.price_cell_comment label {display:block; margin:0; font-size:0.75rem; color:#6c757d}
 .price_set_bar label  {margin:0 4px 0 20px}
 .rp-price-report td.rp-price-gap {color:#cc0606; font-weight:bold}
 .rp-price-report td, .rp-price-report th {white-space:nowrap}
