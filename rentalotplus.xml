@@ -67,6 +67,7 @@
 		<folder>helpers</folder>
 		<folder>assets</folder>
     	<folder>language</folder>
+		<folder>sql</folder>
 	</files>
 	
 </administration>
