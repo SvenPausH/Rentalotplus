@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function()
 jQuery(document).ready(function() {
     jQuery('.ladj-change-submit').on('change', lad_submit); 
     jQuery('.ladj-click-submit').on('click', lad_submit); 
+    jQuery('form.lad-filterform').on('keydown', 'input[type="text"], input[type="search"]', lad_filter_enter);
     jQuery('.ladj-check-all').on('click', function() {Joomla.checkAll(this)}); 
     jQuery('.ladj-list-task').on('click', lad_list_task); 
     jQuery('.ladj-copy-to-clipboard').on('click', lad_copy_to_clipboard);     
@@ -40,6 +41,25 @@ jQuery('.rpj-price-set-checked').on('click', rp_price_set_checked);
         }
     rp_init_date_pickers();
 });
+
+//-------------------------------------------------------------------------------------
+// Enter in a text field of a filter form (e.g. the booking search) does the same as the "Go" button
+// - the buttons are type="button", so the browser does not submit the form by itself
+// - forms without a "Go" button are left alone
+//
+function lad_filter_enter(e)
+{
+    if ((e.key !== 'Enter') || e.isComposing)
+        return;
+    var go = jQuery(this.form).find('button.ladj-click-submit').filter(function() {
+        return jQuery(this).attr('data-task') !== 'reset_search';
+        }).first();
+    if (go.length == 0)
+        return;
+    e.preventDefault();
+    jQuery(this).datepicker && jQuery(this).hasClass('hasDatepicker') && jQuery(this).datepicker('hide');
+    go.trigger('click');
+}
 
 function lad_submit(e)
 {
@@ -290,6 +310,9 @@ function rp_price_set_checked()
         }
     if (!ok)
         return;
+    var comment = jQuery('#new_comment');                // the comment is text, an empty field leaves it unchanged
+    if ((comment.length != 0) && (String(comment.val()).trim() !== ''))
+        values.push(['comment', String(comment.val()).trim()]);
     if (values.length == 0)
         {
         jQuery('#new_price').css({backgroundColor:'#f5adad'});

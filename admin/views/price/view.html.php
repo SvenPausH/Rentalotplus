@@ -341,6 +341,8 @@ function edit_all()
 		echo '<label for="new_price2">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</label>';
 		echo ' <input type="text" name="new_price2" id="new_price2" class="form-control lad-input-inline input-small ladj-numbers-only">';
 		}
+    echo '<label for="new_comment">'.Text::_('COM_RENTALOTPLUS_COMMENT').'</label>';
+    echo ' <input type="text" name="new_comment" id="new_comment" maxlength="255" class="form-control lad-input-inline input-medium">';
     echo ' <button type="button" class="btn btn-info rpj-price-set-checked">'.Text::_('COM_RENTALOTPLUS_SET').'</button> ';
     echo LARP_admin::make_info(Text::_('COM_RENTALOTPLUS_SET_ALL_DESC'));
     echo '</div>';
@@ -372,7 +374,11 @@ function edit_all()
             echo self::price_input('price1['.$row->id.']', $row->advertised_price_1 ?? '', Text::_('COM_RENTALOTPLUS_PRICE_LIST_1'));
             echo self::price_input('price2['.$row->id.']', $row->advertised_price_2 ?? '', Text::_('COM_RENTALOTPLUS_PRICE_LIST_2'));
             }
-        echo '</div></div>';
+        echo '</div>';
+        $comment_name = 'comment['.$row->id.']';
+        echo '<div class="price_cell_comment"><label for="'.$comment_name.'">'.Text::_('COM_RENTALOTPLUS_COMMENT').'</label>'.
+            '<input type="text" name="'.$comment_name.'" id="'.$comment_name.'" maxlength="255" value="'.htmlspecialchars((string) ($row->comment ?? '')).'"></div>';
+        echo '</div>';
         }
 
 	LARP_admin::viewEnd();
@@ -552,7 +558,7 @@ function importconfirm()
 
 //-------------------------------------------------------------------------------
 // Price report: the prices of the selected period as seasons, per unit
-// - a new season starts whenever a price changes; days without a price are shown as gaps
+// - a new season starts whenever a price or the comment changes; days without a price are shown as gaps
 //
 function price_report()
 {
@@ -592,7 +598,7 @@ function price_report()
 
 // one table per unit
 
-	$colspan = $tariffs ? 6 : 4;
+	$colspan = $tariffs ? 7 : 5;
 	foreach ($this->seasons as $unit_id => $unit_result)
 		{
 		echo '<table class="table table-striped table-condensed width-auto rp-price-report" style="margin-top:15px">';
@@ -606,6 +612,7 @@ function price_report()
 		echo '<th class="rp-num">'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
 		if ($tariffs)
 			echo '<th class="rp-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th class="rp-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_COMMENT').'</th>';
 		echo '</tr></thead><tbody>';
 		foreach ($unit_result->seasons as $season)
 			{
@@ -614,12 +621,13 @@ function price_report()
 			echo '<td>'.LARP_Util::format_date($season->date_last, $date_format).'</td>';
 			echo '<td class="rp-num">'.$season->nights.'</td>';
 			if ($season->type == 'gap')
-				echo '<td colspan="'.($colspan - 3).'" class="rp-price-gap">'.Text::_('COM_RENTALOTPLUS_PRICE_GAP').'</td>';
+				echo '<td colspan="'.($colspan - 4).'" class="rp-price-gap">'.Text::_('COM_RENTALOTPLUS_PRICE_GAP').'</td><td></td>';
 			else
 				{
 				echo '<td class="rp-num">'.self::report_price($season->price).'</td>';
 				if ($tariffs)
 					echo '<td class="rp-num">'.self::report_price($season->price_1).'</td><td class="rp-num">'.self::report_price($season->price_2).'</td>';
+				echo '<td>'.htmlspecialchars($season->comment).'</td>';
 				}
 			echo '</tr>';
 			}

@@ -203,6 +203,7 @@ function save_all()
     	$prices = $this->input->get( 'price', array(), 'ARRAY' );
 $prices_1 = $this->input->get( 'price1', array(), 'ARRAY' );
         $prices_2 = $this->input->get( 'price2', array(), 'ARRAY' );
+        $comments = $this->input->get( 'comment', array(), 'ARRAY' );
         foreach ($price_list as $row)
             {
             $row->advertised_price = $prices[$row->id];
@@ -210,6 +211,8 @@ $prices_1 = $this->input->get( 'price1', array(), 'ARRAY' );
                 $row->advertised_price_1 = $prices_1[$row->id];
             if (isset($prices_2[$row->id]))
                 $row->advertised_price_2 = $prices_2[$row->id];
+            if (isset($comments[$row->id]))
+                $row->comment = $comments[$row->id];
             }
         $view = $this->getView('price', 'html');
         $view->price_list = $price_list;

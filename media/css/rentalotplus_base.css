@@ -216,6 +216,11 @@ span.rpc_enq_icon:before {font-family:'lad-icons';content:"\f003";font-size:1.25
 span.rpc_enq_icon:hover:before {color:#E53935}
 span.rpc-xs-date-to {display:none}
 .rpc_comment {display:block;font-size:.833em;color:#E53935}
+.rpp_table td.rpp_name {text-align:left}
+.rpp_table td.rpp_from {text-align:right;padding-right:2px}
+.rpp_table td.rpp_dash {padding:0 2px}
+.rpp_table td.rpp_to {text-align:left;padding-left:2px}
+.rpp_table td.rpp_price {text-align:right;white-space:nowrap}
 
 @media screen and (max-width:750px) {
 	.rpc_table    {font-size:.875em}

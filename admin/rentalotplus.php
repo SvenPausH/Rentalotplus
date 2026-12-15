@@ -34,7 +34,7 @@ $document = Factory::getDocument();
 $document->addStyleSheet(LARP_ADMIN_ASSETS_URL.'com_rentalotplus_j4.css?'.filemtime(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/assets/com_rentalotplus_j4.css'));
 
 HTMLHelper::_('jquery.framework');
-$document->addScript(LARP_ADMIN_ASSETS_URL.'com_rentalotplus.js?v=2101');
+$document->addScript(LARP_ADMIN_ASSETS_URL.'com_rentalotplus.js?'.filemtime(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/assets/com_rentalotplus.js'));	// new version after every change, like the css
 $document->addScriptOptions('rp_base', Uri::root(true));
 
 // if we have the time_zone setting, set it 
