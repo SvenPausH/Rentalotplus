@@ -1,5 +1,6 @@
 -- Rentalotplus Cache-Tabelle für optimierte Kalenderabfragen
--- Wird alle 60 Minuten durch Stored Procedure aktualisiert
+-- Wird nur genutzt, wenn die Kalender-Beschleunigung eingeschaltet ist (Konfiguration > Allgemein);
+-- dann füllt sie die Stored Procedure rentalot_plus_sp_refresh_cal (siehe admin/helpers/cal_cache_helper.php)
 
 CREATE TABLE IF NOT EXISTS `#__rentalot_plus_cal` (
   `date_from` DATE DEFAULT NULL COMMENT 'Anreisedatum',
@@ -17,5 +18,3 @@ CREATE TABLE IF NOT EXISTS `#__rentalot_plus_cal` (
   INDEX idx_state (state)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Cache-Tabelle für Kalenderansicht';
 
--- Initiales Befüllen der Tabelle
--- (Wird durch Stored Procedure bei Installation ausgeführt)

@@ -1,12 +1,6 @@
 -- Rentalotplus Deinstallation
--- Entfernt alle benutzerdefinierten Datenbankobjekte
+-- Entfernt die Zwischentabelle des Kalenders.
+-- Prozedur und Event (Kalender-Beschleunigung) entfernt install.php, weil nicht jeder Anbieter
+-- dafür Rechte vergibt und ein Fehler hier die Deinstallation abbrechen würde.
 
--- Cache-Tabelle löschen
 DROP TABLE IF EXISTS `#__rentalot_plus_cal`;
-
--- Event löschen (wird auch in install.php gemacht, aber zur Sicherheit)
-DROP EVENT IF EXISTS `rentalot_plus_evt_refresh_cal`;
-
--- Stored Procedure löschen
-DROP PROCEDURE IF EXISTS `rentalot_plus_sp_refresh_cal`;
-

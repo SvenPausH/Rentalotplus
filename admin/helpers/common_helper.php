@@ -678,19 +678,13 @@ static function full_name($salutation, $forenames, $surname, $num_forenames=1)
 }
 
 //-------------------------------------------------------------------------------
-// Rebuild the cache table of the schedule (rentalot_plus_cal) now, instead of waiting for the hourly MySQL event.
+// Rebuild the cache table of the schedule (rentalot_plus_cal) now, if the calendar acceleration is switched on.
 // The procedure builds a new table and swaps it in, so the schedule is never empty. Errors are only traced.
 //
 static function refresh_calendar_cache()
 {
-	try
-		{
-		Factory::getDbo()->setQuery("CALL rentalot_plus_sp_refresh_cal()")->execute();
-		}
-	catch (\Throwable $e)
-		{
-		LARP_trace::trace("Calendar cache refresh failed: ".$e->getMessage());
-		}
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/cal_cache_helper.php';
+	LARP_cal_cache::refresh();
 }
 
 //-------------------------------------------------------------------------------
