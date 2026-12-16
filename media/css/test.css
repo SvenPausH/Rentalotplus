@@ -1,0 +1,1432 @@
+/* Rentalot Plus modern front end base CSS file, version 21.03.02 */
+/* ============================================================
+   RENTALOT PLUS - MODERNES DESIGN FÜR RESIDENZ AM SEE
+   Version: 1.0
+   Erstellt: 2025
+   
+   Diese Datei ergänzt/ersetzt das Standard-Design von 
+   Rentalot Plus mit einem modernen, zeitgemäßen Look.
+   
+   Verwendung:
+   1. Als separate CSS-Datei laden ODER
+   2. Inhalt in rentalotplus_defaultRAS.css einfügen
+   ============================================================ */
+
+/* ============================================================
+   1. CSS VARIABLEN - Zentrale Farbpalette
+   ============================================================ */
+
+:root {
+  /* Hauptfarben */
+  --rp-primary: #2d80b7;
+  --rp-primary-hover: #3a95da;
+  --rp-primary-light: #e3f2fd;
+  
+  /* Status-Farben */
+  --rp-success: #4caf50;
+  --rp-success-hover: #66bb6a;
+  --rp-warning: #ff9800;
+  --rp-error: #f44336;
+  --rp-error-light: #ffebee;
+  
+  /* Kalender-Status */
+  --rp-available: #81c784;
+  --rp-booked: #e57373;
+  --rp-provisional: #ffb74d;
+  
+  /* Neutrale Farben */
+  --rp-bg-light: #f8f9fa;
+  --rp-bg-medium: #f1f3f5;
+  --rp-bg-white: #ffffff;
+  --rp-border: #e0e0e0;
+  --rp-border-dark: #bdbdbd;
+  
+  /* Text-Farben */
+  --rp-text-primary: #212529;
+  --rp-text-secondary: #6c757d;
+  --rp-text-light: #ffffff;
+  
+  /* Effekte */
+  --rp-shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+  --rp-shadow-md: 0 2px 8px rgba(0,0,0,0.1);
+  --rp-shadow-lg: 0 4px 16px rgba(0,0,0,0.15);
+  --rp-shadow-primary: 0 2px 4px rgba(45, 128, 183, 0.3);
+  --rp-shadow-primary-hover: 0 4px 12px rgba(45, 128, 183, 0.4);
+  
+  /* Border Radius */
+  --rp-radius-sm: 4px;
+  --rp-radius-md: 8px;
+  --rp-radius-lg: 12px;
+  --rp-radius-full: 50px;
+  
+  /* Transitions */
+  --rp-transition-fast: 0.2s ease;
+  --rp-transition-normal: 0.3s ease;
+  --rp-transition-slow: 0.5s ease;
+}
+
+/* ============================================================
+   2. BASIS STYLES & RESET
+   ============================================================ */
+
+/* Bessere Box-Sizing für alle Elemente */
+.rp_form_wrapper *,
+.rp_form_wrapper *:after,
+.rp_form_wrapper *:before {
+  box-sizing: border-box;
+}
+
+/* Smooth Scrolling für die gesamte Seite */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ============================================================
+   3. MODERNE BUTTONS
+   ============================================================ */
+
+input.rp_button,
+button.rp_button {
+  display: inline-block;
+  text-align: center;
+  padding: 12px 24px;
+  margin: 2px 0 2px 5px;
+  border: none;
+  border-radius: var(--rp-radius-md);
+  background: linear-gradient(135deg, var(--rp-primary) 0%, var(--rp-primary-hover) 100%);
+  box-shadow: var(--rp-shadow-primary);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--rp-text-light);
+  text-decoration: none;
+  width: auto !important;
+  cursor: pointer;
+  -webkit-appearance: none;
+  transition: all var(--rp-transition-normal);
+  user-select: none;
+}
+
+input.rp_button:hover,
+button.rp_button:hover {
+  background: linear-gradient(135deg, var(--rp-primary-hover) 0%, var(--rp-primary) 100%);
+  box-shadow: var(--rp-shadow-primary-hover);
+  transform: translateY(-2px);
+  color: var(--rp-text-light);
+  text-decoration: none;
+}
+
+input.rp_button:active,
+button.rp_button:active {
+  transform: translateY(0);
+  box-shadow: var(--rp-shadow-primary);
+}
+
+input.rp_button:disabled,
+button.rp_button:disabled {
+  background: var(--rp-border);
+  box-shadow: none;
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* "Weiter"-Button hervorheben (grün) */
+input.rp_button.rp_continue,
+button.rp_button.rp_continue {
+  background: linear-gradient(135deg, var(--rp-success) 0%, var(--rp-success-hover) 100%);
+  box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+  padding: 14px 28px;
+  font-size: 1.1rem;
+}
+
+input.rp_button.rp_continue:hover,
+button.rp_button.rp_continue:hover {
+  background: linear-gradient(135deg, var(--rp-success-hover) 0%, var(--rp-success) 100%);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+/* Fokus-States für Tastatur-Navigation */
+input.rp_button:focus-visible,
+button.rp_button:focus-visible {
+  outline: 3px solid var(--rp-primary);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   4. MODERNE FORMULARFELDER
+   ============================================================ */
+
+/* Alle Input-Felder */
+.rp_form_wrapper input[type="text"],
+.rp_form_wrapper input[type="email"],
+.rp_form_wrapper input[type="number"],
+.rp_form_wrapper input[type="tel"],
+.rp_form_wrapper input[type="date"],
+.rp_form_wrapper textarea,
+.rp_form_wrapper select {
+  border: 2px solid var(--rp-border);
+  border-radius: var(--rp-radius-md);
+  padding: 12px 14px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--rp-text-primary);
+  background-color: var(--rp-bg-white);
+  width: 100%;
+  transition: all var(--rp-transition-normal);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Hover-State */
+.rp_form_wrapper input:hover,
+.rp_form_wrapper textarea:hover,
+.rp_form_wrapper select:hover {
+  border-color: var(--rp-border-dark);
+}
+
+/* Fokus-State mit Glow-Effekt */
+.rp_form_wrapper input:focus,
+.rp_form_wrapper textarea:focus,
+.rp_form_wrapper select:focus {
+  border-color: var(--rp-primary);
+  box-shadow: 0 0 0 4px rgba(45, 128, 183, 0.15);
+  outline: none;
+}
+
+/* Textarea spezifisch */
+.rp_form_wrapper textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Select mit eigenem Pfeil */
+.rp_form_wrapper select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236c757d' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+/* Fehler-States */
+.rp_form_wrapper input.error,
+.rp_form_wrapper textarea.error,
+.rp_form_wrapper select.error {
+  border-color: var(--rp-error);
+  background-color: var(--rp-error-light);
+}
+
+.rp_form_wrapper input.error:focus,
+.rp_form_wrapper textarea.error:focus,
+.rp_form_wrapper select.error:focus {
+  box-shadow: 0 0 0 4px rgba(244, 67, 54, 0.15);
+}
+
+/* Labels */
+.rp_form_wrapper label {
+  display: block;
+  color: var(--rp-text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+/* Pflichtfeld-Markierung */
+div.rp_req > label:after {
+  content: " *";
+  color: var(--rp-error);
+}
+
+/* Fehler-Meldungen */
+div.rp_error {
+  color: var(--rp-error);
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-top: 4px;
+  padding-left: 2px;
+}
+
+.rp_error_large {
+  font-size: 1rem;
+  color: var(--rp-error);
+}
+
+/* ============================================================
+   5. MODERNER BELEGUNGSKALENDER (Classic View)
+   ============================================================ */
+
+.rpc_table {
+  border: none;
+  border-radius: var(--rp-radius-lg);
+  box-shadow: var(--rp-shadow-md);
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 20px auto;
+  background: var(--rp-bg-white);
+}
+
+.rpc_table th {
+  background: linear-gradient(135deg, var(--rp-primary) 0%, var(--rp-primary-hover) 100%);
+  color: var(--rp-text-light);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 14px 10px;
+  border: none;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.rpc_table td {
+  border: 1px solid var(--rp-border);
+  padding: 10px;
+  text-align: center;
+  vertical-align: middle;
+  transition: all var(--rp-transition-fast);
+  background-color: var(--rp-bg-white);
+}
+
+.rpc_table tr:nth-child(even) td {
+  background-color: var(--rp-bg-light);
+}
+
+.rpc_table td:hover {
+  background-color: var(--rp-primary-light) !important;
+  transform: scale(1.02);
+}
+
+/* Status-Farben */
+.rpc_table td.rpc_available {
+  background-color: var(--rp-available);
+  color: white;
+  font-weight: 600;
+}
+
+.rpc_table td.rpc_booked {
+  background-color: var(--rp-booked);
+  color: white;
+  font-weight: 600;
+}
+
+.rpc_table td.rpc_provisional {
+  background-color: var(--rp-provisional);
+  color: white;
+  font-weight: 600;
+}
+
+.rpc_table td.rpc_from,
+.rpc_table td.rpc_to {
+  background-color: rgba(129, 199, 132, 0.6);
+  font-weight: 600;
+}
+
+/* Icons in Kalender-Zellen */
+.rpc_table td:before {
+  margin-right: 6px;
+}
+
+/* ============================================================
+   6. MODERNE EXTRAS-TABELLE
+   ============================================================ */
+
+div.rp_form_wrapper.rp_extras_wrapper {
+  background-color: var(--rp-bg-white) !important;
+  border: 1px solid var(--rp-border) !important;
+  border-radius: var(--rp-radius-lg) !important;
+  box-shadow: var(--rp-shadow-md);
+  margin: 25px 0;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+/* Überschrift "Extras" */
+div.rp_form_wrapper.rp_extras_wrapper h3 {
+  background: linear-gradient(135deg, var(--rp-primary) 0%, var(--rp-primary-hover) 100%);
+  color: var(--rp-text-light);
+  margin: 0 !important;
+  padding: 16px 20px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border-radius: var(--rp-radius-lg) var(--rp-radius-lg) 0 0 !important;
+}
+
+.rp_extras_table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--rp-bg-white);
+}
+
+.rp_extras_table tr {
+  transition: background-color var(--rp-transition-fast);
+}
+
+.rp_extras_table tr:nth-child(even) {
+  background-color: var(--rp-bg-light);
+}
+
+.rp_extras_table tr:hover {
+  background-color: var(--rp-primary-light);
+}
+
+.rp_extras_table td {
+  border: none;
+  border-bottom: 1px solid var(--rp-border);
+  padding: 14px 16px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.rp_extras_table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Spalten-Styling */
+.rp_extras_table td.rpe_icon {
+  width: 50px;
+  padding-right: 12px;
+}
+
+.rp_extras_table td.rpe_icon img {
+  display: block;
+  border-radius: var(--rp-radius-sm);
+}
+
+.rp_extras_table td.rpe_name {
+  font-weight: 600;
+  color: var(--rp-text-primary);
+}
+
+.rp_extras_table td.rpe_price {
+  font-weight: 700;
+  color: var(--rp-primary);
+  white-space: nowrap;
+}
+
+.rp_extras_table td.rpe_type {
+  color: var(--rp-text-secondary);
+  font-size: 0.9rem;
+}
+
+.rp_extras_table td.rpe_desc {
+  color: var(--rp-text-secondary);
+  font-size: 0.85rem;
+}
+
+/* Mobile Ansicht für Extras */
+@media screen and (max-width: 768px) {
+  .rp_extras_table,
+  .rp_extras_table tbody,
+  .rp_extras_table tr,
+  .rp_extras_table td {
+    display: block;
+    width: 100%;
+  }
+  
+  div.rp_form_wrapper.rp_extras_wrapper {
+    border: none;
+    background-color: transparent !important;
+    box-shadow: none;
+    overflow: visible;
+  }
+  
+  .rp_extras_table {
+    background-color: transparent;
+  }
+  
+  .rp_extras_table tr {
+    background-color: var(--rp-bg-white) !important;
+    border: 1px solid var(--rp-border);
+    border-radius: var(--rp-radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--rp-shadow-sm);
+  }
+  
+  .rp_extras_table td {
+    border: none;
+    padding: 6px 0;
+    text-align: left !important;
+  }
+  
+  td.rpe_icon {
+    display: none;
+  }
+  
+  .rp_extras_table td.rpe_name {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+  
+  .rp_extras_table td.rpe_price {
+    font-size: 1.2rem;
+  }
+}
+
+/* ============================================================
+   7. MODERNE BLOCK-ANSICHT
+   ============================================================ */
+
+div.rp_block_cell {
+  display: inline-block;
+  border-radius: var(--rp-radius-md);
+  padding: 12px 16px;
+  margin: 4px;
+  width: 180px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  box-shadow: var(--rp-shadow-sm);
+  transition: all var(--rp-transition-normal);
+}
+
+div.rp_block_cell:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--rp-shadow-md);
+}
+
+div.rp_block_available {
+  background: linear-gradient(135deg, var(--rp-available) 0%, #a5d6a7 100%);
+}
+
+div.rp_block_prov {
+  background: linear-gradient(135deg, var(--rp-provisional) 0%, #ffe0b2 100%);
+}
+
+div.rp_block_booked {
+  background: linear-gradient(135deg, var(--rp-booked) 0%, #ef9a9a 100%);
+}
+
+span.rp_block_from {
+  display: block;
+  text-align: left;
+  color: white;
+  font-weight: 600;
+}
+
+span.rp_block_to {
+  display: block;
+  text-align: right;
+  color: rgba(255,255,255,0.9);
+}
+
+span.rp_block_price {
+  display: block;
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+/* ============================================================
+   8. TAGES-ANSICHT (Daily View)
+   ============================================================ */
+
+table.rpd_table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  line-height: 1;
+  font-size: 0.9rem;
+  border-radius: var(--rp-radius-md);
+  overflow: hidden;
+}
+
+.rpd_table td {
+  border: none;
+  border-radius: var(--rp-radius-sm);
+  width: 14.286%;
+  padding: 8px 4px;
+  color: white;
+  text-align: center;
+  font-weight: 500;
+  transition: all var(--rp-transition-fast);
+}
+
+.rpd_table td:hover {
+  transform: scale(1.05);
+  box-shadow: var(--rp-shadow-sm);
+}
+
+.rpd_available {
+  background-color: var(--rp-available);
+}
+
+.rpd_provisional {
+  background-color: var(--rp-provisional);
+}
+
+.rpd_unavailable {
+  background-color: var(--rp-booked);
+}
+
+.rpd_blank {
+  background-color: var(--rp-bg-medium);
+}
+
+.rpd_past {
+  background-color: var(--rp-bg-medium);
+  opacity: 0.6;
+}
+
+/* Monats-Header */
+.rpd_month {
+  background: linear-gradient(135deg, var(--rp-primary) 0%, var(--rp-primary-hover) 100%);
+  color: white;
+  font-weight: 700;
+}
+
+.rpd_month td {
+  border: none;
+}
+
+/* Tages-Header */
+.rpd_table .rpd_days {
+  background-color: var(--rp-bg-medium);
+  color: var(--rp-text-secondary);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+/* Preise in Tages-Zellen */
+.rpd_price {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.9);
+  margin-top: 2px;
+}
+
+/* ============================================================
+   9. TOOLTIPS & POPUPS
+   ============================================================ */
+
+.rp_tip_container {
+  display: none;
+  position: absolute;
+  max-width: 280px;
+  background-color: var(--rp-bg-white);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius-md);
+  box-shadow: var(--rp-shadow-lg);
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rp_tip_inner {
+  font-family: Arial, sans-serif;
+  font-size: 0.95rem;
+  color: var(--rp-text-primary);
+  padding: 12px;
+  line-height: 1.5;
+}
+
+/* Info-Popups */
+div.rp_info_pop {
+  background-color: var(--rp-bg-white);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius-lg);
+  box-shadow: var(--rp-shadow-lg);
+  max-width: 450px;
+}
+
+div.rp_info_pop_hdr {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--rp-text-primary);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rp-border);
+  background: var(--rp-bg-light);
+  border-radius: var(--rp-radius-lg) var(--rp-radius-lg) 0 0;
+}
+
+div.rp_info_pop_body {
+  padding: 16px 20px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   10. CUSTOM CHECKBOXEN (Modern)
+   ============================================================ */
+
+input.rp_cb {
+  position: absolute;
+  opacity: 0;
+}
+
+div.rp_form_wrapper label.rp_cb {
+  position: relative;
+  display: inline-block;
+  padding: 5px 5px 5px 30px;
+  cursor: pointer;
+  user-select: none;
+}
+
+label.rp_cb::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  background-color: var(--rp-bg-white);
+  border: 2px solid var(--rp-border-dark);
+  border-radius: var(--rp-radius-sm);
+  content: '';
+  display: inline-block;
+  height: 22px;
+  width: 22px;
+  transition: all var(--rp-transition-fast);
+}
+
+label.rp_cb::after {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  content: '';
+  display: inline-block;
+  opacity: 0;
+  width: 6px;
+  height: 12px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transition: all var(--rp-transition-fast);
+}
+
+input.rp_cb:checked + label::before {
+  background-color: var(--rp-primary);
+  border-color: var(--rp-primary);
+}
+
+input.rp_cb:checked + label::after {
+  opacity: 1;
+}
+
+input.rp_cb:focus ~ label::before {
+  box-shadow: 0 0 0 3px rgba(45, 128, 183, 0.2);
+}
+
+label.rp_cb:hover::before {
+  border-color: var(--rp-primary);
+}
+
+/* ============================================================
+   11. ACCESSIBILITY & FOCUS STATES
+   ============================================================ */
+
+/* Bessere Fokus-Indikatoren für Tastatur-Navigation */
+*:focus-visible {
+  outline: 3px solid var(--rp-primary);
+  outline-offset: 2px;
+}
+
+/* Skip-Link für Screenreader */
+.skip-link {
+  position: absolute;
+  top: -50px;
+  left: 10px;
+  background: var(--rp-primary);
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 0 0 var(--rp-radius-md) var(--rp-radius-md);
+  z-index: 10000;
+  transition: top var(--rp-transition-fast);
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Reduzierte Bewegung für Nutzer mit vestibulären Störungen */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   12. MOBILE OPTIMIERUNGEN
+   ============================================================ */
+
+@media screen and (max-width: 768px) {
+  
+  /* Touch-Targets mindestens 44px (Apple-Empfehlung) */
+  .rp_form_wrapper input,
+  .rp_form_wrapper select,
+  .rp_form_wrapper button,
+  .rp_form_wrapper textarea {
+    min-height: 44px;
+    font-size: 16px; /* Verhindert Zoom auf iOS */
+  }
+  
+  /* Buttons voller Breite auf Mobile */
+  div.rp_buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  input.rp_button,
+  button.rp_button {
+    width: 100% !important;
+    margin: 0;
+  }
+  
+  /* Kalender besser lesbar */
+  .rpc_table {
+    font-size: 13px;
+  }
+  
+  .rpc_table th {
+    font-size: 11px;
+    padding: 8px 4px;
+  }
+  
+  .rpc_table td {
+    padding: 6px 3px;
+  }
+  
+  /* Block-Ansicht auf Mobile */
+  div.rp_block_cell {
+    width: 100%;
+    margin: 8px 0;
+  }
+  
+  /* Formular-Wrapper */
+  div.rp_form_wrapper {
+    padding: 16px;
+    margin: 10px 0;
+  }
+}
+
+/* Sehr kleine Geräte */
+@media screen and (max-width: 480px) {
+  
+  /* Noch größere Touch-Targets */
+  .rp_form_wrapper input,
+  .rp_form_wrapper select,
+  .rp_form_wrapper button {
+    min-height: 48px;
+  }
+  
+  /* Kalender vereinfachen */
+  .rpc_table td {
+    padding: 4px 2px;
+    font-size: 12px;
+  }
+  
+  /* Icons verstecken wenn zu wenig Platz */
+  td.rpe_icon {
+    display: none;
+  }
+}
+
+/* ============================================================
+   13. DARK MODE SUPPORT
+   ============================================================ */
+
+@media (prefers-color-scheme: dark) {
+  
+  :root {
+    --rp-bg-light: #2d2d2d;
+    --rp-bg-medium: #333333;
+    --rp-bg-white: #1e1e1e;
+    --rp-border: #444444;
+    --rp-border-dark: #555555;
+    --rp-text-primary: #e0e0e0;
+    --rp-text-secondary: #aaaaaa;
+  }
+  
+  .rp_form_wrapper {
+    background-color: var(--rp-bg-light);
+    border-color: var(--rp-border);
+  }
+  
+  .rp_form_wrapper input,
+  .rp_form_wrapper textarea,
+  .rp_form_wrapper select {
+    background-color: var(--rp-bg-medium);
+    color: var(--rp-text-primary);
+    border-color: var(--rp-border);
+  }
+  
+  .rp_form_wrapper input:focus,
+  .rp_form_wrapper textarea:focus,
+  .rp_form_wrapper select:focus {
+    background-color: var(--rp-bg-white);
+  }
+  
+  .rpc_table {
+    background-color: var(--bg-white);
+  }
+  
+  .rpc_table td {
+    background-color: var(--rp-bg-medium);
+    border-color: var(--rp-border);
+  }
+  
+  div.rp_form_wrapper.rp_extras_wrapper {
+    background-color: var(--rp-bg-light) !important;
+  }
+  
+  .rp_extras_table tr:nth-child(even) {
+    background-color: var(--rp-bg-medium);
+  }
+}
+
+/* ============================================================
+   14. LOADING STATES & ANIMATIONEN
+   ============================================================ */
+
+/* Lade-Animation für Buttons */
+input.rp_button.loading,
+button.rp_button.loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+input.rp_button.loading::after,
+button.rp_button.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sanftes Einblenden für Elemente */
+.fade-in {
+  animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   15. UTILITY CLASSES
+   ============================================================ */
+
+/* Text-Ausrichtung */
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+.text-left { text-align: left !important; }
+
+/* Abstände */
+.mt-1 { margin-top: 8px !important; }
+.mt-2 { margin-top: 16px !important; }
+.mt-3 { margin-top: 24px !important; }
+.mb-1 { margin-bottom: 8px !important; }
+.mb-2 { margin-bottom: 16px !important; }
+.mb-3 { margin-bottom: 24px !important; }
+
+/* Verstecken auf Mobile/Desktop */
+.hidden-mobile { display: block; }
+.hidden-desktop { display: none; }
+
+@media screen and (max-width: 768px) {
+  .hidden-mobile { display: none !important; }
+  .hidden-desktop { display: block !important; }
+}
+
+/* ============================================================
+   FIX: Text in Select-Feldern saß zu tief / wurde abgeschnitten
+   (Ursache: feste 32px-Höhe aus dem Basis-CSS + neues Padding)
+   ============================================================ */
+/* ============================================================
+   FIX: Select-Felder in Reservierungsanfrage (Text rutschte nach unten)
+   Ursache: Rentalot setzt height:2em, neues CSS fügt Padding hinzu
+   ============================================================ */
+
+/* Select-Felder mit Klasse .rp_select (Reservierungsformular) */
+.rp_form_wrapper select.rp_select {
+  height: auto !important;
+  min-height: 44px !important;
+  padding: 12px 40px 12px 14px !important;
+  line-height: 1.4 !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Währungs-/Einheiten-Selector oben rechts bleibt klein */
+div.rp_selectors select.rp_select {
+  min-height: 32px !important;
+  padding: 6px 30px 6px 10px !important;
+}
+
+/* Alle anderen Select-Felder (falls vorhanden) */
+.rp_form_wrapper select:not(.rp_select) {
+  height: auto !important;
+  min-height: 44px !important;
+  padding: 12px 40px 12px 14px !important;
+  line-height: 1.4 !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+/* ============================================================
+   FIX: Belegungsplan – Wechseltage BEHALTEN ihren Farbverlauf,
+   aber mit exakt denselben Farben wie die Legende:
+   Grün  #81c784  (Verfügbar)
+   Rot   #e57373  (Nicht verfügbar)
+   Orange #ffb74d (Reserviert)
+   ============================================================ */
+
+/* Nicht verfügbar → Verfügbar (rot/grün) – z. B. der 27.08. */
+.rpd_table td.rpd_unavailable_to_available {
+  background: #e57373 linear-gradient(135deg, transparent 0 50%, #81c784 50% 100%) !important;
+}
+
+/* Verfügbar → Nicht verfügbar (grün/rot) – z. B. der 28.08. */
+.rpd_table td.rpd_available-to-unavailable {
+  background: #81c784 linear-gradient(135deg, transparent 0 50%, #e57373 50% 100%) !important;
+}
+
+/* Verfügbar → Reserviert (grün/orange) */
+.rpd_table td.rpd_available-to-provisional {
+  background: #81c784 linear-gradient(135deg, transparent 0 50%, #ffb74d 50% 100%) !important;
+}
+
+/* Reserviert → Verfügbar (orange/grün) */
+.rpd_table td.rpd_provisional_to_available {
+  background: #ffb74d linear-gradient(135deg, transparent 0 50%, #81c784 50% 100%) !important;
+}
+
+/* Reserviert → Nicht verfügbar (orange/rot) */
+.rpd_table td.rpd_provisional-to-unavailable {
+  background: #ffb74d linear-gradient(135deg, transparent 0 50%, #e57373 50% 100%) !important;
+}
+
+/* Nicht verfügbar → Reserviert (rot/orange) */
+.rpd_table td.rpd_unavailable-to-provisional {
+  background: #e57373 linear-gradient(135deg, transparent 0 50%, #ffb74d 50% 100%) !important;
+}
+
+/* Basis-Status einheitlich (falls noch nicht gesetzt) */
+.rpd_table td.rpd_available {
+  background: #81c784 !important;
+}
+
+.rpd_table td.rpd_unavailable {
+  background: #e57373 !important;
+}
+
+.rpd_table td.rpd_provisional {
+  background: #ffb74d !important;
+}
+/* Optional: vergangene Tage grau statt rot */
+.rpd_table td.rpd_past {
+  background: #cfd8dc !important;
+}
+
+/* ============================================================
+   16. PREISTABELLE {rentalot_plus view=prices}
+   Gleiche Optik wie die frühere Handtabelle .mietpreise-tabelle:
+   hell, linksbündig, auf dem Handy als Karten.
+   Die Tabelle trägt die Klassen rpc_table und rpp_table; die Regeln
+   hier überschreiben die Kalender-Optik von .rpc_table (Abschnitt 5).
+   ============================================================ */
+
+.rpc_table.rpp_table {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: transparent;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+}
+
+.rpc_table.rpp_table th,
+.rpc_table.rpp_table td {
+  padding: 12px 15px;
+  border: none;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+  vertical-align: middle;
+  background-color: transparent;
+  transition: none;
+}
+
+.rpc_table.rpp_table thead th {
+  background: #f5f5f5;
+  color: var(--rp-text-primary);
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* keine Streifen, kein Zoom und keine Zellfarbe wie im Kalender */
+.rpc_table.rpp_table tr:nth-child(even) td {
+  background-color: transparent;
+}
+
+.rpc_table.rpp_table td:hover {
+  background-color: transparent !important;
+  transform: none;
+}
+
+.rpc_table.rpp_table tbody tr:hover td {
+  background-color: #f9f9f9 !important;
+}
+
+/* Spalten ausrichten: Min. Nächte mittig, Preise rechts */
+.rpc_table.rpp_table th.rpp_h_min,
+.rpc_table.rpp_table td.rpp_min {
+  text-align: center;
+}
+
+.rpc_table.rpp_table th.rpp_h_min_stay,
+.rpc_table.rpp_table th.rpp_h_night,
+.rpc_table.rpp_table td.rpp_price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rpc_table.rpp_table td.rpp_period {
+  white-space: nowrap;
+}
+
+/* Leere Absätze, die der Editor um die Tabelle baut */
+p:has(.rpp_container) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Handy: jede Zeile wird eine Karte, Spaltenname links, Wert rechts */
+@media (max-width: 768px) {
+
+  .rpp_container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rpc_table.rpp_table thead {
+    display: none;
+  }
+
+  .rpc_table.rpp_table,
+  .rpc_table.rpp_table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .rpc_table.rpp_table tr {
+    display: block;
+    margin-bottom: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #fff;
+  }
+
+  .rpc_table.rpp_table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 5px;
+    border-bottom: 1px dashed #eee;
+    font-size: 1rem;
+    text-align: right !important;
+    white-space: normal;
+  }
+
+  .rpc_table.rpp_table td:last-child {
+    border-bottom: none;
+  }
+
+  .rpc_table.rpp_table td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    text-align: left;
+    margin-right: 10px;
+  }
+}
+
+/* ============================================================
+   17. AUS DEM TEMPLATE-CSS (ja_stark custom.css) ÜBERNOMMEN:
+   leere Absätze, Legende Belegungsplan, Lesbarkeit der Komponente
+   ============================================================ */
+/* Versteckt leere Absätze, die der Editor um das Rentalot-Plugin baut */
+.article-body > p:empty {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Entfernt Abstände, falls das <p> das Div direkt umschließt */
+p:has(.rp_extras_wrapper) {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* ============================================================
+   LEGENDE FÄRBEN - Belegungsplan (RentalotPlus)
+   ============================================================ */
+
+/* Legende-Container zentrieren */
+.article-body .rp_daily_key {
+  margin: 30px auto !important;
+  text-align: center;
+}
+
+/* Legende-Tabelle */
+.article-body .rpd_key_table {
+  margin: 0 auto !important;
+  border-collapse: separate;
+  border-spacing: 10px;
+}
+
+/* Legende: Verfügbar - Grün (#81c784) */
+.article-body .rpd_key_table td.rpd_available {
+  background-color: #81c784 !important;
+  color: white !important;
+  font-weight: 600;
+  padding: 8px 12px !important;
+  border-radius: 4px !important;
+  border: 2px solid #66bb6a !important;
+  min-width: 30px;
+  text-align: center;
+}
+
+/* Legende: Nicht verfügbar - Rot (#e57373) */
+.article-body .rpd_key_table td.rpd_unavailable {
+  background-color: #e57373 !important;
+  color: white !important;
+  font-weight: 600;
+  padding: 8px 12px !important;
+  border-radius: 4px !important;
+  border: 2px solid #ef5350 !important;
+  min-width: 30px;
+  text-align: center;
+}
+
+/* Legende: Reserviert - Orange (#ffb74d) */
+.article-body .rpd_key_table td.rpd_provisional {
+  background-color: #ffb74d !important;
+  color: white !important;
+  font-weight: 600;
+  padding: 8px 12px !important;
+  border-radius: 4px !important;
+  border: 2px solid #ffa726 !important;
+  min-width: 30px;
+  text-align: center;
+}
+
+/* Legende-Beschriftung (Text rechts) */
+.article-body .rpd_key_table td:nth-child(2) {
+  color: #212529 !important;
+  font-weight: 500;
+  padding: 8px 12px !important;
+  vertical-align: middle;
+  text-align: left;
+}
+/* ============================================================
+   RENTALOTPLUS KOMPONENTE - Lesbarkeit verbessern
+   ============================================================ */
+
+/* 1. Hauptbeschreibung (Unit Description) */
+.rp_unit_desc {
+  font-size: 1.1rem !important;
+  line-height: 1.6 !important;
+  color: #212529 !important;
+}
+
+.rp_unit_desc h2 {
+  font-size: 1.8rem !important;
+  color: #1a1a1a !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.rp_unit_desc p {
+  font-size: 1.1rem !important;
+  line-height: 1.7 !important;
+  margin-bottom: 1rem !important;
+  color: #212529 !important;
+}
+
+/* 2. Icons und Tooltips */
+.rp_attribute_icon {
+  margin: 5px !important;
+}
+
+.rpdTooltip {
+  cursor: help !important;
+}
+
+/* 3. Extras-Tabelle - deutlich besser lesbar */
+.rp_extras_wrapper {
+  background-color: #ffffff !important;
+  border: 2px solid #e0e0e0 !important;
+  border-radius: 8px !important;
+  padding: 20px !important;
+  margin: 30px 0 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+}
+
+.rp_extras_wrapper h3 {
+  font-size: 1.5rem !important;
+  color: #1a1a1a !important;
+  margin-bottom: 20px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 2px solid #2d80b7 !important;
+}
+
+.rp_extras_table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-size: 1rem !important;
+}
+
+.rp_extras_table td {
+  padding: 12px 15px !important;
+  border-bottom: 1px solid #e0e0e0 !important;
+  vertical-align: middle !important;
+}
+
+/* Name der Extras - fett und gut lesbar */
+.rp_extras_table td.rpe_name {
+  font-weight: 600 !important;
+  color: #1a1a1a !important;
+  font-size: 1.05rem !important;
+}
+
+/* Preis - hervorgehoben */
+.rp_extras_table td.rpe_price {
+  font-weight: 700 !important;
+  color: #2d80b7 !important;
+  font-size: 1.1rem !important;
+  white-space: nowrap !important;
+}
+
+/* Typ (pro Buchung, etc.) */
+.rp_extras_table td.rpe_type {
+  color: #495057 !important;
+  font-size: 0.95rem !important;
+  font-style: italic !important;
+}
+
+/* Beschreibung */
+.rp_extras_table td.rpe_desc {
+  color: #495057 !important;
+  font-size: 0.95rem !important;
+  line-height: 1.5 !important;
+}
+
+/* Icon-Spalte */
+.rp_extras_table td.rpe_icon {
+  width: 80px !important;
+  text-align: center !important;
+}
+
+.rp_extra_icon {
+  max-width: 60px !important;
+  height: auto !important;
+}
+
+/* 4. Anfrage-Button */
+.rp_buttons {
+  margin: 30px 0 !important;
+  text-align: center !important;
+}
+
+.rp_button {
+  font-size: 1.2rem !important;
+  padding: 15px 40px !important;
+  background-color: #2d80b7 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+}
+
+.rp_button:hover {
+  background-color: #1a5a8a !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(45, 128, 183, 0.4) !important;
+}
+
+/* 5. Kalender-Überschrift */
+.rp_daily_auto h3,
+.rp_page h3 {
+  font-size: 1.6rem !important;
+  color: #1a1a1a !important;
+  margin-top: 2rem !important;
+  margin-bottom: 1.5rem !important;
+}
+
+/* 6. Mobile Optimierung */
+@media (max-width: 768px) {
+  .rp_unit_desc {
+    font-size: 1rem !important;
+  }
+  
+  .rp_unit_desc h2 {
+    font-size: 1.5rem !important;
+  }
+  
+  .rp_extras_table {
+    font-size: 0.9rem !important;
+  }
+  
+  .rp_extras_table td {
+    padding: 8px 10px !important;
+  }
+  
+  .rp_button {
+    font-size: 1.1rem !important;
+    padding: 12px 30px !important;
+    width: 100% !important;
+  }
+}
+
+/* ============================================================
+   ENDE DER MODERNEN STYLES
+   ============================================================ */

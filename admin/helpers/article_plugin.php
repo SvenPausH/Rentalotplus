@@ -476,7 +476,7 @@ function display_prices()
 	if (empty($rows))
 		return $html.Text::_('COM_RENTALOTPLUS_NO_PRICE_UNIT');
 
-	$html .= LARP_prices_view::draw_table($rows, $this->config_data, $this->current_currency_row, $extra_names);
+	$html .= LARP_prices_view::draw_table($rows, $this->config_data, $this->current_currency_row, $extra_names, $this->resolved_params->table_class);
 	return $html;
 }
 
@@ -1073,7 +1073,8 @@ function resolve_params($match1)
 		array('name' => 'book_link',      'default' => 'config',        'bool' => true),
 		array('name' => 'enquiry_button', 'default' => 'config',        'bool' => true),
 		array('name' => 'book_button',    'default' => 'config',        'bool' => true),
-		array('name' => 'extra_id',       'default' => '',              'bool' => false));		// view=prices: extras included in the price, e.g. 5 or 5+7
+		array('name' => 'extra_id',       'default' => '',              'bool' => false),		// view=prices: extras included in the price, e.g. 5 or 5+7
+		array('name' => 'table_class',    'default' => '',              'bool' => false));		// view=prices: own CSS class of the table instead of rpc_table
 
 // $match1 contains the unparsed call parameters for this instance, e.g:
 //	  view=block  unit_id=2  date_from="Y"  date_to='y'  heading=No
@@ -1164,6 +1165,9 @@ function resolve_params($match1)
 
 	if (($params->max_months != 'config') && !LARP_Util::is_posint($params->max_months, false))
 		return Text::_('COM_RENTALOTPLUS_INVALID').' max_months='.$params->max_months;
+
+	if (($params->table_class !== '') && !preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $params->table_class))
+		return Text::_('COM_RENTALOTPLUS_INVALID').' table_class='.$params->table_class;
 
 	$params->extra_ids = array();
 	if ($params->extra_id !== '')
