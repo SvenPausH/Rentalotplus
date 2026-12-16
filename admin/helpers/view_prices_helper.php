@@ -18,7 +18,9 @@ use Joomla\CMS\Language\Text;
 //   and the same comment; the comment is shown as the season name
 // - a day without a price, or a price of 0, ends a season and is not shown
 // - min nights come from the unit (Mindestbuchung) or from the unit's period overrides
-//   (period_data), which depend on the arrival date
+//   (period_data), which depend on the arrival date; the overrides use day and month only, so
+//   they often don't match a season exactly. The table shows the min nights that apply to most
+//   arrival days of the season (if equal: the larger value)
 // - a season is only shown from its first arrival date that is today or later AND still
 //   allows a stay of min nights inside the season; if there is no such date it is not shown
 // - "price for the minimum stay" = price per night * min nights + the given extras
@@ -123,30 +125,41 @@ static function get_rows($unit_id, $date_from, $date_to, $currency_rate, $extra_
 	if ($season !== null)
 		$seasons[] = $season;
 
-// find the first valid arrival date of each season and build the table rows
+// for each season: check every arrival day, count the min nights of the valid ones
 
 	$rows = array();
 	foreach ($seasons as $season)
 		{
-		$arrival = max($season->date_from, $date_from);
-		$found = false;
-		while ($arrival < $season->date_end)
+		$first_arrival = '';
+		$min_counts = array();					// min nights => number of valid arrival days
+		for ($day = max($season->date_from, $date_from); $day < $season->date_end; $day = date('Y-m-d', strtotime($day.' + 1 days')))
 			{
-			$effective = LARP_Util::get_effective_unit_data($unit_data, $arrival, $season->date_end);
-			$min_nights = max(1, (int) $effective['min_nights']);
-			$departure = date('Y-m-d', strtotime($arrival.' + '.$min_nights.' days'));
-			if ($departure <= $season->date_end)
-				{
-				$found = true;
-				break;
-				}
-			$arrival = date('Y-m-d', strtotime($arrival.' + 1 days'));
+			$effective = LARP_Util::get_effective_unit_data($unit_data, $day, $season->date_end);
+			$day_min = max(1, (int) $effective['min_nights']);
+			if (date('Y-m-d', strtotime($day.' + '.$day_min.' days')) > $season->date_end)
+				continue;						// a stay of min nights doesn't fit into the season
+			if ($first_arrival === '')
+				$first_arrival = $day;
+			$min_counts[$day_min] = ($min_counts[$day_min] ?? 0) + 1;
 			}
-		if (!$found)
+		if ($first_arrival === '')
 			{
 			LARP_trace::trace("Prices view: season ".$season->date_from." - ".$season->date_end." [".$season->name."] has no valid arrival date, not shown");
 			continue;
 			}
+		krsort($min_counts);					// larger values first, so they win a tie
+		$min_nights = 0;
+		$best_count = 0;
+		foreach ($min_counts as $value => $count)
+			if ($count > $best_count)
+				{
+				$min_nights = $value;
+				$best_count = $count;
+				}
+		if (count($min_counts) > 1)
+			LARP_trace::trace("Prices view: season ".$season->date_from." - ".$season->date_end." [".$season->name."] has different min nights ".print_r($min_counts, true).", showing $min_nights");
+		$arrival = $first_arrival;
+		$departure = date('Y-m-d', strtotime($arrival.' + '.$min_nights.' days'));
 
 		$extras_total = 0;
 		if (!empty($extras_list))
@@ -172,8 +185,10 @@ static function get_rows($unit_id, $date_from, $date_to, $currency_rate, $extra_
 //-------------------------------------------------------------------------------
 // Draw the table
 // $extra_names: names of the included extras, for the heading
+// $table_class: CSS class of the table; empty = the look of the classic view (rpc_table)
+// Every cell has a data-label with its heading, so a template can show the table as cards on small screens
 //
-static function draw_table($rows, $config_data, $currency_data, $extra_names = array())
+static function draw_table($rows, $config_data, $currency_data, $extra_names = array(), $table_class = '')
 {
 	$show_name = false;
 	foreach ($rows as $row)
@@ -184,16 +199,27 @@ static function draw_table($rows, $config_data, $currency_data, $extra_names = a
 		$heading_min_stay = Text::_('COM_RENTALOTPLUS_PRICES_MIN_STAY');
 	else
 		$heading_min_stay = Text::sprintf('COM_RENTALOTPLUS_PRICES_MIN_STAY_INCL', htmlspecialchars(implode(', ', $extra_names)));
+	$headings = array(
+		'name'     => Text::_('COM_RENTALOTPLUS_PRICES_SEASON'),
+		'period'   => Text::_('COM_RENTALOTPLUS_PRICES_PERIOD'),
+		'min'      => Text::_('COM_RENTALOTPLUS_PRICES_MIN_NIGHTS'),
+		'min_stay' => $heading_min_stay,
+		'night'    => Text::_('COM_RENTALOTPLUS_PRICES_EXTRA_NIGHT'));
+	$labels = array();
+	foreach ($headings as $key => $heading)
+		$labels[$key] = htmlspecialchars(trim(preg_replace('/\s+/', ' ', strip_tags(str_ireplace(array('<br>', '<br/>', '<br />'), ' ', $heading)))));
 
-	$html = "\n".'<div class="rpc_container rpp_container">';
-	$html .= "\n".'<table class="rpc_table rpp_table">';
+	if ($table_class === '')
+		$table_class = 'rpc_table';
+	$html = "\n".'<div class="rpc_container rpp_container table-responsive">';
+	$html .= "\n".'<table class="'.htmlspecialchars($table_class).' rpp_table">';
 	$html .= "\n".'<thead><tr>';
 	if ($show_name)
-		$html .= '<th class="rpp_h_name"><span>'.Text::_('COM_RENTALOTPLUS_PRICES_SEASON').'</span></th>';
-	$html .= '<th class="rpp_h_period" colspan="3"><span>'.Text::_('COM_RENTALOTPLUS_PRICES_PERIOD').'</span></th>';
-	$html .= '<th class="rpp_h_min"><span>'.Text::_('COM_RENTALOTPLUS_PRICES_MIN_NIGHTS').'</span></th>';
-	$html .= '<th class="rpp_h_min_stay"><span>'.$heading_min_stay.'</span></th>';
-	$html .= '<th class="rpp_h_night"><span>'.Text::_('COM_RENTALOTPLUS_PRICES_EXTRA_NIGHT').'</span></th>';
+		$html .= '<th scope="col" class="rpp_h_name"><span>'.$headings['name'].'</span></th>';
+	$html .= '<th scope="col" class="rpp_h_period"><span>'.$headings['period'].'</span></th>';
+	$html .= '<th scope="col" class="rpp_h_min"><span>'.$headings['min'].'</span></th>';
+	$html .= '<th scope="col" class="rpp_h_min_stay"><span>'.$headings['min_stay'].'</span></th>';
+	$html .= '<th scope="col" class="rpp_h_night"><span>'.$headings['night'].'</span></th>';
 	$html .= '</tr></thead>';
 
 	$html .= "\n<tbody>";
@@ -204,13 +230,12 @@ static function draw_table($rows, $config_data, $currency_data, $extra_names = a
 		$odd = !$odd;
 		$html .= "\n".'<tr class="'.$class.'">';
 		if ($show_name)
-			$html .= '<td class="rpp_name">'.htmlspecialchars($row->name).'</td>';
-		$html .= '<td class="rpp_from">'.LARP_Util::format_date($row->date_from, $config_data->date_format).'</td>';
-		$html .= '<td class="rpp_dash">-</td>';
-		$html .= '<td class="rpp_to">'.LARP_Util::format_date($row->date_last, $config_data->date_format).'</td>';
-		$html .= '<td class="rpp_min">'.$row->min_nights.' '.Text::_('COM_RENTALOTPLUS_NIGHTS').'</td>';
-		$html .= '<td class="rpp_price rpp_min_stay">'.LARP_Util::format_money($row->price_min_stay, $currency_data->currency_format, $currency_data->symbol).'</td>';
-		$html .= '<td class="rpp_price rpp_night">'.LARP_Util::format_money($row->price_night, $currency_data->currency_format, $currency_data->symbol).'</td>';
+			$html .= '<td class="rpp_name" data-label="'.$labels['name'].'">'.htmlspecialchars($row->name).'</td>';
+		$html .= '<td class="rpp_period" data-label="'.$labels['period'].'"><span class="rpp_from">'.LARP_Util::format_date($row->date_from, $config_data->date_format).'</span>'.
+			' <span class="rpp_dash">&ndash;</span> <span class="rpp_to">'.LARP_Util::format_date($row->date_last, $config_data->date_format).'</span></td>';
+		$html .= '<td class="rpp_min" data-label="'.$labels['min'].'">'.$row->min_nights.' '.Text::_('COM_RENTALOTPLUS_NIGHTS').'</td>';
+		$html .= '<td class="rpp_price rpp_min_stay" data-label="'.$labels['min_stay'].'">'.LARP_Util::format_money($row->price_min_stay, $currency_data->currency_format, $currency_data->symbol).'</td>';
+		$html .= '<td class="rpp_price rpp_night" data-label="'.$labels['night'].'">'.LARP_Util::format_money($row->price_night, $currency_data->currency_format, $currency_data->symbol).'</td>';
 		$html .= '</tr>';
 		}
 	$html .= "\n</tbody></table></div>";
