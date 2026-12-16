@@ -3,10 +3,10 @@
 /* Headings */
 
 div.rp_page h3         {font-family:'Trebuchet MS';font-size:1.5em; color:#4b7325}
-div.rp_form_wrapper h3 {font-family:'Trebuchet MS';font-size:1.5em; color:#4b7325}
+div.rp_form_wrapper h3, div.rp_extras_wrapper h2 {font-family:'Trebuchet MS';font-size:1.5em; color:#4b7325}
 div.rp_book1_wrapper h3, div.rp_book2_wrapper h3 {background-color:white;color:#4b7325;border-top:1px solid gray;border-bottom:1px solid gray;padding:1px 2px}
 div.rp_extras_wrapper  {background-color:#4b7325}
-div.rp_extras_wrapper h3 {color:white}
+div.rp_extras_wrapper h3, div.rp_extras_wrapper h2 {color:white}
 
 /* Search */
 
