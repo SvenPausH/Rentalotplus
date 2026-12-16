@@ -160,8 +160,11 @@ static function splitReadMore($unit_data, $resolve_more = false)
 //-----------------------------------------------------------------------------------
 // Draw the extras on the front end
 //
-static function draw_extras($extras_list, $currency_format, $currency_symbol, $config_data)
+// $heading_level: level of the heading (2-6), default 3 = <h3>
+//
+static function draw_extras($extras_list, $currency_format, $currency_symbol, $config_data, $heading_level = 3)
 {
+	$heading_level = max(2, min(6, (int) $heading_level));
 	$html = '';
 	$num_extras = count($extras_list);
 	if ($num_extras == 0)
@@ -170,7 +173,7 @@ static function draw_extras($extras_list, $currency_format, $currency_symbol, $c
 	$html = '<div class="rp_form_wrapper rp_extras_wrapper">';
 
 	if ($config_data->front_extras_name != '')
-		$html .= '<h3>'.$config_data->front_extras_name.'</h3>';
+		$html .= '<h'.$heading_level.'>'.$config_data->front_extras_name.'</h'.$heading_level.'>';
 	$html .= '<table class="rp_extras_table">';
 
 	$images_column = false;

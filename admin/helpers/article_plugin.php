@@ -494,7 +494,7 @@ function display_extras()
 		$this->config_data->front_extras_name = '';
 	$extra_model = new RentalotplusModelExtra;
 	$extras_list = $extra_model->getOneBookingExtras(0, $this->current_currency_row->customer_rate, 1, $unit_id);
-	$html = LARP_view::draw_extras($extras_list, $this->current_currency_row->currency_format, $this->current_currency_row->symbol, $this->config_data);
+	$html = LARP_view::draw_extras($extras_list, $this->current_currency_row->currency_format, $this->current_currency_row->symbol, $this->config_data, $this->resolved_params->heading_level);
 	return $html;
 }
 
@@ -1074,7 +1074,8 @@ function resolve_params($match1)
 		array('name' => 'enquiry_button', 'default' => 'config',        'bool' => true),
 		array('name' => 'book_button',    'default' => 'config',        'bool' => true),
 		array('name' => 'extra_id',       'default' => '',              'bool' => false),		// view=prices: extras included in the price, e.g. 5 or 5+7
-		array('name' => 'table_class',    'default' => '',              'bool' => false));		// view=prices: own CSS class of the table instead of rpc_table
+		array('name' => 'table_class',    'default' => '',              'bool' => false),		// view=prices: own CSS class of the table instead of rpc_table
+		array('name' => 'heading_level',  'default' => '3',             'bool' => false));		// view=extras: 2-6 for <h2>...<h6>, so the page has a correct heading order
 
 // $match1 contains the unparsed call parameters for this instance, e.g:
 //	  view=block  unit_id=2  date_from="Y"  date_to='y'  heading=No
@@ -1165,6 +1166,10 @@ function resolve_params($match1)
 
 	if (($params->max_months != 'config') && !LARP_Util::is_posint($params->max_months, false))
 		return Text::_('COM_RENTALOTPLUS_INVALID').' max_months='.$params->max_months;
+
+	if (!preg_match('/^[2-6]$/', (string) $params->heading_level))
+		return Text::_('COM_RENTALOTPLUS_INVALID').' heading_level='.$params->heading_level;
+	$params->heading_level = (int) $params->heading_level;
 
 	if (($params->table_class !== '') && !preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $params->table_class))
 		return Text::_('COM_RENTALOTPLUS_INVALID').' table_class='.$params->table_class;
