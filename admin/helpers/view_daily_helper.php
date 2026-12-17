@@ -455,12 +455,25 @@ static function _draw_single_month($calendar, $day_names, $config_data, $currenc
         && ($config_data->sb_force_end == 1))                                   // forcing end date
             $class_name = str_replace('rpd_clickable', '', $class_name);        // remove clickable
             
-// generate the day cell            
+// the state as text, because the colour alone is not accessible:
+// - hidden text for screen readers (after the day number, which the Javascript reads from the first span)
+// - a plain title for mouse users, if no tooltip is configured
+
+		if ($date_check < $today_yyyy_mm_dd)
+			$status_text = Text::_('COM_RENTALOTPLUS_UNAVAILABLE');
+		else
+			$status_text = self::_status_text($day_struct, $date_info);
+		$status_text = htmlspecialchars($status_text, ENT_QUOTES, 'UTF-8');
+		if ($cell_title == '')
+			$cell_title = ' title="'.$status_text.'"';
+		$cell_status = '<span class="rpd_sr">, '.$status_text.'</span>';
+
+// generate the day cell
 
 		$cell_class = ' class="'.$class_name.'"';
 		if ($day_num <= 9)
 			$day_num = '&nbsp;'.$day_num.'&nbsp;';
-		$html .= '<td'.$cell_class.$cell_title.'><span>'.$day_num.'</span>'.$cell_price.'</td>';
+		$html .= '<td'.$cell_class.$cell_title.'><span>'.$day_num.'</span>'.$cell_status.$cell_price.'</td>';
 		$column_count ++;
         $previous_day_state = $day_struct['status'];
 		} // end foreach
@@ -489,6 +502,45 @@ static function _draw_single_month($calendar, $day_names, $config_data, $currenc
 // Make a tooltip for a daily availability calendar
 //
 static function _make_tooltip($day_struct, $config_data, $date_info, $price_text)
+{
+	$status_text = self::_status_text($day_struct, $date_info);
+
+	if ((isset($day_struct['date_from'])) && (isset($day_struct['date_to'])) && ($day_struct['price'] > 0))
+		{
+		$nights = LARP_Util::number_of_nights($day_struct['date_from'], $day_struct['date_to']);
+		$formatted_date = LARP_Util::format_date($day_struct['date_from'], $config_data->date_format);
+		}
+	else
+		{
+		$nights = 1;
+		$formatted_date = '';
+		}
+
+	if ($nights == 1)
+		$nights_text = $formatted_date;
+	else
+		$nights_text = Text::sprintf('COM_RENTALOTPLUS_X_DAYS_FROM_XDATE',$nights,$formatted_date);
+
+	$status_text = "<div class='rpd_tt-status'>".$status_text.'</div>';
+
+	if (!empty($price_text))
+		$price_text = "<div class='rpd_tt-price'>".$price_text.'</div>';
+
+	if (!empty($nights_text))
+		$nights_text = "<div class='rpd_tt-nights'>".$nights_text.'</div>';
+
+	if ($config_data->show_comments && !empty($day_struct['comment']))
+		$comment = "<div class='rpd_tt-comment'>".$day_struct['comment'].'</div>';
+	else
+		$comment = '';
+
+	return $status_text.$nights_text.$price_text.$comment;
+}
+
+//---------------------------------------------------------------------------------------------
+// The state of a day in the daily availability calendar as plain text (for the tooltip, the title and screen readers)
+//
+static function _status_text($day_struct, $date_info)
 {
 	switch ($day_struct['status'])
 		{
@@ -520,37 +572,8 @@ static function _make_tooltip($day_struct, $config_data, $date_info, $price_text
 	// hier mla schauen was mit depart_only ist.
 	//if ($day_struct['changeover'] == 2)
 	//	$status_text = Text::_('COM_RENTALOTPLUS_AVAILABLE').' ('.Text::_($date_info['depart_only']).')';
-		
-	if ((isset($day_struct['date_from'])) && (isset($day_struct['date_to'])) && ($day_struct['price'] > 0))
-		{
-		$nights = LARP_Util::number_of_nights($day_struct['date_from'], $day_struct['date_to']);
-		$formatted_date = LARP_Util::format_date($day_struct['date_from'], $config_data->date_format);
-		}
-	else
-		{
-		$nights = 1;
-		$formatted_date = '';
-		}
-		
-	if ($nights == 1)
-		$nights_text = $formatted_date;
-	else
-		$nights_text = Text::sprintf('COM_RENTALOTPLUS_X_DAYS_FROM_XDATE',$nights,$formatted_date);
 
-	$status_text = "<div class='rpd_tt-status'>".$status_text.'</div>';
-
-	if (!empty($price_text))
-		$price_text = "<div class='rpd_tt-price'>".$price_text.'</div>';
-
-	if (!empty($nights_text))
-		$nights_text = "<div class='rpd_tt-nights'>".$nights_text.'</div>';
-
-	if ($config_data->show_comments && !empty($day_struct['comment']))
-		$comment = "<div class='rpd_tt-comment'>".$day_struct['comment'].'</div>';
-	else
-		$comment = '';
-
-	return $status_text.$nights_text.$price_text.$comment;
+	return $status_text;
 }
 
 // -------------------------------------------------------------------------------

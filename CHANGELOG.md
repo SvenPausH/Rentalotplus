@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.11 – 17.12.2026
+
+**Belegungskalender barrierefrei: Status als Text**
+- Jeder Tag im Tageskalender (`view=daily`) enthält den Status jetzt zusätzlich als Text („Verfügbar“, „Reserviert“, „Nicht verfügbar“). Bisher war er nur an der Farbe erkennbar.
+- Für Screenreader steht der Status als unsichtbarer Text hinter der Tageszahl (neue CSS-Klasse `rpd_sr`, ausgeblendet über `.rpd_table .rpd_sr` in `rentalotplus_base.css`).
+- Ohne eingeschaltete Tooltips zeigt die Maus den Status als einfachen Hinweis (`title`). Mit Tooltips bleibt alles wie bisher.
+- Vergangene Tage werden als „Nicht verfügbar“ ausgegeben.
+- Die Ermittlung des Status-Textes steckt jetzt in einer eigenen Funktion `_status_text()`, die auch der Tooltip verwendet. Der Tooltip zeigt dasselbe wie bisher.
+
 ## 22.10 – 17.12.2026
 
 **Objekte: abweichende Zeiträume optional mit Jahr**
