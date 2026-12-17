@@ -1125,6 +1125,22 @@ static function get_effective_unit_data($unit_data, $arrival_date, $departure_da
 		$month_from_field = 'mm_from_'.$i;
 		$day_to_field = 'dd_to_'.$i;
 		$month_to_field = 'mm_to_'.$i;
+
+	// a period with years applies only between these two dates
+		$year_from = (string) ($period_data->{'yyyy_from_'.$i} ?? '');
+		$year_to = (string) ($period_data->{'yyyy_to_'.$i} ?? '');
+		if (($year_from !== '') && ($year_to !== ''))
+			{
+			$period_from = sprintf('%04d-%02d-%02d', $year_from, $period_data->$month_from_field, $period_data->$day_from_field);
+			$period_to = sprintf('%04d-%02d-%02d', $year_to, $period_data->$month_to_field, $period_data->$day_to_field);
+			$match = (substr($arrival_date, 0, 10) >= $period_from) && (substr($arrival_date, 0, 10) <= $period_to);
+			LARP_trace::trace("Checking arrival ".$arrival_date." against period $i from $period_from to $period_to: ".($match ? 'match' : 'no match'));
+			if ($match)
+				self::apply_period($period_data, $i, $return_array);
+			continue;
+			}
+
+	// a period without years applies every year
 		$period_from_unix = mktime(0,0,0,$period_data->$month_from_field,$period_data->$day_from_field,2000);
 		$period_to_unix = mktime(0,0,0,$period_data->$month_to_field,$period_data->$day_to_field,2000);
 		if ($period_from_unix == $period_to_unix)
@@ -1144,21 +1160,27 @@ static function get_effective_unit_data($unit_data, $arrival_date, $departure_da
 				$match = true;
 			}
 		if ($match)
-			{
-			LARP_trace::trace("Arrival date matches period $i");
-			$min_nights_field = 'min_nights_'.$i;
-			$max_nights_field = 'max_nights_'.$i;
-			$security_deposit_field = 'security_deposit_'.$i;
-			if (!empty($period_data->$min_nights_field))
-				$return_array['min_nights'] = $period_data->$min_nights_field;
-			if (!empty($period_data->$max_nights_field))
-				$return_array['max_nights'] = $period_data->$max_nights_field;
-			if (!empty($period_data->$security_deposit_field))
-				$return_array['security_deposit'] = $period_data->$security_deposit_field;
-			}
+			self::apply_period($period_data, $i, $return_array);
 		}
 	LARP_trace::trace("get_effective_unit_data for unit ".$unit_data->id." arriving $arrival_date : ".print_r($return_array,true));
 	return $return_array;
+}
+
+// ---------------------------------------------------------------------------
+// Use the values of a matching period; empty values keep the unit's own value
+//
+static function apply_period($period_data, $i, &$return_array)
+{
+	LARP_trace::trace("Arrival date matches period $i");
+	$min_nights_field = 'min_nights_'.$i;
+	$max_nights_field = 'max_nights_'.$i;
+	$security_deposit_field = 'security_deposit_'.$i;
+	if (!empty($period_data->$min_nights_field))
+		$return_array['min_nights'] = $period_data->$min_nights_field;
+	if (!empty($period_data->$max_nights_field))
+		$return_array['max_nights'] = $period_data->$max_nights_field;
+	if (!empty($period_data->$security_deposit_field))
+		$return_array['security_deposit'] = $period_data->$security_deposit_field;
 }
 
 // ---------------------------------------------------------------------------

@@ -116,6 +116,27 @@ function check()
 	if (!LARP_Util::is_number($this->_data->uopa_amount, true, -9999999, 9999999))
 		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').' ('.Text::_('COM_RENTALOTPLUS_OCCUPANCY_ADJUSTMENT').' - '.Text::_('COM_RENTALOTPLUS_AMOUNT').')';	      
 
+// periods with years: valid years, start not after the end
+
+	$period_data = @unserialize($this->_data->period_data ?? '', ['allowed_classes' => ['stdClass']]);
+	if (is_object($period_data))
+		for ($i=1; $i <= 5; $i++)
+			{
+			$year_from = (string) ($period_data->{'yyyy_from_'.$i} ?? '');
+			$year_to = (string) ($period_data->{'yyyy_to_'.$i} ?? '');
+			if (($year_from === '') && ($year_to === ''))
+				continue;
+			if (!LARP_Util::is_posint($year_from, false, 2000, 2099) || !LARP_Util::is_posint($year_to, false, 2000, 2099))
+				{
+				$errors[] = Text::sprintf('COM_RENTALOTPLUS_PERIOD_YEAR_INVALID', $i);
+				continue;
+				}
+			$from = sprintf('%04d-%02d-%02d', $year_from, $period_data->{'mm_from_'.$i}, $period_data->{'dd_from_'.$i});
+			$to = sprintf('%04d-%02d-%02d', $year_to, $period_data->{'mm_to_'.$i}, $period_data->{'dd_to_'.$i});
+			if ($from > $to)
+				$errors[] = Text::sprintf('COM_RENTALOTPLUS_PERIOD_START_AFTER_END', $i);
+			}
+
 // verify any calls to our plugins (should return a blank string)
 
 	$error = self::verify_plugin_calls($this->_data->description);
@@ -238,6 +259,22 @@ function getPostData()
 			$period_data->$day_to_field = 28;
 		if (!is_numeric($period_data->$security_deposit_field))
 			$period_data->$security_deposit_field = '';
+
+	// optional years: empty = every year, as before; if only one year is given, the other one follows from it
+		$year_from_field = 'yyyy_from_'.$i;
+		$year_to_field = 'yyyy_to_'.$i;
+		$year_from = trim((string) ($period_data->$year_from_field ?? ''));
+		$year_to = trim((string) ($period_data->$year_to_field ?? ''));
+		$year_from = (($year_from === '') || ($year_from === '0')) ? '' : $year_from;
+		$year_to = (($year_to === '') || ($year_to === '0')) ? '' : $year_to;
+		$from_md = sprintf('%02d-%02d', $period_data->$month_from_field, $period_data->$day_from_field);
+		$to_md = sprintf('%02d-%02d', $period_data->$month_to_field, $period_data->$day_to_field);
+		if (($year_from !== '') && ($year_to === '') && ctype_digit($year_from))
+			$year_to = (string) (($to_md >= $from_md) ? (int) $year_from : (int) $year_from + 1);
+		if (($year_to !== '') && ($year_from === '') && ctype_digit($year_to))
+			$year_from = (string) (($from_md <= $to_md) ? (int) $year_to : (int) $year_to - 1);
+		$period_data->$year_from_field = $year_from;
+		$period_data->$year_to_field = $year_to;
 		}		
 	$this->_data->period_data = serialize($period_data);
         

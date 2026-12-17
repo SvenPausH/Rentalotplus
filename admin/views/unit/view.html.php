@@ -189,14 +189,16 @@ function edit()
     echo HTMLHelper::_('uitab.addTab', 'unit_tabs', 'details', Text::_('COM_RENTALOTPLUS_DETAILS'));
 	echo $form->renderFieldset('details');	
     echo '<table class="table table-bordered table-condensed table-striped table-centered width-auto">';
-	echo '<tr><th colspan="2">'.Text::_('COM_RENTALOTPLUS_START_DATE').'</th><th colspan="2">'.Text::_('COM_RENTALOTPLUS_END_DATE').'</th><th>'.Text::_('COM_RENTALOTPLUS_MIN_NIGHTS').'</th><th>'.Text::_('COM_RENTALOTPLUS_MAX_NIGHTS').'</th><th>'.Text::_('COM_RENTALOTPLUS_SECURITY_DEPOSIT').'</th></tr>';
+	echo '<tr><th colspan="3">'.Text::_('COM_RENTALOTPLUS_START_DATE').'</th><th colspan="3">'.Text::_('COM_RENTALOTPLUS_END_DATE').'</th><th>'.Text::_('COM_RENTALOTPLUS_MIN_NIGHTS').'</th><th>'.Text::_('COM_RENTALOTPLUS_MAX_NIGHTS').'</th><th>'.Text::_('COM_RENTALOTPLUS_SECURITY_DEPOSIT').'</th></tr>';
 	for ($i=1; $i <= 5; $i++)
 		{
 		echo '<tr>';
 		echo '<td>'.$form->getInput('dd_from_'.$i).'</td>';
 		echo '<td>'.$form->getInput('mm_from_'.$i).'</td>';
+		echo '<td>'.$form->getInput('yyyy_from_'.$i).'</td>';
 		echo '<td>'.$form->getInput('dd_to_'.$i).'</td>';
 		echo '<td>'.$form->getInput('mm_to_'.$i).'</td>';
+		echo '<td>'.$form->getInput('yyyy_to_'.$i).'</td>';
 		echo '<td>'.$form->getInput('min_nights_'.$i).'</td>';
 		echo '<td>'.$form->getInput('max_nights_'.$i).'</td>';
 		echo '<td>'.$form->getInput('security_deposit_'.$i).'</td>';

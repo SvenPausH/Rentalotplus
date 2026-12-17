@@ -1,0 +1,85 @@
+# Changelog
+
+Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
+
+## 22.10 – 17.12.2026
+
+**Objekte: abweichende Zeiträume optional mit Jahr**
+- Bei „Mindesttage, Höchsttage und Kaution für bestimmte Zeiträume abweichend festlegen“ kann für Start und Ende jetzt optional ein Jahr eingetragen werden.
+- Ohne Jahr gilt der Zeitraum wie bisher jedes Jahr (nur Tag und Monat). Mit Jahr gilt er nur zwischen den beiden Daten, z. B. 18.12.2026 bis 09.01.2027.
+- Ist nur ein Jahr eingetragen, wird das andere beim Speichern ergänzt (18.12.2026 bis 09.01. → 09.01.2027).
+- Beim Speichern wird geprüft, dass das Startdatum nicht nach dem Enddatum liegt und das Jahr zwischen 2000 und 2099 liegt.
+- Bestehende Zeiträume bleiben unverändert; eine Datenbankänderung ist nicht nötig.
+
+## 22.09 – 16.12.2026
+
+**Beitragsansicht Extras: Ebene der Überschrift einstellbar**
+- Neuer Parameter `heading_level` für `{rentalot_plus view=extras}`: `2` bis `6` für `<h2>` bis `<h6>`, Standard `3`. Damit stimmt die Reihenfolge der Überschriften im Beitrag (wichtig für Barrierefreiheit und Suchmaschinen).
+- Die Seiten der Komponente verwenden weiter `<h3>`.
+- Die mitgelieferten Farbschemata (blau, braun, dunkel, grün) gestalten `<h2>` in der Extras-Box wie `<h3>`.
+
+## 22.08 – 16.12.2026
+
+**Preistabelle im Beitrag (`view=prices`)**
+- Neuer Parameter `table_class`: eigene CSS-Klasse der Tabelle statt `rpc_table`, z. B. um die Gestaltung einer vorhandenen Tabelle im Template zu übernehmen.
+- Der Zeitraum steht in einer Zelle („18.12.2026 – 09.01.2027“).
+- Jede Zelle hat ein `data-label` mit ihrer Spaltenüberschrift; die Tabelle steckt in `div.table-responsive`. Damit lässt sie sich auf dem Handy als Karten darstellen.
+- Mindestnächte: angezeigt wird der Wert, der für die meisten Anreisetage der Saison gilt (bei Gleichstand der größere). Vorher zählte nur der erste Anreisetag, was falsche Werte ergab, wenn ein abweichender Zeitraum einen Tag nach der Saison begann.
+
+## 22.07 – 15.12.2026
+
+- Neue Beitragsansicht `{rentalot_plus view=prices}`: Saison-Preistabelle mit Saisonname (Kommentar des Preises), Zeitraum, Mindestnächten, Preis für den Mindestaufenthalt inklusive Extras (`extra_id=5` oder `5+7`) und Preis je weitere Nacht. Angezeigt werden nur buchbare Zeiträume ab heute.
+- Preise → Alle bearbeiten: Kommentar je Zeitraum bearbeitbar; Kommentar per „Setzen“ in alle angehakten Zeiträume übernehmen.
+- Preisbericht: Spalte Kommentar; eine neue Zeile beginnt auch, wenn sich nur der Kommentar ändert.
+- Datumsfelder: fehlende führende Nullen und zweistellige Jahre werden ergänzt (1.1.28 → 01.01.2028).
+- Filterlisten, z. B. die Buchungssuche: Enter startet die Suche wie „Los“.
+- Das Admin-JavaScript wird nach jeder Änderung neu geladen (Versionsparameter = Dateidatum).
+
+## 22.06 – 15.12.2026
+
+- Deutsche Sprachdateien vollständig übersetzt.
+
+## 22.05 – 15.12.2026
+
+**Kalender-Beschleunigung optional (Konfiguration → Allgemein)**
+- Die Zwischentabelle mit gespeicherter Prozedur ist jetzt eine Option; beim Einschalten wird geprüft, ob der Server sie erlaubt.
+- Installation und Deinstallation brechen nicht mehr ab, wenn Prozedur oder Event nicht angelegt werden können.
+- Ohne MySQL-Event wird die Zwischentabelle beim Kalenderaufruf aktualisiert, wenn sie älter als 60 Minuten ist.
+- Statusanzeige mit letzter Aktualisierung und Geschwindigkeitstest (ohne/mit Zwischentabelle).
+- Der Kalender zeigt wieder nur das gewählte Objekt und beachtet Datumsbereich, Datumsformat, Wochennummern und Währung.
+
+**Neuinstallation repariert**
+- Der vollständige Installer (Tabellen, neue Spalten, Grundeinstellungen) liegt jetzt in der `install.php` im Hauptordner, die Joomla tatsächlich ausführt.
+- Im Manifest fehlte der Ordner `sql`; dadurch brach jede Neuinstallation ab.
+- Prüfung auf das Hathor-Template entfernt (gibt es seit Joomla 4 nicht mehr).
+
+## 22.04 – 13.12.2026
+
+- Preise → Neu: Spalten Tarif 1 und Tarif 2 je Preisperiode, auch in der Vorschau. Ein leeres Feld (= 0) bedeutet: es gilt der Standardpreis.
+- Preise → Alle bearbeiten: je Zeitraum Status, Datum und Haken in Zeile 1, Preis, Tarif 1 und Tarif 2 in Zeile 2. „Setzen“ setzt auch die Tarife in den angehakten Zeiträumen; ein leeres Feld lässt den Wert unverändert.
+- Import/Export: neue Spalten „Price Tariff 1“ und „Price Tariff 2“; Dateien ohne diese Spalten werden weiter importiert.
+- Neuer Button „Fehlende Tage prüfen“: findet Tage ohne Preis im gewählten Zeitraum.
+- Neuer Preisbericht: Preise als Saisons je Objekt; Lücken werden rot angezeigt.
+
+## 22.03 – 13.12.2026
+
+- Preistarife je Ursprungsquelle: Jede Quelle nutzt den Standardpreis, Tarif 1 oder Tarif 2. Fest eingebaute Quellen-IDs im Preis-Code entfernt.
+- Tarif 1 und Tarif 2 in Preisliste, Einzelbearbeitung und „Alle bearbeiten“; die Felder erscheinen nur, wenn eine Quelle einen Tarif nutzt.
+- iCal-Export: neue Datumsoption „Ganze Tage, Abreisetag eingeschlossen (+1 Tag)“; die zweite Datei `*_2.ics` entfällt.
+- Release-Workflow prüft die Version des Tags und schreibt sie beim Bau ins Manifest.
+
+## 22.02 – 11.12.2026
+
+- Neuer Buchungsstatus „Geblockt“: blockiert Tage im Kalender und in der Verfügbarkeitsprüfung, wird im iCal-Export als belegt geliefert und zählt in keinem Bericht.
+- iCal-Export je Sync-Objekt konfigurierbar (Beschreibung, ganze Tage oder mit Uhrzeit).
+- Neuer Reinigungsbericht mit Extras als Spalten, mit oder ohne Gastdaten, Stornos in Rot.
+- Berichtsfilter Buchungen / Anfragen / Alle für Quellen-Diagramm, Quellenbericht, Extras-Diagramm und Buchungsübersicht.
+- Buchungsliste mit neuen Filtern.
+- E-Mail-Variable `%T_ANREDE%` mehrsprachig.
+- Deutsche Oberfläche: Status „Inaktiv“ heißt jetzt „Storniert“.
+
+## Frühere Versionen
+
+- Plan sofort aktuell, Spam-Schutz im Anfrageformular, Absicherung von SQL-Abfragen und gespeicherten Daten.
+- Buchung kopieren, Eingabebereinigung, gesperrte Tage im Kalender, Sicherheitskorrekturen.
+- Weitere Änderungen siehe [Git-Historie](https://github.com/SvenPausH/Rentalotplus/commits/main).

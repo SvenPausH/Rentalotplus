@@ -18,8 +18,8 @@ use Joomla\CMS\Language\Text;
 //   and the same comment; the comment is shown as the season name
 // - a day without a price, or a price of 0, ends a season and is not shown
 // - min nights come from the unit (Mindestbuchung) or from the unit's period overrides
-//   (period_data), which depend on the arrival date; the overrides use day and month only, so
-//   they often don't match a season exactly. The table shows the min nights that apply to most
+//   (period_data), which depend on the arrival date; overrides without a year use day and month
+//   only, so they often don't match a season exactly. The table shows the min nights that apply to most
 //   arrival days of the season (if equal: the larger value)
 // - a season is only shown from its first arrival date that is today or later AND still
 //   allows a stay of min nights inside the season; if there is no such date it is not shown
