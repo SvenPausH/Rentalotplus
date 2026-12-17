@@ -50,6 +50,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_from_1" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="dd_to_1" type="number" min="1" max="31" />
         <field name="mm_to_1" type="list" default="1" >
             <option value="1">JANUARY</option>
@@ -65,6 +66,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_to_1" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="min_nights_1" type="number" min="0" max="999" />
 		<field name="max_nights_1" type="number" min="0" max="999" />
 		<field name="security_deposit_1" type="text" />
@@ -84,6 +86,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_from_2" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="dd_to_2" type="number" min="1" max="31" />
         <field name="mm_to_2" type="list" default="1" >
             <option value="1">JANUARY</option>
@@ -99,6 +102,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_to_2" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="min_nights_2" type="number" min="0" max="999" />
 		<field name="max_nights_2" type="number" min="0" max="999" />
 		<field name="security_deposit_2" type="text" />
@@ -118,6 +122,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_from_3" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="dd_to_3" type="number" min="1" max="31" />
         <field name="mm_to_3" type="list" default="1" >
             <option value="1">JANUARY</option>
@@ -133,6 +138,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_to_3" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="min_nights_3" type="number" min="0" max="999" />
 		<field name="max_nights_3" type="number" min="0" max="999" />
 		<field name="security_deposit_3" type="text" />
@@ -152,6 +158,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_from_4" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="dd_to_4" type="number" min="1" max="31" />
         <field name="mm_to_4" type="list" default="1" >
             <option value="1">JANUARY</option>
@@ -167,6 +174,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_to_4" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="min_nights_4" type="number" min="0" max="999" />
 		<field name="max_nights_4" type="number" min="0" max="999" />
 		<field name="security_deposit_4" type="text" />
@@ -186,6 +194,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_from_5" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="dd_to_5" type="number" min="1" max="31" />
         <field name="mm_to_5" type="list" default="1" >
             <option value="1">JANUARY</option>
@@ -201,6 +210,7 @@
             <option value="11">NOVEMBER</option>
             <option value="12">DECEMBER</option>
         </field>
+		<field name="yyyy_to_5" type="number" min="2000" max="2099" hint="COM_RENTALOTPLUS_YEAR_OPTIONAL" />
 		<field name="min_nights_5" type="number" min="0" max="999" />
 		<field name="max_nights_5" type="number" min="0" max="999" />
 		<field name="security_deposit_5" type="text" />
