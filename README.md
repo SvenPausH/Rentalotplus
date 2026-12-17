@@ -17,7 +17,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Dies
 - [Anzeige auf der Website](#anzeige-auf-der-website)
 - [Gestaltung (CSS)](#gestaltung-css)
 - [Zusatz-Erweiterungen](#zusatz-erweiterungen)
-- [Entwicklung und Releases](#entwicklung-und-releases)
+- [Änderungen und Fehlermeldungen](#änderungen-und-fehlermeldungen)
 - [Credits und Lizenz](#credits-und-lizenz)
 
 ---
@@ -135,17 +135,9 @@ Die Preistabelle (`view=prices`) wird bei jedem Aufruf aus den gespeicherten Pre
 
 ---
 
-## Entwicklung und Releases
+## Änderungen und Fehlermeldungen
 
-- Versionen folgen dem Schema `JJ.NN` (z. B. 22.10). Änderungen stehen in der [CHANGELOG.md](CHANGELOG.md).
-- Ein Release entsteht durch einen Tag:
-
-  ```bash
-  git tag v22.10
-  git push origin v22.10
-  ```
-
-  Der GitHub-Workflow (`.github/workflows/build.yml`) prüft die Versionsnummer, schreibt sie ins Manifest, baut das Installationspaket und legt das Release mit den Commit-Nachrichten als Beschreibung an.
+- Alle Versionen und Änderungen stehen in der [CHANGELOG.md](CHANGELOG.md).
 - Fehler und Vorschläge bitte als [Issue](https://github.com/SvenPausH/Rentalotplus/issues) melden.
 
 Ältere Handbücher des ursprünglichen Entwicklers liegen im Ordner `doku` (Stand Version 21, auf Englisch). Neuere Funktionen sind dort nicht beschrieben.
