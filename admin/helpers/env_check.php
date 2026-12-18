@@ -36,7 +36,7 @@ function environment_check($config_model, $config_data, $caller)
         $joomla_version = '1.x';
 	if (version_compare($joomla_version,"4.0","<"))
         $errors[] = "This version of Rentalot Plus requires at least Joomla 4.0. Your version is $joomla_version";
-	if (substr($joomla_version,0,1) > "5")
+	if (version_compare($joomla_version,"7.0",">="))
         $warnings[] = "This version of Rentalot Plus has not been tested on this version of Joomla";
 
 // Check if the tmp directory is writeable
@@ -110,18 +110,6 @@ function environment_check($config_model, $config_data, $caller)
 	if (PluginHelper::isEnabled('system', 'cache'))
 		$warnings[] = Text::_('COM_RENTALOTPLUS_ENV_CACHE2');
 
-// do we have a transaction ID? (only show this once per install)
-
-	if (!file_exists(JPATH_ROOT.'/administrator/components/com_rentalotplus/tid_notice.txt'))
-        {
-        $purchase_id = $config_model->get_tid();         // do we have a transaction ID?
-        if (empty($purchase_id))
-            {
-            $warnings[] = Text::_('COM_RENTALOTPLUS_PURCHASE_ID_CONFIG');
-		    @file_put_contents(JPATH_ROOT.'/administrator/components/com_rentalotplus/tid_notice.txt', 'y');
-            }
-        }
-        
 // if this is a multi-language site, make sure the Joomla Language Plugin is enabled
 
     $published_languages = LARP_Util::get_site_languages();
