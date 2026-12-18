@@ -72,12 +72,8 @@
 	
 </administration>
 
-<!-- Update Server temporarily disabled - manual updates via GitHub Releases
 <updateservers>
-    <server type="extension" priority="1" name="Rentalotplus Updates">
-        https://github.com/SvenPausH/Rentalotplus/releases/latest
-    </server>
+    <server type="extension" priority="1" name="Rentalot Plus">https://github.com/SvenPausH/Rentalotplus/releases/latest/download/updates.xml</server>
 </updateservers>
--->
 
 </extension>
