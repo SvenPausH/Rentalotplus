@@ -60,7 +60,7 @@
 </administration>
 
 <updateservers>
-    <server type="extension" priority="2" name="Rentalot Plus Component"><![CDATA[https://github.com/SvenPausH/Rentalotplus/jupdate?product=rentalotplus]]></server>
+    <server type="extension" priority="1" name="Rentalot Plus">https://github.com/SvenPausH/Rentalotplus/releases/latest/download/updates.xml</server>
 </updateservers>
 
 </extension>
