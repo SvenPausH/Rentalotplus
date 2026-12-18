@@ -148,7 +148,7 @@ public function postflight($type, $parent)
 
 // check the Joomla version
 
-	if (substr(JVERSION,0,1) > "5")
+	if (version_compare(JVERSION, "7.0", ">="))
         $this->app->enqueueMessage("This version of Rentalot Plus has not been tested on this version of Joomla and is unlikely to work correctly", 'notice');
 
 // get the component version from the component manifest xml file
@@ -183,6 +183,7 @@ public function postflight($type, $parent)
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/controllers/paymentcontroller.php');
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/forms/config_ical.xml');
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/helpers/notifier_plugin.php');
+	@unlink(JPATH_SITE.'/components/com_rentalotplus/controllers/rentalotplus.php');
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/helpers/rentalot_plus_helper.php');
 	@rename(JPATH_SITE.'/media/com_rentalotplus/css/com_rentalotplus.css', JPATH_SITE.'/media/com_rentalotplus/css/OLD_com_rentalotplus.css');
 	@unlink(JPATH_SITE.'/components/com_rentalotplus/views/block/metadata.xml');

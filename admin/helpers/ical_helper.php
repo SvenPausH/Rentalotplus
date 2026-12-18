@@ -7,6 +7,11 @@ Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted Access');
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+use Joomla\Http\HttpFactory;
     
 define ("LARP_ICAL_NAME_FROM_SUMMARY", 1);
 define ("LARP_ICAL_NAME_FROM_DESCRIPTION", 2);
@@ -85,8 +90,8 @@ static function ical_auto_export($config_model, $booking_model, $log_model, $tri
         @file_put_contents($ical_file_path, 'Test');
 	if (!is_writable($ical_file_path))
         {
-        $log_title = JText::_('COM_RENTALOTPLUS_FILE_NOT_WRITEABLE').': '.$config_data->ical_file_name;
-		$log_message = JText::_('COM_RENTALOTPLUS_FILE_NOT_WRITEABLE').'<br /><br />'.$ical_file_path; 
+        $log_title = Text::_('COM_RENTALOTPLUS_FILE_NOT_WRITEABLE').': '.$config_data->ical_file_name;
+		$log_message = Text::_('COM_RENTALOTPLUS_FILE_NOT_WRITEABLE').'<br /><br />'.$ical_file_path; 
         $log_model->create_new(LARP_LOG_OTHER_ERROR, $log_title, $log_message);
         return;
         }
@@ -115,9 +120,9 @@ static function ical_auto_export($config_model, $booking_model, $log_model, $tri
     
     if ($trigger_type == LARP_ICAL_TRIGGER_DELETION)
         {
-        $trigger_text = JText::_('COM_RENTALOTPLUS_TRIGGERED_BY_ADMIN_BOOKING_DELETE');
-        $log_title = JText::sprintf('COM_RENTALOTPLUS_X_BOOKINGS_EXPORTED',$count).', '.$trigger_text;
-        $log_detail = JText::_('COM_RENTALOTPLUS_ICAL_EXPORT_URL').' '.JURI::root().$config_data->ical_file_name;
+        $trigger_text = Text::_('COM_RENTALOTPLUS_TRIGGERED_BY_ADMIN_BOOKING_DELETE');
+        $log_title = Text::sprintf('COM_RENTALOTPLUS_X_BOOKINGS_EXPORTED',$count).', '.$trigger_text;
+        $log_detail = Text::_('COM_RENTALOTPLUS_ICAL_EXPORT_URL').' '.Uri::root().$config_data->ical_file_name;
         $log_model->create_new(LARP_LOG_ICAL_EXPORT, $log_title, $log_detail);
         return;
         }
@@ -129,24 +134,24 @@ static function ical_auto_export($config_model, $booking_model, $log_model, $tri
     if (isset($booking_data->unit_name))
         $unit = $booking_data->unit_name;
     else
-        $unit = JText::_('COM_RENTALOTPLUS_UNIT').' '.$booking_data->unit_id;
+        $unit = Text::_('COM_RENTALOTPLUS_UNIT').' '.$booking_data->unit_id;
     $trigger_text = '';
     switch ($trigger_type)
         {
         case LARP_ICAL_TRIGGER_ADMIN_BOOKING:
-            $trigger_text = JText::_('COM_RENTALOTPLUS_TRIGGERED_BY_ADMIN_BOOKING');
+            $trigger_text = Text::_('COM_RENTALOTPLUS_TRIGGERED_BY_ADMIN_BOOKING');
             break;
         case LARP_ICAL_TRIGGER_PAYMENT_UPDATE:
-            $trigger_text = JText::_('COM_RENTALOTPLUS_TRIGGERED_BY_PAYMENT_UPDATE');
+            $trigger_text = Text::_('COM_RENTALOTPLUS_TRIGGERED_BY_PAYMENT_UPDATE');
             break;
         case LARP_ICAL_TRIGGER_ONLINE_BOOKING:
-            $trigger_text = JText::_('COM_RENTALOTPLUS_TRIGGERED_BY_ONLINE_BOOKING');
+            $trigger_text = Text::_('COM_RENTALOTPLUS_TRIGGERED_BY_ONLINE_BOOKING');
             break;
         }
-    $log_title = JText::sprintf('COM_RENTALOTPLUS_X_BOOKINGS_EXPORTED',$count).', '.$trigger_text;
-    $log_detail = JText::_('COM_RENTALOTPLUS_BOOKING_REF').' '.$booking_model->_data->booking_ref.
+    $log_title = Text::sprintf('COM_RENTALOTPLUS_X_BOOKINGS_EXPORTED',$count).', '.$trigger_text;
+    $log_detail = Text::_('COM_RENTALOTPLUS_BOOKING_REF').' '.$booking_model->_data->booking_ref.
         '<br />'.$unit.'<br />'.$name.'<br />'.$booking_data->date_from.' - '.$booking_data->date_to.
-        '<br /><br />'.JText::_('COM_RENTALOTPLUS_ICAL_EXPORT_URL').' '.JURI::root().$config_data->ical_file_name;
+        '<br /><br />'.Text::_('COM_RENTALOTPLUS_ICAL_EXPORT_URL').' '.Uri::root().$config_data->ical_file_name;
     $log_model->create_new(LARP_LOG_ICAL_EXPORT, $log_title, $log_detail);
 }
 
@@ -155,7 +160,7 @@ static function ical_auto_export($config_model, $booking_model, $log_model, $tri
 //
 static function ical_export($config_data, $booking_list)
 {
-	$app = JFactory::getApplication();
+	$app = Factory::getApplication();
     $sitename = $app->get('sitename');
     
 // single or multiple units?
@@ -169,7 +174,7 @@ static function ical_export($config_data, $booking_list)
             $units ++;
             }
     if ($units > 1)
-        $unit_name = JText::_('COM_RENTALOTPLUS_MULTIPLE_UNITS');
+        $unit_name = Text::_('COM_RENTALOTPLUS_MULTIPLE_UNITS');
 
     $output = "BEGIN:VCALENDAR";
     $output .= "\nVERSION:2.0";
@@ -188,22 +193,22 @@ static function ical_export($config_data, $booking_list)
             case STATE_BOOKED:
                 $output .= "\nTRANSP:OPAQUE";       // blocks out time on a calendar
                 $output .= "\nSTATUS:CONFIRMED";
-                $state = JText::_("COM_RENTALOTPLUS_BOOKED");
+                $state = Text::_("COM_RENTALOTPLUS_BOOKED");
                 break;
             case STATE_PROVISIONAL:
                 $output .= "\nTRANSP:TRANSPARENT";  // does not block out time
                 $output .= "\nSTATUS:TENTATIVE";
-                $state = JText::_("COM_RENTALOTPLUS_PROVISIONAL");
+                $state = Text::_("COM_RENTALOTPLUS_PROVISIONAL");
                 break;
             case STATE_CANCELLED:
                 $output .= "\nTRANSP:TRANSPARENT";
                 $output .= "\nSTATUS:CANCELLED";
-                $state = JText::_("COM_RENTALOTPLUS_CANCELLED");
+                $state = Text::_("COM_RENTALOTPLUS_CANCELLED");
                 break;
             case STATE_COMPLETED:
                 $output .= "\nTRANSP:OPAQUE";
                 $output .= "\nSTATUS:CONFIRMED";
-                $state = JText::_("COM_RENTALOTPLUS_COMPLETED");
+                $state = Text::_("COM_RENTALOTPLUS_COMPLETED");
                 break;
             default:                                // should never happen
                 $output .= "\nTRANSP:TRANSPARENT";
@@ -220,7 +225,7 @@ static function ical_export($config_data, $booking_list)
                 $client_name = LARP_Util::full_name($booking->salutation, substr($booking->forenames,0,1), substr($booking->surname,0,1));
                 break;
             case LARP_ICAL_NAME_REF:
-                $client_name = JText::_('COM_RENTALOTPLUS_BOOKING').' '.$booking->booking_ref;
+                $client_name = Text::_('COM_RENTALOTPLUS_BOOKING').' '.$booking->booking_ref;
                 break;
             }
         $output .= "\nSUMMARY:".self::escape($client_name);
@@ -248,30 +253,30 @@ function ical_get($config_model, $ical_import_url)
 {
     if (empty($ical_import_url))
         {
-        $this->error_message = JText::_('COM_RENTALOTPLUS_NO_FILE_NAME');
+        $this->error_message = Text::_('COM_RENTALOTPLUS_NO_FILE_NAME');
         return false;
         }
     try
         {
-        $http = JHttpFactory::getHttp();
+        $http = (new HttpFactory())->getHttp();
         $response = $http->get($ical_import_url, array(), 20);
         }
     catch (RuntimeException $e)
         {
-        $this->error_message = JText::_('COM_RENTALOTPLUS_FILE_NOT_READABLE').' ('.htmlspecialchars($e->getMessage()).') '.$ical_import_url;
+        $this->error_message = Text::_('COM_RENTALOTPLUS_FILE_NOT_READABLE').' ('.htmlspecialchars($e->getMessage()).') '.$ical_import_url;
         LARP_trace::trace("ical_get($ical_import_url) error ".$this->error_message);
         return false;
         }
 
     LARP_trace::trace("ical_get($ical_import_url) returned: ".print_r($response,true));
                 
-    if ($response->code != 200)
+    if ($response->getStatusCode() != 200)
         {
-        $this->error_message = JText::_('COM_RENTALOTPLUS_FILE_NOT_READABLE').' ('.$response->code.') '.$ical_import_url;
+        $this->error_message = Text::_('COM_RENTALOTPLUS_FILE_NOT_READABLE').' ('.$response->getStatusCode().') '.$ical_import_url;
         return false;
         }
     
-    return $response->body;
+    return (string) $response->getBody();
 }
 
 //-------------------------------------------------------------------------------
@@ -577,7 +582,7 @@ function ical_import($config_model, $ical_text)
     $booking_model->ical_check($this->bookings, $unit_list);
     $booking_model->ical_import($this->bookings, $base_currency, $ical_id);
     
-    $this->import_summary_text = JText::sprintf('COM_RENTALOTPLUS_X_RECORDS_XXXX',
+    $this->import_summary_text = Text::sprintf('COM_RENTALOTPLUS_X_RECORDS_XXXX',
         $booking_model->_ical_check_count_total, $booking_model->_ical_check_count_new, $booking_model->_ical_check_count_update,
         $booking_model->_ical_check_count_nochange, $booking_model->_ical_error_count);
     
