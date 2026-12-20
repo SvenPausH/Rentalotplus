@@ -47,6 +47,17 @@ if ($task == 'hc')
     return;
     }
 
+// CardDAV address book (read-only). Has its own login, so it comes before the site_access check
+// and before CSS, Javascript and the user context, which a CardDAV client doesn't need
+
+if ($task == 'carddav')
+    {
+    require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/carddav_server.php';
+    $carddav = new LARP_carddav_server;
+    $carddav->handle();
+    Factory::getApplication()->close();
+    }
+
 // if this is a synchronisation file request, route it to the booking controller
 
 $syncid = $jinput->get('syncid', 0, 'int');

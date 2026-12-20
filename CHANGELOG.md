@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.15 – 20.12.2026
+
+**CardDAV-Adressbuch (Prototyp, nur lesen)**
+- Neue Adresse `index.php?option=com_rentalotplus&task=carddav`: RentalotPlus stellt dort ein CardDAV-Adressbuch bereit, das z. B. eine Fritzbox, ein iPhone, DAVx5 oder Thunderbird abonnieren kann.
+- Das Adressbuch kann nur gelesen werden. Schreibversuche (PUT, DELETE, PROPPATCH, MKCOL, POST …) werden mit 403 abgelehnt.
+- Unterstützt: OPTIONS, GET, HEAD, PROPFIND (Depth 0/1), REPORT `addressbook-multiget` und `addressbook-query`. vCards im Format 3.0.
+- Ein GET im Browser liefert alle vCards in einer Datei. Damit lässt sich der Zugang einfach prüfen.
+- Prototyp: Zugangsdaten (`carddav-test` / `carddav-test`) und drei Testkontakte sind fest eingebaut. Echte Gäste, Filter wie beim iCal-Export, wählbare Felder und erzeugte Zugangsdaten folgen.
+
 ## 22.11 – 17.12.2026
 
 **Belegungskalender barrierefrei: Status als Text**
