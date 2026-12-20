@@ -713,7 +713,7 @@ static function refresh_calendar_cache()
 }
 
 //-------------------------------------------------------------------------------
-// Rebuild the cache after a back end task that changes bookings or prices
+// Rebuild the cache after a back end task that changes bookings or prices, only if the option cal_cache_after_save is on
 // - if PHP runs under FastCGI (PHP-FPM) or LiteSpeed, the page is sent to the browser first and the cache is rebuilt
 //   afterwards, so saving a booking does not wait for the rebuild
 // - otherwise the cache is rebuilt now, as before
@@ -729,8 +729,8 @@ static function refresh_calendar_cache_after($controller, $task)
 	if (!isset($write_tasks[$controller]) || !in_array(strtolower($task), $write_tasks[$controller], true))
 		return '';
 	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/cal_cache_helper.php';
-	if (!LARP_cal_cache::enabled())
-		return '';
+	if (!LARP_cal_cache::enabled() || (LARP_cal_cache::get_config('cal_cache_after_save') !== '1'))
+		return '';		// option off: the MySQL event (or the calendar itself, after 60 minutes) updates the cache
 	if (function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request'))
 		{
 		register_shutdown_function(array('LARP_Util', 'refresh_calendar_cache_in_background'));

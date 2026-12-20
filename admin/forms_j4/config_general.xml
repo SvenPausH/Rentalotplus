@@ -109,6 +109,10 @@
             <option value="0">JNO</option>
             <option value="1">JYES</option>
         </field>
+        <field name="cal_cache_after_save" type="list" default="0" label="COM_RENTALOTPLUS_CAL_CACHE_AFTER_SAVE" description="COM_RENTALOTPLUS_CAL_CACHE_AFTER_SAVE_DESC" showon="cal_cache:1" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
 		<field name="_cal_cache_status" type="ladcalcache" label="COM_RENTALOTPLUS_CAL_CACHE_STATUS" />
 	</fieldset>
 

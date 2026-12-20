@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.22 – 20.12.2026
+
+**Neuaufbau des Kalenders nach Änderungen nur noch auf Wunsch**
+- Neue Option **Konfiguration → Allgemein → Kalender-Beschleunigung → Nach Änderungen sofort neu aufbauen**, Standard „Nein“. Dann aktualisiert nur noch das stündliche MySQL-Event die Zwischentabelle, ohne Event der Kalender selbst, wenn sie älter als 60 Minuten ist. Speichern und Löschen von Buchungen und Preisen lösen keinen Neuaufbau mehr aus. Neue Buchungen erscheinen im Kalender spätestens nach einer Stunde.
+- Mit „Ja“ wird wie in 22.21 nach jeder Änderung im Backend neu aufgebaut, unter PHP-FPM oder LiteSpeed im Hintergrund.
+- Die Statusmeldungen zur Kalender-Beschleunigung nennen den Neuaufbau nach Änderungen nicht mehr pauschal.
+
 ## 22.21 – 20.12.2026
 
 **Speichern ohne Wartezeit, schnellerer Kalender-Zwischenspeicher**

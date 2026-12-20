@@ -19,7 +19,8 @@ use Joomla\CMS\Factory;
 // then runs the query directly. Everything here catches its own errors: nothing may stop the installer or a page.
 //
 // The cache is rebuilt
-// - after back end changes of bookings and prices (LARP_Util::refresh_calendar_cache_after; under PHP-FPM after the page is sent),
+// - after back end changes of bookings and prices, if the option cal_cache_after_save is on (LARP_Util::refresh_calendar_cache_after;
+//   under PHP-FPM after the page is sent),
 // - every 60 minutes by the MySQL event rentalot_plus_evt_refresh_cal, if the provider allows events,
 // - when the calendar is shown and the last rebuild is older than 60 minutes (so it also works without the event).
 //
@@ -369,7 +370,7 @@ static function install_check()
 			{
 			$messages[] = array('Kalender-Beschleunigung (Zwischentabelle) ist eingeschaltet.', 'message');
 			if (in_array('no_event', $notes))
-				$messages[] = array('Das stündliche MySQL-Event konnte nicht angelegt werden. Die Zwischentabelle wird bei Änderungen und beim Aufruf des Kalenders aktualisiert.', 'notice');
+				$messages[] = array('Das stündliche MySQL-Event konnte nicht angelegt werden. Die Zwischentabelle wird beim Aufruf des Kalenders aktualisiert, wenn sie älter als 60 Minuten ist.', 'notice');
 			}
 		else
 			{

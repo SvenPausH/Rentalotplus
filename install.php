@@ -1277,6 +1277,7 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'email_to',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'time_zone',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'phone_country_code',  'value' => '49'),
+		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'cal_cache_after_save',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'front_extras_name', 'value' => 'Options'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'front_unit_name', 'value' => 'Villa'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'front_calendar',  'value' => '100'),
