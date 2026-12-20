@@ -312,7 +312,7 @@ private function card_response($uid, $c, $request)
 		self::NS_DAV.' getcontentlength'           => strlen($vcard),
 		self::NS_DAV.' displayname'                => $this->xml(trim($c['firstname'].' '.$c['lastname'])),
 		self::NS_DAV.' current-user-privilege-set' => '<d:privilege><d:read/></d:privilege>',
-		self::NS_CARD.' address-data'              => str_replace("\r", '&#13;', $this->xml($vcard)),	// keep CRLF, XML would turn it into LF
+		self::NS_CARD.' address-data'              => $this->xml($vcard),
 		);
 	// address-data only when asked for, not with allprop
 	if ($request === null)
@@ -381,6 +381,7 @@ private function send_multistatus($responses)
 		.'<d:multistatus xmlns:d="DAV:" xmlns:card="'.self::NS_CARD.'" xmlns:cs="'.self::NS_CS.'">'
 		.implode('', $responses)
 		.'</d:multistatus>';
+	LARP_trace::trace("CardDAV answer: 207 Multi-Status with ".count($responses)." response(s)");
 	http_response_code(207);
 	header('Content-Type: application/xml; charset=utf-8');
 	header('Content-Length: '.strlen($body));
@@ -391,6 +392,7 @@ private function send_multistatus($responses)
 
 private function send_text($code, $text)
 {
+	LARP_trace::trace("CardDAV answer: $code $text");
 	http_response_code($code);
 	header('Content-Type: text/plain; charset=utf-8');
 	header('Content-Length: '.strlen($text));
@@ -482,6 +484,9 @@ private function load_xml($body)
 {
 	if (trim($body) == '')
 		return null;
+	// some clients (e.g. Fritzbox) send hrefs with a bare & instead of &amp; - that is no valid XML,
+	// so escape every & that doesn't start an entity
+	$body = preg_replace('/&(?!(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#x[0-9A-Fa-f]+);)/', '&amp;', $body);
 	$doc = new DOMDocument();
 	$old = libxml_use_internal_errors(true);
 	$ok = $doc->loadXML($body, LIBXML_NONET);

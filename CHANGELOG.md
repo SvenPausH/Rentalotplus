@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.17 – 20.12.2026
+
+**CardDAV: Kontakte kommen in der Fritzbox an**
+- Die Fritzbox schickt beim Abholen der Kontakte (`addressbook-multiget`) die Adressen mit `&` statt `&amp;`. Das ist kein gültiges XML, die Anfrage wurde mit 400 abgelehnt und das Telefonbuch blieb leer. Solche `&` werden jetzt vor dem Auswerten korrigiert.
+- vCards werden in den Antworten wie bei anderen verbreiteten CardDAV-Servern ohne `&#13;` ausgegeben.
+- Das Trace zeigt jetzt auch die Antwort des Servers (z. B. `207 Multi-Status with 3 response(s)` oder `400 Bad request`).
+
 ## 22.16 – 20.12.2026
 
 **CardDAV: Fritzbox-Anbindung**
