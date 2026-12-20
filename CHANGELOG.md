@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.19 – 20.12.2026
+
+**Telefonnummern werden beim Speichern geprüft und vereinheitlicht**
+- Beim Speichern einer Buchung (Backend) und bei der Online-Buchung werden Telefon und Mobil ins internationale Format umgewandelt: Leerzeichen, Striche, Punkte, Schrägstriche, Klammern und `(0)` werden entfernt, `00` wird zu `+`, eine führende `0` wird durch die Ländervorwahl ersetzt. Beispiel: `0049 (0)30/1234-567` → `+49301234567`, `0171 123 45 67` → `+491711234567`.
+- Was danach keine gültige Nummer ist (`+` und 7 bis 15 Ziffern), wird nicht gespeichert, sondern mit Fehlermeldung abgelehnt, z. B. „Bello“ oder „0171“. Im Backend nennt die Meldung das Feld und den eingegebenen Wert. Bisher wurde fast jede Zeichenfolge mit 6 Ziffern, Leerzeichen oder Strichen angenommen.
+- Neue Einstellung **Konfiguration → Allgemein → Ländervorwahl** (Standard `49`) für Nummern ohne `+` oder `00`. Gäste aus dem Ausland sollten ihre Nummer mit `+` eingeben, sonst wird die Ländervorwahl vorangestellt.
+- Bestehende Buchungen bleiben unverändert. Ihre Nummern werden beim nächsten Speichern umgewandelt bzw. gemeldet, wenn sie ungültig sind.
+- Das CardDAV-Adressbuch verwendet dieselbe Ländervorwahl.
+
 ## 22.18 – 20.12.2026
 
 **CardDAV-Adressbuch mit echten Gästen**

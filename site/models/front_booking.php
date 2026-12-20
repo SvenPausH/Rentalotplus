@@ -143,8 +143,8 @@ function check_data(&$errorMessages, $leadsource_list, $extras_list, $config_dat
 		else
 			$test = true;		// Can be blank
 		
-		if (!LARP_Util::is_phone($this->_data->phone_home, $test))
-			$errorMessages['phone_home'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		if (!LARP_Util::check_phone_field($this->_data->phone_home))		// cleans the number and converts it to +49...
+			$errorMessages['phone_home'] = Text::_('COM_RENTALOTPLUS_PHONE_INVALID');
 	
 		if ((empty($this->_data->phone_home)) && ($config_data->sb_home_phone_opt == LARP_FIELD_BOOK_MANDATORY))
 			$errorMessages['phone_home'] = Text::_('COM_RENTALOTPLUS_REQUIRED');
@@ -159,8 +159,8 @@ function check_data(&$errorMessages, $leadsource_list, $extras_list, $config_dat
 		else
 			$test = true;		// Can be blank
 		
-		if (!LARP_Util::is_phone($this->_data->phone_mobile, $test))
-			$errorMessages['phone_mobile'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		if (!LARP_Util::check_phone_field($this->_data->phone_mobile))	// cleans the number and converts it to +49...
+			$errorMessages['phone_mobile'] = Text::_('COM_RENTALOTPLUS_PHONE_INVALID');
 
 		if ((empty($this->_data->phone_mobile)) && ($config_data->sb_mobile_phone_opt == LARP_FIELD_BOOK_MANDATORY))
 			$errorMessages['phone_mobile'] = Text::_('COM_RENTALOTPLUS_REQUIRED');

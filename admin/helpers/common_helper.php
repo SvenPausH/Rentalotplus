@@ -854,6 +854,39 @@ static function ensure_sync_carddav_columns()
 }
 
 //-------------------------------------------------------------------------------
+// The default country code for phone numbers without + or 00 (Configuration > General), digits only
+//
+static function phone_country_code()
+{
+	static $code = null;
+	if ($code === null)
+		{
+		$code = preg_replace('/[^0-9]/', '', (string) self::get_config_value('phone_country_code'));
+		if ($code === '')
+			$code = '49';
+		}
+	return $code;
+}
+
+//-------------------------------------------------------------------------------
+// Check and clean a phone number field before it is saved
+// Empty: ok. Otherwise the number is converted to the format +49... (see normalize_phone)
+// Returns true and replaces $value with the cleaned number, or false (and leaves $value as it is)
+// if it is not a valid phone number
+//
+static function check_phone_field(&$value)
+{
+	$value = trim((string) $value);
+	if ($value == '')
+		return true;
+	$number = self::normalize_phone($value, self::phone_country_code());
+	if ($number == '')
+		return false;
+	$value = $number;
+	return true;
+}
+
+//-------------------------------------------------------------------------------
 // Bring a phone number into the international format +49...
 // Removes spaces, dashes, dots, slashes and brackets, turns 00 into + and a leading 0 into the
 // default country code. Returns '' if the result is not a plausible number (+ and 7 to 15 digits)

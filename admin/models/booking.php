@@ -827,11 +827,12 @@ function check($not_schedule, $config_data)
 	if (!LARP_Util::is_email($this->_data->email))
 		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID_EMAIL_ADDRESS');
 
-	if (!LARP_Util::is_phone($this->_data->phone_home, true))
-		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').' '.Text::_('COM_RENTALOTPLUS_HOME_PHONE');
+	// phone numbers are cleaned and converted to +49... ; anything that is not a phone number is an error
+	if (!LARP_Util::check_phone_field($this->_data->phone_home))
+		$errors[] = Text::sprintf('COM_RENTALOTPLUS_PHONE_INVALID_FIELD', Text::_('COM_RENTALOTPLUS_HOME_PHONE'), htmlspecialchars($this->_data->phone_home));
 
-	if (!LARP_Util::is_phone($this->_data->phone_mobile, true))
-		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').' '.Text::_('COM_RENTALOTPLUS_MOBILE_PHONE');
+	if (!LARP_Util::check_phone_field($this->_data->phone_mobile))
+		$errors[] = Text::sprintf('COM_RENTALOTPLUS_PHONE_INVALID_FIELD', Text::_('COM_RENTALOTPLUS_MOBILE_PHONE'), htmlspecialchars($this->_data->phone_mobile));
 
 	if (!LARP_Util::validDate($this->_data->date_booked))
 		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').' '.Text::_('COM_RENTALOTPLUS_DATE_BOOKED');	      

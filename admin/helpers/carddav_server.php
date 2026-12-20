@@ -113,9 +113,7 @@ function get_contacts()
 //
 static function contact_fields($booking)
 {
-	$country_code = LARP_Util::get_config_value('phone_country_code');
-	if (($country_code === null) || ($country_code === false))
-		$country_code = '49';
+	$country_code = LARP_Util::phone_country_code();
 	$firstname = trim($booking->forenames);
 	$lastname = trim($booking->surname);
 	if (($firstname == '') && ($lastname == ''))

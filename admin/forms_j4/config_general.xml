@@ -81,6 +81,7 @@
         <field name="time_zone" type="ladtimezone" default="0" label="COM_RENTALOTPLUS_TIME_ZONE" description="COM_RENTALOTPLUS_TIME_ZONE_DESC">
             <option value="0">COM_RENTALOTPLUS_SERVER_TIME</option>
         </field>
+        <field name="phone_country_code" type="text" default="49" maxlength="4" class="input-mini" label="COM_RENTALOTPLUS_PHONE_COUNTRY_CODE" description="COM_RENTALOTPLUS_PHONE_COUNTRY_CODE_DESC" />
    	</fieldset>
     
    	<fieldset name="other" label="COM_RENTALOTPLUS_OTHER" class="lad-fieldset lad-border lad-half">
