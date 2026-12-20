@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.21 – 20.12.2026
+
+**Speichern ohne Wartezeit, schnellerer Kalender-Zwischenspeicher**
+- Nach dem Speichern einer Buchung oder eines Preises wartet die Seite nicht mehr auf den Neuaufbau des Kalender-Zwischenspeichers (Kalender-Beschleunigung). Läuft PHP als FastCGI (PHP-FPM) oder unter LiteSpeed, bekommt der Browser zuerst die Antwort und der Zwischenspeicher wird danach aufgebaut. Ohne diese Möglichkeit wird er wie bisher sofort aufgebaut. Das Trace zeigt die Dauer als „calendar cache rebuilt in the background“.
+- Die Abfrage hinter dem Kalender verbindet Preise und Buchungen jetzt direkt statt über eine Zwischenabfrage. Neue Indizes auf `#__rentalot_plus_prices (unit_id, date_from)` und `#__rentalot_plus_bookings (unit_id, date_to, date_from, state)` werden beim Update angelegt. Im Test mit rund 5600 Preisen und 1600 Buchungen sank die Dauer von 0,47 auf 0,09 Sekunden, das Ergebnis ist Zeile für Zeile gleich.
+- Payage gibt es nicht mehr. Ist es nicht installiert, legt das Update leere Tabellen `#__payage_payments` und `#__payage_accounts` an. Dadurch erscheint beim Öffnen einer Buchung kein Datenbankfehler mehr im Trace und der Export der Payage-Daten läuft ohne Fehler durch. Ein installiertes Payage behält seine eigenen Tabellen.
+
 ## 22.20 – 20.12.2026
 
 **Trace, Export und Seite „Über“**

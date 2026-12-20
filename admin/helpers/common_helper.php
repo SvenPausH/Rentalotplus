@@ -714,6 +714,10 @@ static function refresh_calendar_cache()
 
 //-------------------------------------------------------------------------------
 // Rebuild the cache after a back end task that changes bookings or prices
+// - if PHP runs under FastCGI (PHP-FPM) or LiteSpeed, the page is sent to the browser first and the cache is rebuilt
+//   afterwards, so saving a booking does not wait for the rebuild
+// - otherwise the cache is rebuilt now, as before
+// - returns '' (nothing to do), 'now' or 'background'
 //
 static function refresh_calendar_cache_after($controller, $task)
 {
@@ -722,8 +726,42 @@ static function refresh_calendar_cache_after($controller, $task)
 		'price'   => array('save', 'save_new', 'save_all', 'save_clone', 'remove', 'publish', 'unpublish', 'discount', 'undiscount', 'upload_csv'),
 		'unit'    => array('remove'),
 		'impex'   => array('sql_import'));
-	if (isset($write_tasks[$controller]) && in_array(strtolower($task), $write_tasks[$controller], true))
-		self::refresh_calendar_cache();
+	if (!isset($write_tasks[$controller]) || !in_array(strtolower($task), $write_tasks[$controller], true))
+		return '';
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/cal_cache_helper.php';
+	if (!LARP_cal_cache::enabled())
+		return '';
+	if (function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request'))
+		{
+		register_shutdown_function(array('LARP_Util', 'refresh_calendar_cache_in_background'));
+		return 'background';
+		}
+	self::refresh_calendar_cache();
+	return 'now';
+}
+
+//-------------------------------------------------------------------------------
+// Runs at the end of the request (shutdown function), after the redirect:
+// save the session (it holds the message "Booking saved"), send the answer to the browser, then rebuild the cache
+//
+static function refresh_calendar_cache_in_background()
+{
+	try
+		{
+		Factory::getApplication()->getSession()->close();
+		}
+	catch (\Throwable $e)
+		{
+		}
+	if (function_exists('fastcgi_finish_request'))
+		fastcgi_finish_request();
+	elseif (function_exists('litespeed_finish_request'))
+		litespeed_finish_request();
+	ignore_user_abort(true);
+	@set_time_limit(300);
+	$start = microtime(true);
+	$ok = LARP_cal_cache::refresh();
+	LARP_trace::trace(sprintf("Timing: calendar cache rebuilt in the background in %.2f s%s", microtime(true) - $start, $ok ? '' : ' (failed)'));
 }
 
 //-------------------------------------------------------------------------------

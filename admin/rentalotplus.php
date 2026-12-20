@@ -75,7 +75,11 @@ $controller = new $classname();
 $larp_time_start = microtime(true);
 $controller->execute($task);
 $larp_time_task = microtime(true);
-LARP_Util::refresh_calendar_cache_after($controller_name, $task);	// bookings or prices may have changed: update the schedule now
-LARP_trace::trace(sprintf("Timing %s/%s: task %.2f s, calendar cache %.2f s", $controller_name, $task,
-	$larp_time_task - $larp_time_start, microtime(true) - $larp_time_task));
+$larp_cache = LARP_Util::refresh_calendar_cache_after($controller_name, $task);	// bookings or prices may have changed: update the schedule
+if ($larp_cache == 'background')
+	LARP_trace::trace(sprintf("Timing %s/%s: task %.2f s, calendar cache follows in the background", $controller_name, $task,
+		$larp_time_task - $larp_time_start));
+else
+	LARP_trace::trace(sprintf("Timing %s/%s: task %.2f s, calendar cache %.2f s", $controller_name, $task,
+		$larp_time_task - $larp_time_start, microtime(true) - $larp_time_task));
 $controller->redirect();

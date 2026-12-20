@@ -308,6 +308,9 @@ public function postflight($type, $parent)
 	$this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_extras` CHANGE `description` `description` text NOT NULL');		// 5.03.01
 	$this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_bookings` CHANGE `extras_details` `price_notes` TEXT NOT NULL');	// 9.00
 	$this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_bookings` ADD INDEX  `lidix` (`lid` (32))'); // 10.00
+	$this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_prices` ADD INDEX `unit_date_from` (`unit_id`, `date_from`)');	// 22.21 calendar
+	$this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_bookings` ADD INDEX `unit_dates` (`unit_id`, `date_to`, `date_from`, `state`)');	// 22.21 calendar
+	$this->create_payage_tables();																							// 22.21
 	$this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_bookings` CHANGE `name` `forenames` varchar(60) NOT NULL');	// 10.06
 	$this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_bookings` CHANGE `address` `address1` varchar(150) NOT NULL');	// 10.06
     $this->ladb_execute_ignore('ALTER TABLE `#__rentalot_plus_enquiries` CHANGE `name` `forenames` varchar(60) NOT NULL');	// 10.16
@@ -539,6 +542,31 @@ private function loadCalCacheHelper($parent)
 			return class_exists('LARP_cal_cache');
 			}
 	return false;
+}
+
+//-------------------------------------------------------------------------------
+// Payage is no longer available. Some queries still read its tables (payments of a booking, data export).
+// If Payage is not installed, empty tables with the columns used here are created, so these queries do not fail.
+// An installed Payage keeps its own tables.
+//
+function create_payage_tables()
+{
+	if (file_exists(JPATH_ADMINISTRATOR.'/components/com_payage/api.php'))
+		return;
+	$this->ladb_execute_ignore("CREATE TABLE IF NOT EXISTS `#__payage_payments` (
+	  `id` int(11) NOT NULL AUTO_INCREMENT,
+	  `date_time_initiated` datetime DEFAULT NULL,
+	  `app_transaction_id` varchar(255) NOT NULL DEFAULT '',
+	  `pg_status_code` int(11) NOT NULL DEFAULT 0,
+	  `currency` varchar(3) NOT NULL DEFAULT '',
+	  `gross_amount` double NOT NULL DEFAULT 0,
+	  PRIMARY KEY (`id`),
+	  KEY `app_transaction_id` (`app_transaction_id`(32))
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+	$this->ladb_execute_ignore("CREATE TABLE IF NOT EXISTS `#__payage_accounts` (
+	  `id` int(11) NOT NULL AUTO_INCREMENT,
+	  PRIMARY KEY (`id`)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 }
 
 //-------------------------------------------------------------------------------

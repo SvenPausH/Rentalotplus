@@ -19,7 +19,7 @@ use Joomla\CMS\Factory;
 // then runs the query directly. Everything here catches its own errors: nothing may stop the installer or a page.
 //
 // The cache is rebuilt
-// - after back end changes of bookings and prices (LARP_Util::refresh_calendar_cache_after),
+// - after back end changes of bookings and prices (LARP_Util::refresh_calendar_cache_after; under PHP-FPM after the page is sent),
 // - every 60 minutes by the MySQL event rentalot_plus_evt_refresh_cal, if the provider allows events,
 // - when the calendar is shown and the last rebuild is older than 60 minutes (so it also works without the event).
 //
@@ -90,19 +90,22 @@ static function base_select($p, $unit_id = 0, $date_from = '', $date_to = '')
 	else
 		$where .= " AND P1.`date_to` <= ".$db->quote($date_to);
 
-	return "SELECT DISTINCT P1.`date_from`, P1.`date_to`, P1.`unit_id`, P1.`advertised_price` AS `price`, P1.`comment`, B1.`state`
+	// The prices P with the same start as P1 are joined directly (no derived table), so the database can use the
+	// indexes (unit_id, date_from) on the prices and (unit_id, date_to) on the bookings instead of comparing every price
+	// with every booking. The first two booking conditions follow from the three overlap cases, the result is unchanged.
+	return "SELECT DISTINCT P1.`date_from`, P1.`date_to`, P1.`unit_id`, P1.`advertised_price` AS `price`, P1.`comment`, B.`state`
 		FROM `{$p}rentalot_plus_prices` AS P1
 		LEFT OUTER JOIN (
-			SELECT P.`date_from`, B.`state`, B.`unit_id`
-			FROM `{$p}rentalot_plus_prices` AS P
+			`{$p}rentalot_plus_prices` AS P
 			INNER JOIN `{$p}rentalot_plus_bookings` AS B
 				ON P.`unit_id` = B.`unit_id`
+				AND B.`date_to` >= P.`date_from` AND B.`date_from` <= P.`date_to`
 				AND ((P.`date_from` <= B.`date_from` AND P.`date_to` > B.`date_from`)
 				  OR (P.`date_from` < B.`date_to` AND P.`date_to` >= B.`date_to`)
 				  OR (P.`date_from` >= B.`date_from` AND P.`date_to` <= B.`date_to`))
 				AND B.`state` NOT IN (2, 9)".$unit_inner."
-			) AS B1
-			ON P1.`date_from` = B1.`date_from` AND P1.`unit_id` = B1.`unit_id`
+			)
+			ON P.`date_from` = P1.`date_from` AND P.`unit_id` = P1.`unit_id`
 		WHERE P1.`published` = 1".$where;
 }
 
