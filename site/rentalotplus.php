@@ -50,7 +50,7 @@ if ($task == 'hc')
 // CardDAV address book (read-only). Has its own login, so it comes before the site_access check
 // and before CSS, Javascript and the user context, which a CardDAV client doesn't need
 
-if ($task == 'carddav')
+if (rtrim($task, '/') == 'carddav')			// some clients (e.g. Fritzbox) append a slash to the URL
     {
     require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/carddav_server.php';
     $carddav = new LARP_carddav_server;

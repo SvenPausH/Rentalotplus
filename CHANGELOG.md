@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.16 – 20.12.2026
+
+**CardDAV: Fritzbox-Anbindung**
+- Die Fritzbox hängt an die CardDAV-Adresse einen `/` an (`task=carddav/`). Bisher führte das zur Weiterleitung auf die Startseite, jetzt wird die Adresse erkannt.
+- Die Adressen in den CardDAV-Antworten entsprechen jetzt genau der aufgerufenen Adresse (kein `%2F` statt `/`).
+- Das Trace protokolliert bei PROPFIND und REPORT zusätzlich den Inhalt der Anfrage (die ersten 2000 Zeichen).
+- Hinweis zur Einrichtung: Die Anmeldung mit Benutzername und Passwort erreicht PHP nur, wenn der Server sie weiterreicht. Bei Bedarf in die `.htaccess` im Joomla-Hauptverzeichnis eintragen:
+  `RewriteEngine On` und `RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]`
+
 ## 22.15 – 20.12.2026
 
 **CardDAV-Adressbuch (Prototyp, nur lesen)**

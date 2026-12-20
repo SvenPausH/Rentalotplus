@@ -54,6 +54,9 @@ function handle()
 	$this->base_href = $this->make_base_href();
 	LARP_trace::trace("CardDAV $method depth=[$depth] card=[$card] base=[".$this->base_href."]");
 
+	if (in_array($method, array('PROPFIND', 'REPORT')))
+		LARP_trace::trace("CardDAV request body: ".substr($this->read_body(), 0, 2000));
+
 	if ($method == 'OPTIONS')
 		{
 		$this->send_options();
@@ -500,9 +503,24 @@ private function read_body()
 //
 private function make_base_href()
 {
-	$uri = clone Uri::getInstance();
-	$uri->delVar('card');
-	return $uri->toString(array('path', 'query'));
+	// use the raw request URI and only remove the card parameter, so nothing gets re-encoded
+	// (e.g. task=carddav/ from a Fritzbox must not come back as task=carddav%2F)
+	$request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+	if ($request_uri == '')
+		{
+		$uri = clone Uri::getInstance();
+		$uri->delVar('card');
+		return $uri->toString(array('path', 'query'));
+		}
+	$request_uri = preg_replace('/#.*$/', '', $request_uri);
+	$parts = explode('?', $request_uri, 2);
+	if (count($parts) < 2)
+		return $parts[0];
+	$query = array();
+	foreach (explode('&', $parts[1]) as $pair)
+		if (($pair != '') && !preg_match('/^card=/i', $pair))
+			$query[] = $pair;
+	return $parts[0].(empty($query) ? '' : '?'.implode('&', $query));
 }
 
 private function card_href($uid)
