@@ -17,15 +17,40 @@ use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 
-define("LARP_TRACE_FILE_NAME", 'trace.txt');
-define("LARP_TRACE_FILE_PATH", JPATH_ROOT.'/components/com_rentalotplus/trace.txt');
-define("LARP_TRACE_FILE_URL",  Uri::root().'components/com_rentalotplus/trace.txt');
+define("LARP_TRACE_DIR",       JPATH_ROOT.'/components/com_rentalotplus/');	// the trace file is trace_<random>.txt in here
 define("LARP_MAX_TRACE_SIZE",  3000000);		// maximum trace file size (about 3Mb)
 define("LARP_MAX_TRACE_AGE",   21600);		// maximum trace file age in seconds (6 hours)
 define("LARP_UTF8_HEADER",     "\xEF"."\xBB"."\xBF");	// UTF8 file header
 
 class LARP_trace
 {
+// The trace file has a random name (trace_<32 hex characters>.txt), created when tracing is switched on.
+// It is in a public folder, so the random name stops anyone from guessing its address.
+private static $file_path = null;
+
+//-------------------------------------------------------------------------------
+// The path of the current trace file, '' if tracing is off
+//
+static function file_path()
+{
+	if (self::$file_path === null)
+		{
+		$files = @glob(LARP_TRACE_DIR.'trace_*.txt');
+		self::$file_path = empty($files) ? '' : $files[0];
+		}
+	return self::$file_path;
+}
+
+//-------------------------------------------------------------------------------
+// The URL of the current trace file, '' if tracing is off
+//
+static function file_url()
+{
+	$path = self::file_path();
+	if ($path == '')
+		return '';
+	return Uri::root().'components/com_rentalotplus/'.basename($path);
+}
 
 //-------------------------------------------------------------------------------
 // Write an entry to the trace file
@@ -33,14 +58,15 @@ class LARP_trace
 //
 static function trace($data)
 {
-	if (@!file_exists(LARP_TRACE_FILE_PATH))
+	$path = self::file_path();
+	if (($path == '') || @!file_exists($path))
 		return;
-	if (@filesize(LARP_TRACE_FILE_PATH) > LARP_MAX_TRACE_SIZE)
+	if (@filesize($path) > LARP_MAX_TRACE_SIZE)
 		{
-		@unlink(LARP_TRACE_FILE_PATH);
-		@file_put_contents(LARP_TRACE_FILE_PATH, LARP_UTF8_HEADER.date("d/m/y H:i").' New trace file created'."\n");
+		@unlink($path);
+		@file_put_contents($path, LARP_UTF8_HEADER.date("d/m/y H:i").' New trace file created'."\n");
 		}
-	@file_put_contents(LARP_TRACE_FILE_PATH, $data."\n",FILE_APPEND);
+	@file_put_contents($path, $data."\n",FILE_APPEND);
 }
 
 //-------------------------------------------------------------------------------
@@ -49,7 +75,8 @@ static function trace($data)
 static function init_trace($config_model, $currency_model)
 {
 	self::delete_trace_file();
-	@file_put_contents(LARP_TRACE_FILE_PATH, LARP_UTF8_HEADER.date("d/m/y H:i").' Tracing Initialised'."\n");
+	self::$file_path = LARP_TRACE_DIR.'trace_'.bin2hex(random_bytes(16)).'.txt';
+	@file_put_contents(self::$file_path, LARP_UTF8_HEADER.date("d/m/y H:i").' Tracing Initialised'."\n");
 	
 	$db = Factory::getDBO();
 	$db->setQuery("SELECT version()");
@@ -169,13 +196,14 @@ static function init_trace($config_model, $currency_model)
 //
 static function trace_entry_point($front=false)
 {
-	if (@!file_exists(LARP_TRACE_FILE_PATH))
+	$path = self::file_path();
+	if (($path == '') || @!file_exists($path))
 		return;
 		
 // if the trace file is more than 6 hours old, delete it, which will switch tracing off
 //  - we don't want trace to be left on accidentally
 
-	$filetime = @filemtime(LARP_TRACE_FILE_PATH);
+	$filetime = @filemtime($path);
 	if (time() > ($filetime + LARP_MAX_TRACE_AGE))
 		{
 		self::delete_trace_file();
@@ -223,8 +251,11 @@ static function trace_entry_point($front=false)
 //
 static function delete_trace_file()
 {
-	if (@file_exists(LARP_TRACE_FILE_PATH))
-		@unlink(LARP_TRACE_FILE_PATH);
+	$files = @glob(LARP_TRACE_DIR.'trace*.txt');		// also an old trace.txt from earlier versions
+	if (!empty($files))
+		foreach ($files as $file)
+			@unlink($file);
+	self::$file_path = '';
 }
 
 //-------------------------------------------------------------------------------
@@ -232,10 +263,8 @@ static function delete_trace_file()
 //
 static function tracing()
 {
-	if (@file_exists(LARP_TRACE_FILE_PATH))
-		return true;
-	else
-		return false;
+	$path = self::file_path();
+	return (($path != '') && @file_exists($path));
 }
 
 //-------------------------------------------------------------------------------

@@ -197,7 +197,8 @@ public function postflight($type, $parent)
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/forms/ladcurrencyformat.php');
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/helpers/csv_helper.php');
 	@unlink(JPATH_ROOT.'/administrator/components/com_rentalotplus/tid_notice.txt');		// leftover from the old purchase-ID notice
-	@unlink(JPATH_SITE.'/components/com_rentalotplus/trace.txt');
+	foreach ((array) @glob(JPATH_SITE.'/components/com_rentalotplus/trace*.txt') as $trace_file)	// trace.txt and trace_<random>.txt
+		@unlink($trace_file);
 	@unlink(JPATH_ROOT.'/administrator/components/com_rentalotplus/latest_version.xml');	// re-created by the about view
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/helpers/map_helper.php');
 	@unlink(JPATH_SITE.'/administrator/components/com_rentalotplus/fields/laddblist.php');

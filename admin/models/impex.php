@@ -21,7 +21,7 @@ function __construct()
 	$this->dataset_tables = array(
 		'set1' => array('#__rentalot_plus_attributes', '#__rentalot_plus_bookingextras', '#__rentalot_plus_bookings', 
 							'#__rentalot_plus_config', '#__rentalot_plus_countries', '#__rentalot_plus_currencies', 
-							'#__rentalot_plus_enquiries', '#__rentalot_plus_leadsources', '#__rentalot_plus_unitattributes'.
+							'#__rentalot_plus_enquiries', '#__rentalot_plus_leadsources', '#__rentalot_plus_unitattributes',
 							'#__rentalot_plus_sync', '#__rentalot_plus_extras', '#__rentalot_plus_units', '#__rentalot_plus_vouchers'),
 		'set2' => array('#__rentalot_plus_prices'),
 		'set3' => array('#__rentalot_plus_log'),

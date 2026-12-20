@@ -30,29 +30,7 @@ function display($cachable = false, $urlparams = false)
     $env_checker = new LARP_Env_check;
     $env_checker->environment_check($config_model, $config_data, 'about');
 	$view = $this->getView('about', 'html');
-    $view->purchase_id = $config_model->get_tid();
 	$view->display();
-}
-
-function save_about()
-{
-	LARP_admin::check_super_user();
-	$this->checkToken();
-    $purchase_id = $this->input->get('purchase_id', '', 'STRING');
-    if (!empty($purchase_id) and strlen($purchase_id) != 32)
-        {
-		$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_PURCHASE_ID_32'), 'error');
-        $view = $this->getView('about', 'html');
-        $view->purchase_id = $purchase_id;
-        $view->display();
-        }
-    else
-        {
-    	$config_model = $this->getModel('config');
-        $config_model->save_tid($purchase_id);
-		@unlink(JPATH_ROOT.'/administrator/components/com_rentalotplus/latest_version.xml');
-    	$this->setRedirect(LARP_COMPONENT_LINK.'&controller=about');
-        }
 }
 
 function cancel()

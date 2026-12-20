@@ -2,9 +2,6 @@
 <form>
    	<fieldset name="main" class="lad-fieldset">
     
-		<field name="purchase_id" type="text" label="COM_RENTALOTPLUS_PURCHASE_ID" default="" 
-			class="input-xlarge" description="COM_RENTALOTPLUS_PURCHASE_ID_DESC" />
-
 		<field name="buttons" type="ladtracebuttons" label="Diagnostic Trace Mode" default="" component="com_rentalotplus"
 			class="input-xxlarge" description="Create a trace file to send to support. Please remember to switch off after use." />
 			            

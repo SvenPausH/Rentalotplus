@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.20 – 20.12.2026
+
+**Trace, Export und Seite „Über“**
+- Die Trace-Datei hat jetzt einen zufälligen Namen (`trace_<32 Zeichen>.txt`), der beim Einschalten neu erzeugt wird. Vorher lag sie unter dem festen, erratbaren Namen `trace.txt` öffentlich im Ordner `components/com_rentalotplus/`. Beim Ausschalten werden alle Trace-Dateien gelöscht, auch eine alte `trace.txt`.
+- Export: Die Zuordnung der Eigenschaften zu den Objekten (`#__rentalot_plus_unitattributes`) und die Synchronisationsaufgaben (`#__rentalot_plus_sync`, iCal und CardDAV) wurden wegen eines Tippfehlers nicht exportiert. Sie sind jetzt in den Vermietungsdaten enthalten.
+- Seite „Über“: Das Feld „Kauf-ID“ und die Schaltfläche zum Speichern sind entfernt. Die neueste Version wird aus der `updates.xml` des letzten GitHub-Releases gelesen und eine Stunde in Joomlas tmp-Ordner zwischengespeichert. Bisher wurde eine nicht vorhandene Adresse abgefragt und die Fehlerseite als `latest_version.xml` im Komponentenordner abgelegt; beim Installieren meldete Joomla deshalb ungültiges XML.
+- Die versehentlich ins Repository geratene Datei `admin/latest_version.xml` ist entfernt.
+- Trace: Zeitmessung für Aufgaben im Backend (Dauer der Aufgabe und des Neuaufbaus des Kalender-Zwischenspeichers) und für das Erzeugen der „Meine Buchung“-Dokumente beim Speichern einer Buchung.
+
 ## 22.19 – 20.12.2026
 
 **Telefonnummern werden beim Speichern geprüft und vereinheitlicht**

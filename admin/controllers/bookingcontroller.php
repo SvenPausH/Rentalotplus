@@ -257,7 +257,9 @@ function save() // or apply
         	$this->booking_model_2 = $this->getModel('booking');      // get a separate instance of the booking model
             $booking_data = $this->booking_model_2->getOneEmail($this->booking_model->_data->id);
             require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/document_helper.php';
+            $time_docs = microtime(true);
             LARP_doc::make_documents($this->config_model->template_list, $booking_data, $config_data, $log_model);
+            LARP_trace::trace(sprintf("Timing: My Booking documents %.2f s", microtime(true) - $time_docs));
             }
 		}
         

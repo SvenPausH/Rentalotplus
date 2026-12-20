@@ -8,6 +8,7 @@ Licence		: GNU General Public License
 *********************************************************************/
 defined('_JEXEC') or die('Restricted access');
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\HtmlView;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Form\Form;
@@ -22,7 +23,6 @@ function display($tpl = null)
 	LARP_admin::addSubMenu('about');
 	LARP_admin::viewStart();
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_ABOUT'), 'lad.png');
-	ToolbarHelper::apply('save_about');
 		
 // we need a form for the trace controls
 
@@ -35,10 +35,7 @@ function display($tpl = null)
 // get the latest version info
 
     $this->latest_version = '';
-    $this->transaction_status = '';
-    if (!isset($this->purchase_id))
-        $this->purchase_id = '';
-	$this->get_version('rentalotplus', $this->purchase_id);
+	$this->get_version();
     
 // build the about page
 
@@ -56,9 +53,6 @@ function display($tpl = null)
 	Form::addFieldPath(LARP_FORM_FIELD_PATH);
 	$form = Form::getInstance('about_form', LARP_FORMS_PATH.'/about.xml');
     $form->bind($this);
-	echo $form->renderField('purchase_id');  
-    if (!empty($this->transaction_status))
-        echo $this->transaction_status;
 	echo $form->renderField('buttons');  
 	echo '</form>';    
 	LARP_admin::viewEnd();
@@ -71,13 +65,8 @@ function draw_about($about)
 {
 	echo '<h3>'.$about['name'].': '.Text::_($about['prefix'].'_HELP_TITLE').'</h3>';
 
-	if (!empty($this->lad_info_notice))
-		echo $this->lad_info_notice;
-	else
-		{
-		echo '<h4>'.Text::_($about['prefix'].'_HELP_RATING').' ';
-		echo HTMLHelper::link($about['link_rating'], 'Joomla Extensions Directory', 'target="_blank"').'</h4>';
-		}
+	echo '<h4>'.Text::_($about['prefix'].'_HELP_RATING').' ';
+	echo HTMLHelper::link($about['link_rating'], 'GitHub', 'target="_blank"').'</h4>';
 
 	echo '<table class="table table-striped table-bordered width-auto">';
 	
@@ -106,35 +95,34 @@ function draw_about($about)
 //------------------------------------------------------------------------------
 // get the latest version info
 //
-function get_version($product, $purchase_id)
+function get_version()
 {
-	$version_file = JPATH_ROOT.'/administrator/components/com_'.$product.'/latest_version.xml';
-	$version_info = '';
-	$filetime = 0;
-	if (file_exists($version_file))
-		$filetime = @filemtime($version_file);
-	if ((time() - $filetime) < 3600)				// version info is valid for one hour
-		$version_info = file_get_contents($version_file);
-	else
+// The latest version comes from the updates.xml of the latest GitHub release (the same file Joomla
+// uses as update server). It is cached for one hour in Joomla's tmp folder, never in the component
+// folder: the installer would try to read a stray xml file there.
+	@unlink(JPATH_ROOT.'/administrator/components/com_rentalotplus/latest_version.xml');	// left by older versions
+	$cache_file = Factory::getApplication()->get('tmp_path').'/rentalotplus_latest_version.txt';
+	if (file_exists($cache_file) && ((time() - @filemtime($cache_file)) < 3600))
 		{
-		$url = 'https://github.com/SvenPausH/Rentalotplus/jupdate?product='.$product.'&src=about';
-		if (strlen($purchase_id) == 32)
-			$url .= '&tid='.$purchase_id;
-		try
-			{
-			$http = HttpFactory::getHttp();
-			$response = $http->get($url, array(), 20);
-			$version_info = $response->body;
-			}
-		catch (RuntimeException $e)
-			{
-			return;
-			}
+		$this->latest_version = trim((string) @file_get_contents($cache_file));
+		return;
 		}
-	file_put_contents($version_file, $version_info);
-    $this->latest_version = self::str_between($version_info,'<version>','</version>');
-    $this->transaction_status = self::str_between($version_info,'<lad_transaction_status><![CDATA[',']]></lad_transaction_status>');
-    $this->lad_info_notice = self::str_between($version_info, '<lad_info_notice><![CDATA[', ']]></lad_info_notice>');
+	$version = '';
+	try
+		{
+		$http = HttpFactory::getHttp();
+		$response = $http->get('https://github.com/SvenPausH/Rentalotplus/releases/latest/download/updates.xml', array(), 10);
+		if ($response->code == 200)
+			$version = trim(self::str_between($response->body, '<version>', '</version>'));
+		}
+	catch (\Throwable $e)
+		{
+		LARP_trace::trace("About: latest version not available: ".$e->getMessage());
+		}
+	if (!preg_match('/^[0-9][0-9.]*$/', $version))
+		$version = '';
+	@file_put_contents($cache_file, $version);		// also cache a failure, so the page doesn't wait every time
+	$this->latest_version = $version;
 }
 				
 function str_between($string, $start, $end)
