@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.18 – 20.12.2026
+
+**CardDAV-Adressbuch mit echten Gästen**
+- Neuer Aufgabentyp unter **Buchungs-Synchronisation → CardDAV-Adressbuch**. Die festen Testkontakte und der Testzugang `carddav-test` sind entfernt.
+- Gäste werden wie beim iCal-Export nach Status, Objekten und „Buchungen einbeziehen“ ausgewählt. Neu: **Vorlauf** (alle künftigen Buchungen oder 7 bis 365 Tage vor Anreise) und **Nachlauf** (bis zum Abreisetag, 1 bis 52 Wochen nach Abreise oder nie entfernen). Standard: Reserviert + Gebucht + Abgeschlossen, alle künftigen Buchungen, 2 Wochen Nachlauf.
+- Geblockte Zeiträume, Anfragen und Buchungen ohne Telefonnummer und E-Mail kommen nicht ins Adressbuch. Ein Kontakt je Buchung.
+- Jedes Adressbuch hat einen eigenen Benutzernamen (wird erzeugt, änderbar) und ein erzeugtes Passwort aus 20 Zeichen. Das Passwort wird nur verschlüsselt gespeichert und nach dem Speichern einmal angezeigt. **Neues Passwort** erzeugt ein neues; das alte gilt sofort nicht mehr. Eine Kopie bekommt einen eigenen Benutzernamen.
+- Die CardDAV-Adresse ist für alle Adressbücher gleich; der Benutzername entscheidet, welches Adressbuch ausgeliefert wird. Ein deaktiviertes Adressbuch lehnt die Anmeldung ab.
+- Telefonnummern werden für das Adressbuch ins Format `+49…` umgewandelt (Leerzeichen, Striche, Klammern, `(0)` entfernt, `00` → `+`, führende `0` → `+49`). Nummern, die sich nicht umwandeln lassen, werden weggelassen. Die gespeicherten Buchungsdaten bleiben unverändert.
+- **Vorschau** zeigt die Gäste so, wie die Geräte sie bekommen; nicht umwandelbare Nummern sind rot markiert.
+- Neue Spalten in `#__rentalot_plus_sync`: `carddav_user`, `carddav_password`, `days_before`, `weeks_after` (werden beim Update und bei Bedarf automatisch angelegt).
+- README: neuer Abschnitt „Gäste-Adressbuch (CardDAV)“ mit Hinweis zur `.htaccess`.
+
 ## 22.17 – 20.12.2026
 
 **CardDAV: Kontakte kommen in der Fritzbox an**

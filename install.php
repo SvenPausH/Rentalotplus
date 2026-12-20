@@ -345,6 +345,10 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	$this->add_column('#__rentalot_plus_sync', 'date_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02
 	$this->add_column('#__rentalot_plus_sync', 'checkin_time', "varchar(5) NOT NULL DEFAULT '16:00'");		// 22.02
 	$this->add_column('#__rentalot_plus_sync', 'checkout_time', "varchar(5) NOT NULL DEFAULT '10:00'");		// 22.02
+	$this->add_column('#__rentalot_plus_sync', 'carddav_user', "varchar(60) NOT NULL DEFAULT ''");			// 22.18 CardDAV address book
+	$this->add_column('#__rentalot_plus_sync', 'carddav_password', "varchar(255) NOT NULL DEFAULT ''");		// 22.18
+	$this->add_column('#__rentalot_plus_sync', 'days_before', "int(11) NOT NULL DEFAULT 0");				// 22.18
+	$this->add_column('#__rentalot_plus_sync', 'weeks_after', "int(11) NOT NULL DEFAULT 2");				// 22.18
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_attributes` ADD `translations` text NOT NULL");   // 14.00
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_units` ADD `translations` text NOT NULL");        // 14.00
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_config` ADD `translations` text NOT NULL");       // 14.00
@@ -826,6 +830,10 @@ function create_tables()
 		  `date_option` tinyint(2) NOT NULL DEFAULT 0,
 		  `checkin_time` varchar(5) NOT NULL DEFAULT '16:00',
 		  `checkout_time` varchar(5) NOT NULL DEFAULT '10:00',
+		  `carddav_user` varchar(60) NOT NULL DEFAULT '',
+		  `carddav_password` varchar(255) NOT NULL DEFAULT '',
+		  `days_before` int(11) NOT NULL DEFAULT 0,
+		  `weeks_after` int(11) NOT NULL DEFAULT 2,
 		  PRIMARY KEY (`id`)
 		)  DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
 }

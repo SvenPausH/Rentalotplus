@@ -15,6 +15,7 @@ use Joomla\CMS\Uri\Uri;
 // Read-only CardDAV server (prototype)
 //
 // URL: https://example.com/index.php?option=com_rentalotplus&task=carddav
+// (some clients like the Fritzbox append a slash: task=carddav/ - that is accepted too)
 //
 // The URL is at the same time principal, address book home and address book,
 // so clients find the address book whether they do a full discovery or not.
@@ -23,13 +24,12 @@ use Joomla\CMS\Uri\Uri;
 // Supported: OPTIONS, GET, HEAD, PROPFIND (Depth 0/1), REPORT (addressbook-multiget, addressbook-query)
 // Everything that would change data (PUT, DELETE, MKCOL, PROPPATCH, ...) is refused with 403.
 //
-// PROTOTYPE: login and contacts are fixed test values (see get_contacts()).
-// They will be replaced by generated access data and the real guests.
+// The login decides which address book the client gets: every CardDAV address book
+// (Booking Sync > CardDAV address book) has its own generated user name and password.
+// The address book contains the guests of the bookings selected by its settings.
 //
 class LARP_carddav_server
 {
-const TEST_USER     = 'carddav-test';
-const TEST_PASSWORD = 'carddav-test';
 
 const NS_DAV  = 'DAV:';
 const NS_CARD = 'urn:ietf:params:xml:ns:carddav';
@@ -37,6 +37,8 @@ const NS_CS   = 'http://calendarserver.org/ns/';
 
 private $base_href = '';
 private $contacts = null;
+private $book = null;				// the sync object of the address book, set by authenticate()
+private $sync_model = null;
 
 //-------------------------------------------------------------------------------
 // Entry point - handles the request completely and sends the answer
@@ -92,40 +94,39 @@ function handle()
 
 //-------------------------------------------------------------------------------
 // The contacts of the address book
-// Returns an array of uid => array of fields
-//
-// PROTOTYPE: fixed test contacts. To test caller identification you can add
-// a contact with your own mobile number here.
+// Returns an array of uid => array of fields (one contact per booking)
 //
 function get_contacts()
 {
 	if ($this->contacts !== null)
 		return $this->contacts;
-
-	$this->contacts = array(
-		'rentalotplus-test-1' => array(
-			'firstname' => 'Max',
-			'lastname'  => 'Mustermann (Testgast)',
-			'email'     => 'max.mustermann@example.com',
-			'phone'     => '+493023125001',
-			'mobile'    => '+4915112345671',
-			),
-		'rentalotplus-test-2' => array(
-			'firstname' => 'Erika',
-			'lastname'  => 'Musterfrau (Testgast)',
-			'email'     => 'erika.musterfrau@example.com',
-			'phone'     => '',
-			'mobile'    => '+4915112345672',
-			),
-		'rentalotplus-test-3' => array(
-			'firstname' => 'Jörg',
-			'lastname'  => 'Müller-Lüdenscheidt (Testgast)',
-			'email'     => '',
-			'phone'     => '+493023125003',
-			'mobile'    => '',
-			),
-		);
+	$this->contacts = array();
+	foreach ($this->sync_model->get_carddav_contacts($this->book) as $booking)
+		$this->contacts['rentalotplus-'.$booking->id] = self::contact_fields($booking);
 	return $this->contacts;
+}
+
+//-------------------------------------------------------------------------------
+// The fields of one contact from a booking row
+// Phone numbers are converted to the international format (+49...); a number that can't be
+// converted is left out, so the clients don't get rubbish
+//
+static function contact_fields($booking)
+{
+	$country_code = LARP_Util::get_config_value('phone_country_code');
+	if (($country_code === null) || ($country_code === false))
+		$country_code = '49';
+	$firstname = trim($booking->forenames);
+	$lastname = trim($booking->surname);
+	if (($firstname == '') && ($lastname == ''))
+		$lastname = trim($booking->email);
+	return array(
+		'firstname' => $firstname,
+		'lastname'  => $lastname,
+		'email'     => trim($booking->email),
+		'phone'     => LARP_Util::normalize_phone($booking->phone_home, $country_code),
+		'mobile'    => LARP_Util::normalize_phone($booking->phone_mobile, $country_code),
+		);
 }
 
 //-------------------------------------------------------------------------------
@@ -447,9 +448,18 @@ private function authenticate()
 		LARP_trace::trace("CardDAV: no login data received");
 		return false;
 		}
-	$ok = hash_equals(self::TEST_USER, (string) $user) && hash_equals(self::TEST_PASSWORD, (string) $password);
-	LARP_trace::trace("CardDAV: login for user [$user] ".($ok ? 'accepted' : 'refused'));
-	return $ok;
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/sync.php';
+	$this->sync_model = new RentalotplusModelSync;
+	$book = $this->sync_model->get_carddav_book((string) $user, (string) $password);
+	if ($book === false)
+		{
+		LARP_trace::trace("CardDAV: login for user [$user] refused (unknown user, unpublished address book or wrong password)");
+		return false;
+		}
+	$this->book = $book;
+	$this->sync_model->update_time($book->id);
+	LARP_trace::trace("CardDAV: login for user [$user] accepted, address book ".$book->id." [".$book->sync_name."]");
+	return true;
 }
 
 //-------------------------------------------------------------------------------
@@ -560,8 +570,9 @@ private function clean_card($card)
 //
 private function display_name()
 {
-	$sitename = Factory::getApplication()->get('sitename');
-	return trim($sitename.' Gäste');
+	if (($this->book !== null) && (trim($this->book->sync_name) != ''))
+		return trim($this->book->sync_name);
+	return trim(Factory::getApplication()->get('sitename'));
 }
 
 private function etag($vcard)

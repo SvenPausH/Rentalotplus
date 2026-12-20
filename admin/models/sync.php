@@ -16,6 +16,7 @@ use Joomla\Utilities\ArrayHelper;
 class RentalotplusModelSync extends LARP_model
 {
 var $_data;
+var $generated_password = '';
 
 //-------------------------------------------------------------------------------
 // initialise data for a new row
@@ -52,6 +53,13 @@ $this->_data->secret_key = uniqid();
 		$this->_data->checkin_time = '16:00';
 		$this->_data->checkout_time = '10:00';
 		}
+	if (LARP_Util::ensure_sync_carddav_columns())
+		{
+		$this->_data->carddav_user = '';			// generated when a CardDAV address book is created
+		$this->_data->carddav_password = '';		// password hash, the password itself is only shown once
+		$this->_data->days_before = 0;				// 0 = all future bookings, otherwise days before arrival
+		$this->_data->weeks_after = 2;				// weeks after departure, -1 = never remove
+		}
 	return $this->_data;
 }
 	
@@ -66,6 +74,19 @@ if (!LARP_Util::is_string($this->_data->sync_name, 2, 60))
 	foreach (array('checkin_time', 'checkout_time') as $time_field)		// HH:MM
 		if (isset($this->_data->$time_field) && !preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $this->_data->$time_field))
 			$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_($time_field == 'checkin_time' ? 'COM_RENTALOTPLUS_SYNC_CHECKIN_TIME' : 'COM_RENTALOTPLUS_SYNC_CHECKOUT_TIME');
+	if (($this->_data->type == LARP_SYNC_CARDDAV) && isset($this->_data->carddav_user))
+		{
+		if (!preg_match('/^[A-Za-z0-9._-]{3,60}$/', $this->_data->carddav_user))
+			$errors[] = Text::_('COM_RENTALOTPLUS_CARDDAV_USER_INVALID');
+		else
+			{
+			$query = "SELECT COUNT(*) FROM `#__rentalot_plus_sync` WHERE `type` = ".LARP_SYNC_CARDDAV.
+				" AND `carddav_user` = ".$this->_db->Quote($this->_data->carddav_user).
+				" AND `id` != ".(int) $this->_data->id;
+			if ($this->ladb_loadResult($query) > 0)
+				$errors[] = Text::_('COM_RENTALOTPLUS_CARDDAV_USER_EXISTS');
+			}
+		}
 	if (!empty($errors))
 		{
 		$this->app->enqueueMessage(implode('<br>',$errors), 'error');
@@ -128,6 +149,13 @@ $this->_data->timeout = $jinput->get('timeout', 0, 'int');
 		$this->_data->checkin_time = trim($jinput->get('checkin_time', '16:00', 'string'));
 		$this->_data->checkout_time = trim($jinput->get('checkout_time', '10:00', 'string'));
 		}
+	if (($this->_data->type == LARP_SYNC_CARDDAV) && LARP_Util::ensure_sync_carddav_columns())
+		{
+		$this->_data->carddav_user = trim($jinput->get('carddav_user', '', 'string'));
+		$this->_data->days_before = $jinput->get('days_before', 0, 'int');
+		$this->_data->weeks_after = $jinput->get('weeks_after', 2, 'int');
+		// the password is never posted: it is generated in store() or by new_carddav_password()
+		}
 	return $this->_data;
 }
 
@@ -136,9 +164,17 @@ $this->_data->timeout = $jinput->get('timeout', 0, 'int');
 //
 function store()
 {	
+	$this->generated_password = '';
+	if (($this->_data->type == LARP_SYNC_CARDDAV) && empty($this->_data->id) && LARP_Util::ensure_sync_carddav_columns())
+		{
+		if (empty($this->_data->carddav_user))
+			$this->_data->carddav_user = self::make_carddav_user();
+		$this->generated_password = self::make_carddav_password();
+		$this->_data->carddav_password = password_hash($this->generated_password, PASSWORD_DEFAULT);
+		}
 	if (!$this->check())				// Validate the data
 		return false;					// check() may have enqueued an error message
-    $this->ladb_zero_amounts(array('published','state','inc_bookings','name_option','leadsource_id','timeout','desc_option','desc_template_id','date_option'));
+    $this->ladb_zero_amounts(array('published','state','inc_bookings','name_option','leadsource_id','timeout','desc_option','desc_template_id','date_option','days_before','weeks_after'));
 	$noquote = $this->ladb_null_dates(array('last_time'));
     $query = $this->ladb_makeQuery($this->_data, '#__rentalot_plus_sync', $noquote);    
 	$result = $this->ladb_execute($query);	
@@ -176,6 +212,117 @@ function update_state($id, $state, $notes)
 	$result = $this->ladb_execute($query);
 	if ($result === false)
 		LARP_trace::trace("Sync update_state($id) FAILED: ".$this->ladb_error_text);
+}
+
+//-------------------------------------------------------------------------------
+// CardDAV login data
+// The user name is a short random name, the password 20 random characters without characters
+// that are easily confused (0/O, 1/l/I) and without special characters (some devices like the
+// Fritzbox don't accept all of them)
+//
+static function make_carddav_user()
+{
+	return 'rp-'.bin2hex(random_bytes(4));
+}
+
+static function make_carddav_password()
+{
+	$chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+	$password = '';
+	for ($i = 0; $i < 20; $i++)
+		$password .= $chars[random_int(0, strlen($chars) - 1)];
+	return $password;
+}
+
+//-------------------------------------------------------------------------------
+// Generate a new password for a CardDAV address book, store its hash and return the password
+// Returns false on error
+//
+function new_carddav_password($id)
+{
+	if (!LARP_Util::ensure_sync_carddav_columns())
+		return false;
+	$password = self::make_carddav_password();
+	$query = "UPDATE `#__rentalot_plus_sync` SET `carddav_password` = ".$this->_db->Quote(password_hash($password, PASSWORD_DEFAULT)).
+		" WHERE `id` = ".(int) $id." AND `type` = ".LARP_SYNC_CARDDAV;
+	if ($this->ladb_execute($query) === false)
+		{
+		$this->app->enqueueMessage($this->ladb_error_text, 'error');
+		return false;
+		}
+	return $password;
+}
+
+//-------------------------------------------------------------------------------
+// Find the published CardDAV address book for a login
+// Returns the sync object, or false if the user doesn't exist or the password is wrong
+//
+function get_carddav_book($user, $password)
+{
+	if (!LARP_Util::ensure_sync_carddav_columns() || ($user == '') || ($password == ''))
+		return false;
+	$query = "SELECT * FROM `#__rentalot_plus_sync` WHERE `type` = ".LARP_SYNC_CARDDAV." AND `published` = 1".
+		" AND `carddav_user` = ".$this->_db->Quote($user);
+	$book = $this->ladb_loadObject($query);
+	if (empty($book) || empty($book->carddav_password))
+		return false;
+	if (!password_verify($password, $book->carddav_password))
+		return false;
+	return $book;
+}
+
+//-------------------------------------------------------------------------------
+// The guests for a CardDAV address book
+// - booking status, units and "made by Rentalot Plus" as with the iCal export
+// - only bookings that are not over yet, or ended less than weeks_after weeks ago (-1 = all past bookings)
+// - days_before > 0: only bookings that start within that many days
+// - only bookings with at least one phone number or an email address
+//
+function get_carddav_contacts($book)
+{
+	$where = array();
+	$where[] = "B.`unit_id` = U.`id`";
+	switch ((int) $book->state)
+		{
+		case STATE_BOOKINGS:					// reserved + booked + completed
+			$where[] = "B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.")";
+			break;
+		case STATE_PROVISIONAL:
+		case STATE_BOOKED:
+		case STATE_INACTIVE:
+		case STATE_COMPLETED:
+			$where[] = "B.`state` = ".(int) $book->state;
+			break;
+		default:								// all statuses of real guests: no enquiries, no blocked days
+			$where[] = "B.`state` NOT IN (".STATE_ENQUIRIES.", ".STATE_BLOCKED.")";
+		}
+	$weeks_after = isset($book->weeks_after) ? (int) $book->weeks_after : 2;
+	if ($weeks_after >= 0)
+		$where[] = "B.`date_to` >= ".$this->_db->Quote(date('Y-m-d', strtotime('-'.($weeks_after * 7).' days')));
+	$days_before = isset($book->days_before) ? (int) $book->days_before : 0;
+	if ($days_before > 0)
+		$where[] = "B.`date_from` <= ".$this->_db->Quote(date('Y-m-d', strtotime('+'.$days_before.' days')));
+	$unit_ids = array_filter(array_map('intval', explode(',', (string) $book->unit_list)));
+	if (!empty($unit_ids))
+		$where[] = "B.`unit_id` IN (".implode(',', $unit_ids).")";
+	if ($book->inc_bookings == LARP_SYNC_EXPORT_RP_BOOKINGS)
+		$where[] = "B.`source` != ".LARP_BOOKING_SOURCE_ICAL;
+	$where[] = "(B.`phone_home` != '' OR B.`phone_mobile` != '' OR B.`email` != '')";
+	$query = "SELECT B.`id`, B.`state`, B.`date_from`, B.`date_to`, B.`salutation`, B.`forenames`, B.`surname`,
+			B.`email`, B.`phone_home`, B.`phone_mobile`, U.`unit_name`
+		FROM `#__rentalot_plus_bookings` AS B, `#__rentalot_plus_units` AS U
+		WHERE ".implode(' AND ', $where)."
+		ORDER BY B.`date_from`, B.`id`";
+	$list = $this->ladb_loadObjectList($query);
+	if ($list === false)
+		{
+		LARP_trace::trace("get_carddav_contacts error: ".$this->ladb_error_text);
+		if ($this->app->isClient('administrator'))
+			$this->app->enqueueMessage($this->ladb_error_text, 'error');
+		return array();
+		}
+	LARP_trace::trace("get_carddav_contacts for address book ".$book->id.": ".count($list)." bookings");
+	return $list;
 }
 
 //-------------------------------------------------------------------------------
@@ -224,6 +371,8 @@ function getFilteredList()
 		$query_where .= " AND `type` = '".LARP_SYNC_ICAL_EXPORT."'";
 	if ($filter_type == 'II')
 		$query_where .= " AND `type` = '".LARP_SYNC_ICAL_IMPORT."'";
+	if ($filter_type == 'CD')
+		$query_where .= " AND `type` = '".LARP_SYNC_CARDDAV."'";
 
 // validate the $filter_order in case it contains a value from another view
 

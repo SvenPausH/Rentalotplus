@@ -242,6 +242,7 @@ define("LARP_RECAP_LIGHT_COMPACT", 4);
 
 define("LARP_SYNC_ICAL_EXPORT",    0);			// booking syncronisation task types
 define("LARP_SYNC_ICAL_IMPORT",    1);
+define("LARP_SYNC_CARDDAV",        2);			// read-only CardDAV address book of the guests
 define("LARP_SYNC_NAME_FULL",      0);          // export full name
 define("LARP_SYNC_NAME_INITIALS",  1);          // export initials
 define("LARP_SYNC_NAME_REF",       2);          // export the Booking Reference instead
@@ -835,6 +836,45 @@ static function ensure_sync_export_columns()
 		&& self::ensure_column('#__rentalot_plus_sync', 'checkin_time', "varchar(5) NOT NULL DEFAULT '16:00'")
 		&& self::ensure_column('#__rentalot_plus_sync', 'checkout_time', "varchar(5) NOT NULL DEFAULT '10:00'");
 	return $ok;
+}
+
+//-------------------------------------------------------------------------------
+// The sync table has the columns for the CardDAV address book (login, time window)
+//
+static function ensure_sync_carddav_columns()
+{
+	static $ok = null;
+	if ($ok !== null)
+		return $ok;
+	$ok = self::ensure_column('#__rentalot_plus_sync', 'carddav_user', "varchar(60) NOT NULL DEFAULT ''")
+		&& self::ensure_column('#__rentalot_plus_sync', 'carddav_password', "varchar(255) NOT NULL DEFAULT ''")
+		&& self::ensure_column('#__rentalot_plus_sync', 'days_before', "int(11) NOT NULL DEFAULT 0")
+		&& self::ensure_column('#__rentalot_plus_sync', 'weeks_after', "int(11) NOT NULL DEFAULT 2");
+	return $ok;
+}
+
+//-------------------------------------------------------------------------------
+// Bring a phone number into the international format +49...
+// Removes spaces, dashes, dots, slashes and brackets, turns 00 into + and a leading 0 into the
+// default country code. Returns '' if the result is not a plausible number (+ and 7 to 15 digits)
+// $country_code: default country code without + (e.g. '49')
+//
+static function normalize_phone($number, $country_code = '49')
+{
+	$number = trim((string) $number);
+	if ($number == '')
+		return '';
+	$number = preg_replace('/\(0\)/', '', $number);			// +49 (0) 171 ...
+	$number = preg_replace('/[\s\-\.\/\(\)]/u', '', $number);
+	if (substr($number, 0, 2) == '00')
+		$number = '+'.substr($number, 2);
+	elseif (substr($number, 0, 1) == '0')
+		$number = '+'.$country_code.substr($number, 1);
+	elseif ((substr($number, 0, 1) != '+') && ($country_code != ''))
+		$number = '+'.$country_code.$number;
+	if (!preg_match('/^\+[1-9][0-9]{6,14}$/', $number))
+		return '';
+	return $number;
 }
 
 //-------------------------------------------------------------------------------

@@ -28,6 +28,8 @@ function __construct()
 	$this->registerTask('apply', 'save');
 	$this->registerTask('new_ical_import', 'add');
 	$this->registerTask('new_ical_export', 'add');
+	$this->registerTask('new_carddav', 'add');
+	$this->registerTask('carddav_preview', 'edit');
 	$this->app = Factory::getApplication();
    	$this->config_model = $this->getModel('config');
     $this->unit_model = $this->getModel('unit');
@@ -52,6 +54,12 @@ function add()
         {
         case 'new_ical_import': $sync_object->type = LARP_SYNC_ICAL_IMPORT; break;
         case 'new_ical_export': $sync_object->type = LARP_SYNC_ICAL_EXPORT; break;
+        case 'new_carddav':
+            $sync_object->type = LARP_SYNC_CARDDAV;
+            $sync_object->state = STATE_BOOKINGS;			// reserved + booked + completed
+            if (isset($sync_object->carddav_user))
+                $sync_object->carddav_user = RentalotplusModelSync::make_carddav_user();
+            break;
         }
 	$view = $this->getView('sync', 'html');
 	$view->sync_object = $sync_object;
@@ -81,6 +89,8 @@ function edit()
         $booking_model = $this->getModel('booking');
         $view->booking_list = $booking_model->get_sync_export_list($sync_object, $sync_object->unit_list);
         }
+    if ($task == 'carddav_preview')
+        $view->contact_list = $this->sync_model->get_carddav_contacts($sync_object);
     if ($task == 'import_preview')
         $view->booking_list = $this->get_import_preview($sync_object);
     if ($task == 'import_now')
@@ -98,7 +108,8 @@ function save()
 	$task = $this->input->get('task', '', 'STRING');				// 'save' or 'apply'
 	$this->sync_model->getPostData();								// get the post data except for the unit attributes
 	$stored = $this->sync_model->store();							// does validation and may enqueue error messages
-	if ($stored && ($task == 'save'))
+	$new_password = $stored ? $this->sync_model->generated_password : '';
+	if ($stored && ($task == 'save') && ($new_password == ''))
         {
         $msg = Text::_('COM_RENTALOTPLUS_SAVED');
         $this->setRedirect(LARP_COMPONENT_LINK.'&controller=sync', $msg);
@@ -107,9 +118,39 @@ function save()
 
 // apply or validation failed - send data back to the view (error msgs may be queued)
 
+// a new CardDAV address book always comes back to the edit page, so the generated password can be shown
 	$view = $this->getView('sync','html');
     $view->task = $task;
 	$view->sync_object = $this->sync_model->_data;
+	$view->new_password = $new_password;
+	if ($new_password != '')
+		$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_CARDDAV_PASSWORD_CREATED'), 'warning');
+	$view->edit();
+}
+
+//-------------------------------------------------------------------------------
+// Generate a new password for a CardDAV address book
+// The old password stops working at once, so all devices need the new one
+//
+function carddav_new_password()
+{
+	$this->checkToken();
+	$id = $this->input->get('id', 0, 'int');
+	$sync_object = $this->sync_model->getOne($id);
+	if (($sync_object === false) || ($sync_object->type != LARP_SYNC_CARDDAV))
+		{
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=sync');
+		return;
+		}
+	$password = $this->sync_model->new_carddav_password($id);
+	$view = $this->getView('sync','html');
+    $view->task = 'edit';
+	$view->sync_object = $sync_object;
+	if ($password !== false)
+		{
+		$view->new_password = $password;
+		$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_CARDDAV_PASSWORD_CREATED'), 'warning');
+		}
 	$view->edit();
 }
 
@@ -128,6 +169,11 @@ function copy()					// make a copy of one sync task and edit it
     $view->task = $task;
 	$sync_object->id = 0;									// force creation of a new record
 	$sync_object->sync_name = Text::_('COM_RENTALOTPLUS_COPY').': '.$sync_object->sync_name;
+	if ($sync_object->type == LARP_SYNC_CARDDAV)			// a copy gets its own login
+		{
+		$sync_object->carddav_user = RentalotplusModelSync::make_carddav_user();
+		$sync_object->carddav_password = '';
+		}
 	$view->sync_object = $sync_object;
 	$view->edit();
 }

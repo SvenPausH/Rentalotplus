@@ -15,6 +15,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Dies
 - [Installation und Update](#installation-und-update)
 - [Erste Schritte](#erste-schritte)
 - [Anzeige auf der Website](#anzeige-auf-der-website)
+- [Gäste-Adressbuch (CardDAV)](#gäste-adressbuch-carddav)
 - [Gestaltung (CSS)](#gestaltung-css)
 - [Zusatz-Erweiterungen](#zusatz-erweiterungen)
 - [Änderungen und Fehlermeldungen](#änderungen-und-fehlermeldungen)
@@ -52,6 +53,10 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Dies
 **Kalender-Abgleich (iCal)**
 - Eingehende Synchronisierung von Belegungen aus Buchungsportalen
 - Ausgehender iCal-Export je Objekt, konfigurierbar (Beschreibung, ganze Tage oder mit Uhrzeit, Abreisetag eingeschlossen)
+
+**Gäste-Adressbuch (CardDAV)**
+- Aktuelle und künftige Gäste als Adressbuch für Fritzbox, Handy, Thunderbird usw., nur lesend
+- Telefonnummern im internationalen Format, damit Anrufer erkannt werden
 
 **Berichte**
 - Buchungsübersicht als Kalender, Zahlungs-Fälligkeiten, Finanzbericht, Quellenbericht, Extras- und Finanzdiagramme
@@ -114,6 +119,25 @@ Vor einem Update auf dem Produktivsystem: Datenbank sichern und die neue Version
 ```
 
 Die Preistabelle (`view=prices`) wird bei jedem Aufruf aus den gespeicherten Preisen berechnet: Saison, Zeitraum, Mindestnächte, Preis für den Mindestaufenthalt inklusive Extras (z. B. Endreinigung) und Preis je weitere Nacht. Vergangene und nicht mehr buchbare Zeiträume werden ausgeblendet. Alle Ansichten und Parameter beschreibt die README des Plugins.
+
+---
+
+## Gäste-Adressbuch (CardDAV)
+
+Rentalot Plus stellt die Gäste als CardDAV-Adressbuch bereit. Eine Fritzbox, ein iPhone, Android mit DAVx5 oder Thunderbird können es abonnieren. So wird ein Gast beim Anruf erkannt, und seine Nummer ist schnell zur Hand. Das Adressbuch kann nur gelesen werden; Änderungen in Fritzbox oder Handy werden abgelehnt.
+
+**Einrichten:** Unter **Buchungs-Synchronisation → CardDAV-Adressbuch** ein neues Adressbuch anlegen und speichern. Dabei werden Benutzername und Passwort erzeugt. Das Passwort wird nur einmal angezeigt; mit **Neues Passwort** lässt sich jederzeit ein neues erzeugen (das alte gilt dann nicht mehr). Für jedes Gerät kann man ein eigenes Adressbuch mit eigenem Zugang anlegen.
+
+**Welche Gäste:** Status, Objekte und „Buchungen einbeziehen“ wie beim iCal-Export. Dazu der **Vorlauf** (ab wann ein künftiger Gast erscheint) und der **Nachlauf** (wie lange er nach der Abreise bleibt). Übernommen werden Vorname, Nachname, E-Mail, Telefon und Mobil. Nummern werden ins Format `+49…` umgewandelt; was sich nicht umwandeln lässt, zeigt die **Vorschau** rot an und bleibt draußen.
+
+**Im Gerät eintragen:** Die angezeigte CardDAV-Adresse (`…/index.php?option=com_rentalotplus&task=carddav`) mit Benutzername und Passwort. Bei der Fritzbox: Telefonie → Telefonbuch → Neues Telefonbuch → Online-Anbieter → CardDAV-Anbieter.
+
+**Wenn das Anmeldefenster immer wiederkommt:** Manche Server reichen die Anmeldung nicht an PHP weiter. Dann in die `.htaccess` im Joomla-Hauptverzeichnis eintragen (oder ergänzen):
+
+```
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+```
 
 ---
 

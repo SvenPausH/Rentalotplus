@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+   	<fieldset name="details">
+		<field name="sync_name" type="text" class="input-xlarge" label="COM_RENTALOTPLUS_NAME" description="COM_RENTALOTPLUS_CARDDAV_NAME_DESC" default="" />
+        <field name="published" type="radio" default="0" label="JPUBLISHED" layout="joomla.form.field.radio.switcher" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="unit_list" type="ladunitpicker" label="COM_RENTALOTPLUS_UNITS" />
+        <field name="state" type="list" default="-6" label="COM_RENTALOTPLUS_INCLUDE_STATUS" >
+            <option value="-6">COM_RENTALOTPLUS_CARDDAV_STATE_BOOKINGS</option>
+            <option value="-1">COM_RENTALOTPLUS_ALL_STATUSES</option>
+            <option value="0">COM_RENTALOTPLUS_PROVISIONAL</option>
+            <option value="1">COM_RENTALOTPLUS_BOOKED</option>
+            <option value="2">COM_RENTALOTPLUS_INACTIVE</option>
+            <option value="3">COM_RENTALOTPLUS_COMPLETED</option>
+        </field>
+        <field name="inc_bookings" type="list" default="0" label="COM_RENTALOTPLUS_INCLUDE_BOOKINGS" >
+            <option value="0">JALL</option>
+            <option value="1">COM_RENTALOTPLUS_MADE_BY_RP</option>
+        </field>
+        <field name="days_before" type="list" default="0" label="COM_RENTALOTPLUS_CARDDAV_DAYS_BEFORE" description="COM_RENTALOTPLUS_CARDDAV_DAYS_BEFORE_DESC" >
+            <option value="0">COM_RENTALOTPLUS_CARDDAV_ALL_FUTURE</option>
+            <option value="7">COM_RENTALOTPLUS_CARDDAV_DAYS_7</option>
+            <option value="14">COM_RENTALOTPLUS_CARDDAV_DAYS_14</option>
+            <option value="30">COM_RENTALOTPLUS_CARDDAV_DAYS_30</option>
+            <option value="60">COM_RENTALOTPLUS_CARDDAV_DAYS_60</option>
+            <option value="90">COM_RENTALOTPLUS_CARDDAV_DAYS_90</option>
+            <option value="180">COM_RENTALOTPLUS_CARDDAV_DAYS_180</option>
+            <option value="365">COM_RENTALOTPLUS_CARDDAV_DAYS_365</option>
+        </field>
+        <field name="weeks_after" type="list" default="2" label="COM_RENTALOTPLUS_CARDDAV_WEEKS_AFTER" description="COM_RENTALOTPLUS_CARDDAV_WEEKS_AFTER_DESC" >
+            <option value="0">COM_RENTALOTPLUS_CARDDAV_WEEKS_0</option>
+            <option value="1">COM_RENTALOTPLUS_CARDDAV_WEEKS_1</option>
+            <option value="2">COM_RENTALOTPLUS_CARDDAV_WEEKS_2</option>
+            <option value="3">COM_RENTALOTPLUS_CARDDAV_WEEKS_3</option>
+            <option value="4">COM_RENTALOTPLUS_CARDDAV_WEEKS_4</option>
+            <option value="8">COM_RENTALOTPLUS_CARDDAV_WEEKS_8</option>
+            <option value="13">COM_RENTALOTPLUS_CARDDAV_WEEKS_13</option>
+            <option value="26">COM_RENTALOTPLUS_CARDDAV_WEEKS_26</option>
+            <option value="52">COM_RENTALOTPLUS_CARDDAV_WEEKS_52</option>
+            <option value="-1">COM_RENTALOTPLUS_CARDDAV_WEEKS_NEVER</option>
+        </field>
+		<field name="carddav_user" type="text" class="input-large" label="COM_RENTALOTPLUS_CARDDAV_USER" description="COM_RENTALOTPLUS_CARDDAV_USER_DESC" default="" />
+		<field name="password_info" type="ladinfo" label="COM_RENTALOTPLUS_CARDDAV_PASSWORD" default="" />
+		<field name="url" type="ladinfo" class="input-xxlarge lad-break-word" label="COM_RENTALOTPLUS_CARDDAV_URL" description="COM_RENTALOTPLUS_CARDDAV_URL_DESC" default="" />
+		<field name="last_time" type="text" label="COM_RENTALOTPLUS_LAST_RUN_TIME" readonly="true" default="" />
+		<field name="notes" type="textarea" class="input-xxlarge" rows="5" label="COM_RENTALOTPLUS_NOTES" default="" />
+   	</fieldset>
+</form>

@@ -29,6 +29,7 @@ function display($tpl = null)
 	ToolbarHelper::title(LARP_COMPONENT_NAME.': '.Text::_('COM_RENTALOTPLUS_SYNC_TASKS'), 'lad.png');
 	ToolbarHelper::custom('new_ical_import', 'save-new.png', 'save-new.png', 'COM_RENTALOTPLUS_ICAL_IMPORT', false);
 	ToolbarHelper::custom('new_ical_export', 'save-new.png', 'save-new.png',    'COM_RENTALOTPLUS_ICAL_EXPORT', false);
+	ToolbarHelper::custom('new_carddav', 'save-new.png', 'save-new.png', 'COM_RENTALOTPLUS_CARDDAV', false);
 	ToolbarHelper::editList();
 	ToolbarHelper::publishList();
 	ToolbarHelper::unpublishList();
@@ -52,6 +53,7 @@ function display($tpl = null)
 	$types[''] = Text::_('JALL');
 	$types['IE'] = Text::_('COM_RENTALOTPLUS_ICAL_EXPORT');
 	$types['II'] = Text::_('COM_RENTALOTPLUS_ICAL_IMPORT');
+	$types['CD'] = Text::_('COM_RENTALOTPLUS_CARDDAV');
 	$state_filter_html = LARP_admin::make_list('filter_state', $filter_state, $states, 'ladj-change-submit');
 	$type_filter_html = LARP_admin::make_list('filter_type', $filter_type, $types, 'ladj-change-submit');
 	$numrows = count($this->sync_list);
@@ -115,7 +117,7 @@ function list_unit_name($row)
 {
     if (empty($row->unit_list) && ($row->type == LARP_SYNC_ICAL_IMPORT))
         return Text::_('COM_RENTALOTPLUS_FROM_LOCATION');
-    if (empty($row->unit_list) && ($row->type == LARP_SYNC_ICAL_EXPORT))
+    if (empty($row->unit_list) && (($row->type == LARP_SYNC_ICAL_EXPORT) || ($row->type == LARP_SYNC_CARDDAV)))
         return Text::_('COM_RENTALOTPLUS_ALL_UNITS');
     if (strstr($row->unit_list, ','))
         return $row->unit_list;
@@ -143,7 +145,12 @@ function edit()
     	ToolbarHelper::custom('import_now', 'upload.png', '', 'COM_RENTALOTPLUS_IMPORT_NOW',false);
     	ToolbarHelper::custom('import_download', 'download.png', 'download.png', Text::_('COM_RENTALOTPLUS_DOWNLOAD'), false);
         }
-    if (!$sync_info['input'] && ($this->sync_object->id > 0))
+    if (($this->sync_object->type == LARP_SYNC_CARDDAV) && ($this->sync_object->id > 0))
+        {
+    	ToolbarHelper::custom('carddav_preview', 'search.png', '', 'COM_RENTALOTPLUS_PREVIEW',false);
+    	ToolbarHelper::custom('carddav_new_password', 'key.png', '', 'COM_RENTALOTPLUS_CARDDAV_NEW_PASSWORD',false);
+        }
+    elseif (!$sync_info['input'] && ($this->sync_object->id > 0))
         {
     	ToolbarHelper::custom('export_preview', 'search.png', '', 'COM_RENTALOTPLUS_PREVIEW',false);
     	ToolbarHelper::custom('export_download', 'download.png', 'download.png', Text::_('COM_RENTALOTPLUS_DOWNLOAD'), false);
@@ -154,7 +161,9 @@ function edit()
 
 	Form::addFieldPath(LARP_FORM_FIELD_PATH);
    	$form = Form::getInstance('sync_edit', LARP_FORMS_PATH.'/'.$sync_info['form']);
-    if (!$sync_info['input'])
+    if ($this->sync_object->type == LARP_SYNC_CARDDAV)
+        $this->sync_object->url = self::carddav_url();
+    elseif (!$sync_info['input'])
         {
     	$lang_info = LARP_Util::get_lang_info('SITE');
         $this->sync_object->url = Uri::root().'index.php?format=raw'.$lang_info['url_param'].'&tmpl=component&option=com_rentalotplus&syncid='.$this->sync_object->id;
@@ -162,6 +171,18 @@ function edit()
             $this->sync_object->url .= '&k='.$this->sync_object->secret_key;
         }
 	$form->bind($this->sync_object);
+    if ($this->sync_object->type == LARP_SYNC_CARDDAV)
+        {
+        if (!empty($this->new_password))         // just generated: shown this one time only
+            $password_info = '<strong style="font-family:monospace;font-size:1.2em">'.htmlspecialchars($this->new_password).'</strong>'.
+                ' <span class="icon-copy hasTooltip ladj-copy-to-clipboard" data-value="'.htmlspecialchars($this->new_password).'" title="'.Text::_('COM_RENTALOTPLUS_COPY').'" style="cursor:pointer;margin-left:5px;color:green"></span>'.
+                '<br>'.Text::_('COM_RENTALOTPLUS_CARDDAV_PASSWORD_ONCE');
+        elseif (empty($this->sync_object->id))
+            $password_info = Text::_('COM_RENTALOTPLUS_CARDDAV_PASSWORD_AFTER_SAVE');
+        else
+            $password_info = Text::_('COM_RENTALOTPLUS_CARDDAV_PASSWORD_HIDDEN');
+        $form->setValue('password_info', null, $password_info);
+        }
     if (!$sync_info['input'])        // output only ..
         {
         if (empty($this->sync_object->id))  // new task, no url yet
@@ -190,6 +211,12 @@ function edit()
 	echo '<fieldset class="lad-fieldset lad-half">';
 	echo $form->renderFieldset('details');  
 	echo '</fieldset>';
+    if ($this->task == 'carddav_preview')
+        {
+    	echo '<fieldset class="lad-fieldset lad-half">';
+        $this->show_carddav_preview($this->contact_list);
+    	echo '</fieldset>';
+        }
     if ($this->task == 'export_preview')
         {
     	echo '<fieldset class="lad-fieldset lad-half">';
@@ -242,6 +269,50 @@ function show_export_preview($bookings, $name_option)
             break;
         }
     echo '</table>';
+}
+
+//-------------------------------------------------------------------------------
+// The address of the CardDAV address book
+// The same for all address books: the login decides which address book a client gets.
+// task is the last parameter because some clients (e.g. Fritzbox) append a slash
+//
+static function carddav_url()
+{
+    return Uri::root().'index.php?option=com_rentalotplus&task=carddav';
+}
+
+//-------------------------------------------------------------------------------
+// show the contacts of a CardDAV address book as the clients will get them
+//
+function show_carddav_preview($contacts)
+{
+    require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/carddav_server.php';
+    $count = count($contacts);
+    echo '<table class="table table-striped table-bordered table-condensed width-auto">';
+	echo '<tr><th colspan="7">'.Text::sprintf('COM_RENTALOTPLUS_RECORDS_X_OF_X', $count, $count).'</th></tr>';
+    echo '<tr><th>'.Text::_('COM_RENTALOTPLUS_ARRIVAL').'</th><th>'.Text::_('COM_RENTALOTPLUS_DEPARTURE').'</th><th>'.Text::_('COM_RENTALOTPLUS_STATE').
+        '</th><th>'.Text::_('COM_RENTALOTPLUS_NAME').'</th><th>'.Text::_('COM_RENTALOTPLUS_CARDDAV_PHONE').'</th><th>'.Text::_('COM_RENTALOTPLUS_CARDDAV_MOBILE').
+        '</th><th>'.Text::_('COM_RENTALOTPLUS_EMAIL').'</th></tr>';
+    foreach ($contacts as $c)
+        {
+        $card = LARP_carddav_server::contact_fields($c);
+        echo '<tr><td>'.$c->date_from.'</td><td>'.$c->date_to.'</td><td>'.LARP_Util::getBookingState($c->state).
+            '</td><td>'.htmlspecialchars(trim($card['firstname'].' '.$card['lastname'])).
+            '</td><td>'.self::phone_cell($c->phone_home, $card['phone']).
+            '</td><td>'.self::phone_cell($c->phone_mobile, $card['mobile']).
+            '</td><td>'.htmlspecialchars($card['email']).'</td></tr>';
+        }
+    echo '</table>';
+}
+
+// show the number as the clients get it; mark numbers that could not be converted
+static function phone_cell($original, $converted)
+{
+    if (trim($original) == '')
+        return '';
+    if ($converted == '')
+        return '<span style="color:red" class="hasTooltip" title="'.Text::_('COM_RENTALOTPLUS_CARDDAV_PHONE_INVALID').'">'.htmlspecialchars($original).'</span>';
+    return htmlspecialchars($converted);
 }
 
 //-------------------------------------------------------------------------------
@@ -307,6 +378,12 @@ static function sync_info($sync_type)
             $info['name'] = Text::_('COM_RENTALOTPLUS_ICAL_EXPORT'); 
             $info['icon'] = '<span class="icon-upload lad-list-icon" style="color:#1e88e5"></span>';
             $info['form'] = 'icalexport.xml';
+            $info['input'] = false;
+           break;
+        case LARP_SYNC_CARDDAV:
+            $info['name'] = Text::_('COM_RENTALOTPLUS_CARDDAV');
+            $info['icon'] = '<span class="icon-address lad-list-icon" style="color:#2e7d32"></span>';
+            $info['form'] = 'carddav.xml';
             $info['input'] = false;
            break;
         case LARP_SYNC_ICAL_IMPORT: 
