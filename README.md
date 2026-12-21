@@ -11,6 +11,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Seit
 ## Inhalt
 
 - [Funktionen](#funktionen)
+- [Screenshots](#screenshots)
 - [Voraussetzungen](#voraussetzungen)
 - [Installation und Update](#installation-und-update)
 - [Erste Schritte](#erste-schritte)
@@ -69,6 +70,20 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Seit
 - Einbindung in Joomla-Beiträge über das Plugin [Rentalot Plus Multi-View](https://github.com/SvenPausH/Rentalotplus-Multiview-Plugin), unter anderem mit automatischer Saison-Preistabelle
 - Mehrere Währungen mit Umrechnung
 - Oberfläche in Deutsch, Englisch und weiteren Sprachen
+
+---
+
+## Screenshots
+
+Beispiele von [residenz-am-see.eu](https://www.residenz-am-see.eu/), einer Website mit Rentalot Plus (Farbschema angepasst).
+
+| Belegungskalender | Preistabelle (Multi-View-Plugin) |
+|---|---|
+| <img src="screenshots/belegungskalender.png" alt="Belegungskalender über mehrere Monate" width="400"> | <img src="screenshots/preistabelle.png" alt="Automatische Saison-Preistabelle" width="400"> |
+
+| Anfrageformular | Extras |
+|---|---|
+| <img src="screenshots/anfrageformular.png" alt="Anfrageformular" width="400"> | <img src="screenshots/extras.png" alt="Liste der Extras mit Preisen" width="400"> |
 
 ---
 
@@ -174,6 +189,8 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 Rentalot Plus is a free vacation rental management and booking component for Joomla 5 and 6. Your data stays in your own Joomla database; no external booking service or fees.
 
 **Features:** any number of properties with prices per period, minimum stays and deposits · availability calendars (daily, classic, blocks) and availability search · enquiry form with spam protection and online booking · booking states, extras, vouchers, tourist tax, deposits and balance payments · e-mail templates with variables · iCal import from booking portals and iCal export · read-only CardDAV guest address book (e.g. for a Fritzbox, smartphone or Thunderbird) · reports (bookings, payments, finances, cleaning schedule) · multiple currencies · multilingual user interface (German, English and more).
+
+**Screenshots:** see [above](#screenshots) (availability calendar, price table, enquiry form, extras).
 
 **Installation:** download `com_rentalotplus_<version>.zip` from [Releases](https://github.com/SvenPausH/Rentalotplus/releases) and install it via *System → Install Extensions*. Updates appear in Joomla's update manager.
 
