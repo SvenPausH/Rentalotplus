@@ -210,4 +210,4 @@ Copyright der ursprünglichen Fassung: Les Arbres Design 2009–2024. Änderunge
 
 Dieses Projekt ist unabhängig und steht nicht in Verbindung mit Les Arbres Design.
 
-Lizenz: [GNU General Public License v3](LICENSE)
+Lizenz: [GNU General Public License, Version 2](LICENSE). Die ursprüngliche Fassung von Les Arbres Design steht unter der GPL v2; die Änderungen und Erweiterungen in diesem Repository stehen unter der GPL v2 oder (nach Wahl) einer späteren Version.
