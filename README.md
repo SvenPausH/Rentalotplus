@@ -2,9 +2,9 @@
 
 Joomla-Komponente für die Vermietung von Ferienwohnungen und Ferienhäusern: Objekte, Preise, Verfügbarkeitskalender, Anfragen, Buchungen, E-Mails, Berichte und Kalender-Abgleich mit Buchungsportalen.
 
-*Vacation rental management component for Joomla (bookings, enquiries, prices, availability calendars, iCal sync, reports). The user interface is available in several languages; this documentation is in German.*
+*Free vacation rental booking and management component for Joomla 5 and 6. [English summary below](#in-english).*
 
-Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Dieses Repository führt die Entwicklung als Fork weiter.
+Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Seit Les Arbres Design die Entwicklung eingestellt hat, wird die Komponente hier als Fork weitergeführt, kostenlos und unter der GPL.
 
 ---
 
@@ -19,6 +19,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Dies
 - [Gestaltung (CSS)](#gestaltung-css)
 - [Zusatz-Erweiterungen](#zusatz-erweiterungen)
 - [Änderungen und Fehlermeldungen](#änderungen-und-fehlermeldungen)
+- [In English](#in-english)
 - [Credits und Lizenz](#credits-und-lizenz)
 
 ---
@@ -75,7 +76,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Dies
 
 | | |
 |---|---|
-| Joomla | 4.x oder 5.x (Neuere Hauptversionen sind nicht getestet; die Installation zeigt dann einen Hinweis.) |
+| Joomla | 5.x oder 6.x (Joomla 4 wird nicht mehr getestet) |
 | PHP | 7.0 oder neuer, empfohlen 8.1 oder neuer |
 | Datenbank | MySQL ab 5.5.3 bzw. MariaDB |
 | Optional | Komponente Payage ab Version 4.00 für Online-Zahlungen |
@@ -164,12 +165,32 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 - Alle Versionen und Änderungen stehen in der [CHANGELOG.md](CHANGELOG.md).
 - Fehler und Vorschläge bitte als [Issue](https://github.com/SvenPausH/Rentalotplus/issues) melden.
 
-Ältere Handbücher des ursprünglichen Entwicklers liegen im Ordner `doku` (Stand Version 21, auf Englisch). Neuere Funktionen sind dort nicht beschrieben.
+- Das Handbuch liegt im Ordner [`doku`](doku), auf Deutsch und auf Englisch.
+
+---
+
+## In English
+
+Rentalot Plus is a free vacation rental management and booking component for Joomla 5 and 6. Your data stays in your own Joomla database; no external booking service or fees.
+
+**Features:** any number of properties with prices per period, minimum stays and deposits · availability calendars (daily, classic, blocks) and availability search · enquiry form with spam protection and online booking · booking states, extras, vouchers, tourist tax, deposits and balance payments · e-mail templates with variables · iCal import from booking portals and iCal export · read-only CardDAV guest address book (e.g. for a Fritzbox, smartphone or Thunderbird) · reports (bookings, payments, finances, cleaning schedule) · multiple currencies · multilingual user interface (German, English and more).
+
+**Installation:** download `com_rentalotplus_<version>.zip` from [Releases](https://github.com/SvenPausH/Rentalotplus/releases) and install it via *System → Install Extensions*. Updates appear in Joomla's update manager.
+
+**Add-ons** (both need Rentalot Plus): [Multi-View](https://github.com/SvenPausH/Rentalotplus-Multiview-Plugin) shows calendars, price tables and forms inside articles; [Danalock](https://github.com/SvenPausH/Rentalotplus_Danalock) manages smart-lock PIN codes per booking.
+
+A user guide in English is in the [`doku`](doku) folder. Bug reports and questions are welcome as [issues](https://github.com/SvenPausH/Rentalotplus/issues), in English or German.
+
+Rentalot Plus was created by Chris of Les Arbres Design. After Les Arbres Design stopped development, this fork continues it.
 
 ---
 
 ## Credits und Lizenz
 
-Ursprünglich entwickelt von Chris (Les Arbres Design). Weiterentwicklung und Pflege durch Sven. Herzlichen Dank an Chris für die solide Grundlage dieser Komponente.
+Rentalot Plus wurde von Chris (Les Arbres Design) entwickelt und über viele Jahre gepflegt. Ich habe die Komponente selbst rund zehn Jahre als zahlender Abonnent genutzt. Als Chris die Arbeit nicht mehr fortsetzen konnte, habe ich sie hier weitergeführt, damit sie auch unter aktuellen Joomla-Versionen verfügbar bleibt. Ein herzliches Dankeschön an Chris für diese durchdachte und solide Codebasis, ohne die es dieses Projekt nicht gäbe.
+
+Copyright der ursprünglichen Fassung: Les Arbres Design 2009–2024. Änderungen und Weiterentwicklung: Sven. Die Copyright-Hinweise in den Quelldateien nennen beide.
+
+Dieses Projekt ist unabhängig und steht nicht in Verbindung mit Les Arbres Design.
 
 Lizenz: [GNU General Public License v3](LICENSE)

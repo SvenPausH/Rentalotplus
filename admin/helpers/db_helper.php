@@ -2,7 +2,7 @@
 /********************************************************************
 Product 	: RentalotPlus
 Date        : 28 December 2023
-Copyright   : Sven (fork of original by Chris)
+Copyright   : Les Arbres Design 2009-2024, modifications by Sven
 Contact     : https://github.com/SvenPausH/Rentalotplus
 Licence		: GNU General Public License
 *********************************************************************/
