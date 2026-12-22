@@ -108,6 +108,8 @@ Die Kalender-Beschleunigung (Zwischentabelle mit gespeicherter Prozedur) ist opt
 
 Vor einem Update auf dem Produktivsystem: Datenbank sichern und die neue Version zuerst auf einer Testinstanz ausprobieren.
 
+**Testversionen:** Neue Funktionen erscheinen manchmal zuerst als Testversion, auf GitHub als *Pre-release* gekennzeichnet (zum Beispiel `22.24-beta1`). Wer sie über Joomla angeboten bekommen möchte, stellt unter **Konfiguration → Allgemein → Updates** den Update-Kanal auf „Testversionen“. Standard ist „Nur stabile Versionen“.
+
 ---
 
 ## Erste Schritte

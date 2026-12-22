@@ -555,7 +555,25 @@ function check_general()
 		$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID_EMAIL_ADDRESS').': '.Text::_('COM_RENTALOTPLUS_CONFIG_EMAIL_CC');	      
 
 	if (empty($this->errors))
+		{
 		$this->switch_calendar_cache();
+		$this->switch_update_channel();
+		}
+}
+
+// ------------------------------------------------------------------------------------
+// Switch the update channel (option update_channel): add or remove the update site for test versions
+//
+function switch_update_channel()
+{
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/update_channel_helper.php';
+	$test = (isset($this->_data->update_channel) && ($this->_data->update_channel == '1'));
+	$this->_data->update_channel = $test ? '1' : '0';
+	$result = LARP_update_channel::apply($test);
+	if ($result === true)
+		$this->app->enqueueMessage(Text::_($test ? 'COM_RENTALOTPLUS_UPDATE_CHANNEL_TEST_ON' : 'COM_RENTALOTPLUS_UPDATE_CHANNEL_TEST_OFF'));
+	elseif ($result === null)
+		$this->warnings[] = Text::_('COM_RENTALOTPLUS_UPDATE_CHANNEL_ERROR');
 }
 
 // ------------------------------------------------------------------------------------

@@ -470,6 +470,10 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 
 	$this->calendarCache($parent);
 
+// update channel: with the test channel, keep the second update site (Joomla only re-adds the stable one from the manifest)
+
+	$this->updateChannel($parent);
+
 // write an entry to the system log (type 3 = LARP_LOG_INFO)
 
 	$query = "INSERT INTO `#__rentalot_plus_log` (`log_type`, `title`, `detail`) VALUES (3, 'Installed Rentalot Plus version $component_version', '')";
@@ -517,6 +521,38 @@ private function calendarCache($parent)
 	catch (\Throwable $e)
 		{
 		$this->app->enqueueMessage('Calendar acceleration: '.$e->getMessage(), 'notice');
+		}
+}
+
+//-------------------------------------------------------------------------------
+// Update channel (Configuration > General > Updates): makes the update sites match the option. Never stops the installation.
+//
+private function updateChannel($parent)
+{
+	try
+		{
+		if (!class_exists('LARP_update_channel'))
+			{
+			$paths = array(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/update_channel_helper.php');
+			try
+				{
+				array_unshift($paths, $parent->getParent()->getPath('source').'/admin/helpers/update_channel_helper.php');
+				}
+			catch (\Throwable $e)
+				{
+				}
+			foreach ($paths as $path)
+				if (is_file($path))
+					{
+					require_once $path;
+					break;
+					}
+			}
+		if (class_exists('LARP_update_channel') && LARP_update_channel::test_channel())
+			LARP_update_channel::apply(true);
+		}
+	catch (\Throwable $e)
+		{
 		}
 }
 
@@ -1278,6 +1314,7 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'time_zone',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'phone_country_code',  'value' => '49'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'cal_cache_after_save',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'update_channel',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'front_extras_name', 'value' => 'Options'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'front_unit_name', 'value' => 'Villa'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'front_calendar',  'value' => '100'),

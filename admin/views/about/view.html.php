@@ -36,6 +36,8 @@ function display($tpl = null)
 
     $this->latest_version = '';
 	$this->get_version();
+	if (($this->latest_version != '') && LARP_update_channel::test_channel())
+		$this->latest_version .= ' ('.Text::_('COM_RENTALOTPLUS_UPDATE_CHANNEL_TEST').')';
     
 // build the about page
 
@@ -97,11 +99,13 @@ function draw_about($about)
 //
 function get_version()
 {
-// The latest version comes from the updates.xml of the latest GitHub release (the same file Joomla
-// uses as update server). It is cached for one hour in Joomla's tmp folder, never in the component
+// The latest version comes from the update file of the chosen update channel (the same file Joomla
+// uses as update server): updates.xml of the latest GitHub release, or updates-test.xml for test versions. It is cached for one hour in Joomla's tmp folder, never in the component
 // folder: the installer would try to read a stray xml file there.
 	@unlink(JPATH_ROOT.'/administrator/components/com_rentalotplus/latest_version.xml');	// left by older versions
-	$cache_file = Factory::getApplication()->get('tmp_path').'/rentalotplus_latest_version.txt';
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/update_channel_helper.php';
+	$test = LARP_update_channel::test_channel();
+	$cache_file = Factory::getApplication()->get('tmp_path').'/rentalotplus_latest_version'.($test ? '_test' : '').'.txt';
 	if (file_exists($cache_file) && ((time() - @filemtime($cache_file)) < 3600))
 		{
 		$this->latest_version = trim((string) @file_get_contents($cache_file));
@@ -111,7 +115,7 @@ function get_version()
 	try
 		{
 		$http = HttpFactory::getHttp();
-		$response = $http->get('https://github.com/SvenPausH/Rentalotplus/releases/latest/download/updates.xml', array(), 10);
+		$response = $http->get(LARP_update_channel::feed_url(), array(), 10);
 		if ($response->code == 200)
 			$version = trim(self::str_between($response->body, '<version>', '</version>'));
 		}
@@ -119,7 +123,7 @@ function get_version()
 		{
 		LARP_trace::trace("About: latest version not available: ".$e->getMessage());
 		}
-	if (!preg_match('/^[0-9][0-9.]*$/', $version))
+	if (!preg_match('/^[0-9][0-9.]*(-[a-z]+[0-9]*)?$/i', $version))
 		$version = '';
 	@file_put_contents($cache_file, $version);		// also cache a failure, so the page doesn't wait every time
 	$this->latest_version = $version;

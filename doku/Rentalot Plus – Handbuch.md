@@ -39,6 +39,8 @@ Joomla meldet neue Versionen unter **System → Aktualisieren → Erweiterungen*
 
 Vor einem Update auf der echten Website die Datenbank sichern und die neue Version zuerst auf einer Testinstallation ausprobieren.
 
+**Testversionen:** Neue Funktionen erscheinen manchmal zuerst als Testversion (zum Beispiel 22.24-beta1, auf GitHub als „Pre-release“ gekennzeichnet). Joomla bietet sie nur an, wenn unter **Konfiguration → Allgemein → Updates** der Update-Kanal „Testversionen“ gewählt ist. Mit „Nur stabile Versionen“ (Standard) erscheinen nur veröffentlichte Versionen. Testversionen sind für Testinstallationen gedacht.
+
 ### Deinstallieren
 
 Beim Deinstallieren entfernt Joomla die Programmdateien, die Daten bleiben in der Datenbank. Eine spätere Neuinstallation findet sie wieder. Wer die Daten wirklich löschen will, bekommt nach der Deinstallation den passenden SQL-Befehl angezeigt (Tabellen `#__rentalot_plus_…`).
@@ -465,6 +467,7 @@ Die Seite **Konfiguration** führt zu allen Einstellungen. Bereiche, die zu eine
 - **Ländervorwahl:** Für Telefonnummern ohne „+“ oder „00“, Standard 49 für Deutschland (Kapitel „Buchungen“).
 - **Sonstiges:** CSS-Klasse der Schaltflächen, Aufbewahrung der täglichen Statistik, ob die Website nur für angemeldete Benutzer sichtbar ist, und das Format von Exportdateien (CSV oder TSV).
 - **Kalender-Beschleunigung:** Der Verfügbarkeitskalender liest dann aus einer Zwischentabelle, die eine gespeicherte Prozedur in der Datenbank füllt. Das ist deutlich schneller. Rentalot Plus prüft beim Einschalten, ob der Datenbankserver das erlaubt, und misst auf Wunsch den Geschwindigkeitsgewinn. Die Zwischentabelle aktualisiert ein stündliches MySQL-Event. Erlaubt der Server keine Events, aktualisiert sie der Kalender beim Aufruf, wenn sie älter als 60 Minuten ist. Neue Buchungen erscheinen im Kalender also spätestens nach einer Stunde. Mit der Option „Nach Änderungen sofort neu aufbauen“ wird die Tabelle zusätzlich nach jedem Speichern oder Löschen von Buchungen und Preisen im Backend neu aufgebaut. Das kann das Speichern verlangsamen; läuft PHP als FastCGI (PHP-FPM) oder unter LiteSpeed, geschieht es im Hintergrund.
+- **Updates:** Der Update-Kanal legt fest, welche Versionen Joomla unter **System → Aktualisieren → Erweiterungen** anbietet. „Nur stabile Versionen“ ist der Standard. Mit „Testversionen“ trägt Rentalot Plus eine zweite Update-Quelle in Joomla ein; Joomla bietet dann die jeweils neueste Version an, Testversion oder stabile Version. Beim Zurückschalten wird die zweite Quelle wieder entfernt. Eine schon installierte Testversion bleibt installiert, bis die nächste stabile Version erscheint.
 
 ### Benachrichtigungsdienst
 

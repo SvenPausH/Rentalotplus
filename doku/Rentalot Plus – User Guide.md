@@ -39,6 +39,8 @@ Joomla reports new versions under **System → Update → Extensions**, because 
 
 Before updating the live website, back up the database and try the new version on a test installation first.
 
+**Test versions:** new features sometimes appear as a test version first (for example 22.24-beta1, marked as “Pre-release” on GitHub). Joomla only offers them if the update channel “Test versions” is selected under **Configuration → General → Updates**. With “Stable versions only” (the default), only released versions appear. Test versions are meant for test installations.
+
 ### Uninstalling
 
 Uninstalling removes the program files; the data stays in the database, and a later reinstallation finds it again. To really delete the data, use the SQL statement shown after uninstalling (tables `#__rentalot_plus_…`).
@@ -465,6 +467,7 @@ The **Configuration** page leads to all settings. Areas that belong to a chapter
 - **Country calling code:** for phone numbers without “+” or “00”, default 49 for Germany (chapter “Bookings”).
 - **Other:** CSS class for buttons, how long daily statistics are kept, whether the website is visible only to logged-in users, and the export file format (CSV or TSV).
 - **Calendar acceleration:** the availability calendar then reads from an intermediate table filled by a stored procedure in the database, which is much faster. Rentalot Plus checks whether the database server allows this when it is switched on and can measure the speed gain. An hourly MySQL event updates the intermediate table. If the server does not allow events, the calendar updates it when it is shown and the table is older than 60 minutes. New bookings therefore appear in the calendar within an hour. With the option “Rebuild immediately after changes”, the table is also rebuilt after every save or delete of bookings and prices in the back end. This can make saving slower; if PHP runs as FastCGI (PHP-FPM) or under LiteSpeed, it happens in the background.
+- **Updates:** the update channel decides which versions Joomla offers under **System → Update → Extensions**. “Stable versions only” is the default. With “Test versions”, Rentalot Plus adds a second update source in Joomla; Joomla then offers the newest version, test or stable. Switching back removes the second source again. An installed test version stays installed until the next stable version appears.
 
 ### Notifier
 

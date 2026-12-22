@@ -116,6 +116,13 @@
 		<field name="_cal_cache_status" type="ladcalcache" label="COM_RENTALOTPLUS_CAL_CACHE_STATUS" />
 	</fieldset>
 
+	<fieldset name="updates" label="COM_RENTALOTPLUS_UPDATES" class="lad-fieldset lad-border lad-half">
+        <field name="update_channel" type="list" default="0" label="COM_RENTALOTPLUS_UPDATE_CHANNEL" description="COM_RENTALOTPLUS_UPDATE_CHANNEL_DESC" >
+            <option value="0">COM_RENTALOTPLUS_UPDATE_CHANNEL_STABLE</option>
+            <option value="1">COM_RENTALOTPLUS_UPDATE_CHANNEL_TEST</option>
+        </field>
+	</fieldset>
+
    	<fieldset name="translatables" label="" class="">
 		<field name="xx_XX_front_unit_name" type="text" label="COM_RENTALOTPLUS_FRONT_UNIT_NAME" default="" />
 		<field name="xx_XX_front_extras_name" type="text" label="COM_RENTALOTPLUS_FRONT_EXTRA_NAME" default="" />

@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.24 – 22.12.2026
+
+**Update-Kanal für Testversionen**
+- Neue Option **Konfiguration → Allgemein → Updates → Update-Kanal**: „Nur stabile Versionen“ (Standard) oder „Testversionen“. Mit Testversionen trägt Rentalot Plus eine zweite Update-Quelle in Joomla ein (`updates-test.xml` im Branch `update-feed`); Joomla bietet dann die jeweils neueste Version an, Testversion oder stabile Version. Beim Zurückschalten wird die Quelle samt gefundener Updates wieder entfernt.
+- Die Seite „Über“ zeigt als neueste Version die des gewählten Kanals.
+- Release-Workflow: Tags wie `v22.24-beta1` oder `v22.24-rc1` (alpha, beta, rc) erzeugen ein Pre-release auf GitHub. Es erscheint nicht unter „latest“ und damit nicht im stabilen Kanal. Jeder Tag aktualisiert den Test-Kanal, eine ältere Version ersetzt dort keine neuere. Die Versionsprüfung nutzt jetzt `version_compare()` von PHP. Die Release-Notizen einer stabilen Version reichen bis zur vorigen stabilen Version.
+
 ## 22.23 – 22.12.2026
 
 **Neue Icons in fünf Farbstilen**
