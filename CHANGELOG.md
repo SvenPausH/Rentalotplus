@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.25 – 23.12.2026
+
+**Icons besser erkennbar**
+- … (Text aus beta1)
+
+**Neue Icons**
+- … (Text aus beta2)
+
 ## 22.25-beta2 – 22.12.2026 (Testversion)
 
 **Neue Icons**
