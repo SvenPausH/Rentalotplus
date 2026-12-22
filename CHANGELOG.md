@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.26 – 23.12.2026
+
+**iCal-Export genauer nach Standard (RFC 5545)**
+- Beim Export mit An- und Abreisezeit enthält die Datei jetzt die Definition der Zeitzone (`VTIMEZONE`). Ist in Joomla UTC eingestellt, stehen die Zeiten als UTC-Zeiten in der Datei.
+- Der Zeitstempel `DTSTAMP` ist jetzt wirklich UTC. Bisher stand dort die Ortszeit, je nach Jahreszeit ein bis zwei Stunden in der Zukunft.
+
 ## 22.25 – 23.12.2026
 
 **Icons besser erkennbar**

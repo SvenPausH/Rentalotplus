@@ -64,13 +64,30 @@ static function ical_export($sync_object, $booking_list, $booking_model = null)
     $lines[] = "VERSION:2.0";
     $lines[] = "PRODID:-//$sitename//Rentalot Plus//$unit_name";
 
+// times need the definition of their time zone (RFC 5545 3.2.19), UTC times are written with a Z instead
+
+    $tz_param = '';
+    $tz_suffix = '';
+    if ($date_option == 1)
+        {
+        $vtimezone = self::vtimezone($timezone, $booking_list);
+        if (empty($vtimezone))
+            $tz_suffix = 'Z';
+        else
+            {
+            $tz_param = ";TZID=$timezone";
+            $lines = array_merge($lines, $vtimezone);
+            }
+        }
+    $dtstamp = gmdate('Ymd\THis\Z');                                // date/time this iCal file was created, in UTC
+
     foreach ($booking_list as $booking)
         {
         $lines[] = "BEGIN:VEVENT";
         if ($date_option == 1)
             {
-            $lines[] = "DTSTART;TZID=$timezone:".self::date_yyyymmdd($booking->date_from)."T".$checkin;
-            $lines[] = "DTEND;TZID=$timezone:".self::date_yyyymmdd($booking->date_to)."T".$checkout;
+            $lines[] = "DTSTART$tz_param:".self::date_yyyymmdd($booking->date_from)."T".$checkin.$tz_suffix;
+            $lines[] = "DTEND$tz_param:".self::date_yyyymmdd($booking->date_to)."T".$checkout.$tz_suffix;
             }
         else
             {
@@ -81,7 +98,7 @@ static function ical_export($sync_object, $booking_list, $booking_model = null)
             $lines[] = "DTEND;VALUE=DATE:".self::date_yyyymmdd($date_to);
             }
         $lines[] = "CREATED:".self::date_yyyymmdd($booking->date_booked)."T000000Z";
-        $lines[] = "DTSTAMP:".date('Ymd')."T".date('His')."Z";    // date/time this iCal file was created
+        $lines[] = "DTSTAMP:".$dtstamp;
         $lines[] = "SEQUENCE:0";
         switch ($booking->state)
             {
@@ -162,6 +179,81 @@ static function ical_export($sync_object, $booking_list, $booking_model = null)
     foreach ($lines as $line)
         $output .= self::fold($line)."\r\n";
     return $output;
+}
+
+//-------------------------------------------------------------------------------
+// The VTIMEZONE component of a time zone as an array of lines, or an empty array for UTC
+// The rules come from the time zone data of PHP, starting the year before the first booking.
+// Two changes a year (summer time) become yearly rules, anything else is listed change by change.
+//
+static function vtimezone($timezone, $booking_list)
+{
+    if ($timezone == 'UTC')
+        return array();
+
+    $first_year = (int) gmdate('Y');
+    $last_year = $first_year + 1;
+    foreach ($booking_list as $booking)
+        {
+        $first_year = min($first_year, (int) substr(self::date_yyyymmdd($booking->date_from), 0, 4));
+        $last_year = max($last_year, (int) substr(self::date_yyyymmdd($booking->date_to), 0, 4));
+        }
+    $first_year --;
+
+// the first entry is the state at the start, the others are the changes
+
+    $tz = new \DateTimeZone($timezone);
+    $changes = $tz->getTransitions(gmmktime(0, 0, 0, 1, 1, $first_year), gmmktime(0, 0, 0, 1, 1, $last_year + 1) - 1);
+    $start = array_shift($changes);
+    $offset_from = $start['offset'];
+    $observances = array();
+    $rules = array();
+    foreach ($changes as $change)
+        {
+        $local = $change['ts'] + $offset_from;                      // local time before the change
+        $day = (int) gmdate('j', $local);
+        $week = ($day + 7 > (int) gmdate('t', $local)) ? -1 : (int) ceil($day / 7);
+        $rule = 'FREQ=YEARLY;BYMONTH='.gmdate('n', $local).';BYDAY='.$week.strtoupper(substr(gmdate('D', $local), 0, 2));
+        $observance = array('isdst' => $change['isdst'], 'start' => gmdate('Ymd\THis', $local), 'from' => $offset_from,
+            'to' => $change['offset'], 'abbr' => $change['abbr'], 'rule' => '');
+        $observances[] = $observance;
+        $key = $rule.gmdate('His', $local).$offset_from.'/'.$change['offset'];
+        if (!isset($rules[$key]))
+            $rules[$key] = array('count' => 0, 'observance' => array_merge($observance, array('rule' => $rule)));
+        $rules[$key]['count'] ++;
+        $offset_from = $change['offset'];
+        }
+
+    $years = $last_year - $first_year + 1;
+    if ((count($rules) == 2) && (min(array_column($rules, 'count')) == $years))
+        $observances = array_column($rules, 'observance');          // the same two changes every year
+    else
+        array_unshift($observances, array('isdst' => $start['isdst'], 'start' => $first_year.'0101T000000',
+            'from' => $start['offset'], 'to' => $start['offset'], 'abbr' => $start['abbr'], 'rule' => ''));
+
+    $lines = array('BEGIN:VTIMEZONE', "TZID:$timezone");
+    foreach ($observances as $observance)
+        {
+        $type = $observance['isdst'] ? 'DAYLIGHT' : 'STANDARD';
+        $lines[] = "BEGIN:$type";
+        $lines[] = 'DTSTART:'.$observance['start'];
+        $lines[] = 'TZOFFSETFROM:'.self::utc_offset($observance['from']);
+        $lines[] = 'TZOFFSETTO:'.self::utc_offset($observance['to']);
+        $lines[] = 'TZNAME:'.$observance['abbr'];
+        if ($observance['rule'] != '')
+            $lines[] = 'RRULE:'.$observance['rule'];
+        $lines[] = "END:$type";
+        }
+    $lines[] = 'END:VTIMEZONE';
+    return $lines;
+}
+
+//-------------------------------------------------------------------------------
+// Seconds -> +HHMM
+//
+static function utc_offset($seconds)
+{
+    return (($seconds < 0) ? '-' : '+').gmdate('Hi', abs($seconds));
 }
 
 //-------------------------------------------------------------------------------
