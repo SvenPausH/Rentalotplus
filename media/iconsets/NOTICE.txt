@@ -16,10 +16,12 @@ Quellen / Sources
    Apache License 2.0 (LICENSE-Apache-2.0.txt)
    https://github.com/Templarian/MaterialDesign
    Verwendet für / used for: lan, router, heating, hair-dryer, toaster,
-   jetty, dog, horse-riding, dog-beach (Hund / dog)
+   jetty, dog, horse-riding, dog-beach (Hund / dog),
+   energy (Steckdose und Stecker / socket and plug), motorhome
 
 3. Eigene Zeichnungen für Rentalot Plus / own drawings for Rentalot Plus
-   egg-cooker, brick-bbq, sun-lounger, stand-up-paddle, dog-beach
+   egg-cooker, brick-bbq, sun-lounger, stand-up-paddle, dog-beach, towels,
+   bed-linen, energy (Zusammenstellung / arrangement)
    GNU General Public License, Version 2 oder später / or later
 
 Änderungen / Modifications

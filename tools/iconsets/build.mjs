@@ -34,6 +34,7 @@ const ICONS = [
   ['parking', 'Parkplatz', 'equipment', 'ms:local-parking'],
   ['ev-charger', 'Wallbox / E-Auto laden', 'equipment', 'ms:ev-charger'],
   ['garage', 'Garage', 'equipment', 'ms:garage-home'],
+  ['motorhome', 'Wohnmobil / Stellplatz', 'equipment', 'mdi:rv-truck'],
   ['wifi', 'WLAN', 'equipment', 'ms:wifi'],
   ['lan', 'Internet LAN (RJ45)', 'equipment', 'mdi:ethernet'],
   ['router', 'Router / Netzwerk', 'equipment', 'mdi:router-network'],
@@ -106,10 +107,10 @@ const ICONS = [
   ['first-aid', 'Erste Hilfe', 'safety', 'ms:medical-services'],
   // Extras
   ['cleaning', 'Endreinigung', 'extras', 'ms:cleaning-services'],
-  ['bed-linen', 'Bettwäsche', 'extras', 'ms:bedroom-parent'],
-  ['towels', 'Handtücher', 'extras', 'ms:dry-cleaning'],
+  ['bed-linen', 'Bettwäsche', 'extras', 'cu:bed-linen'],
+  ['towels', 'Handtücher', 'extras', 'cu:towels'],
   ['bathrobe', 'Bademantel', 'extras', 'ms:checkroom'],
-  ['energy', 'Energiepauschale / Strom', 'extras', 'ms:electric-bolt'],
+  ['energy', 'Energiepauschale / Strom', 'extras', 'cu:energy'],
   ['tourist-tax', 'Kurtaxe', 'extras', 'ms:receipt-long'],
   ['breakfast', 'Brötchenservice', 'extras', 'ms:bakery-dining'],
   ['deposit', 'Kaution', 'extras', 'ms:savings'],
@@ -140,7 +141,15 @@ function mix(hex, a) {           // Farbe mit Weiß mischen (a = Anteil der Farb
 // ---------------------------------------------------------------- eigene Zeichnungen (24er Raster)
 const S = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 const WAVE = 'M2 21c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2';
+// abgerundetes Rechteck als Pfad (für Aussparungen mit fill-rule="evenodd")
+const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}z`;
 const CUSTOM = {
+  // Schuko-Steckdose mit Stecker (Symbole aus Material Design Icons, zusammengesetzt)
+  'energy': () => `<g transform="scale(.72)">${get(MDI, 'power-socket-de').body}</g><g transform="translate(10.5 9) scale(.6) rotate(-45 12 12)">${get(MDI, 'power-plug').body}</g>`,
+  // zwei Handtücher an einer Stange
+  'towels': `<path d="M2.5 4.2h19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path fill-rule="evenodd" d="M4.2 4.2h7.3v15.3a1.4 1.4 0 0 1-1.4 1.4H5.6a1.4 1.4 0 0 1-1.4-1.4z M4.2 15.4h7.3v1.3H4.2z M12.9 4.2h6.9v11.3a1.4 1.4 0 0 1-1.4 1.4h-4.1a1.4 1.4 0 0 1-1.4-1.4z M12.9 11.8h6.9v1.3h-6.9z"/>`,
+  // zwei Kopfkissen und Bettdecke
+  'bed-linen': `<path d="${rr(2, 3.5, 9.2, 5.5, 2.4)} ${rr(12.8, 3.5, 9.2, 5.5, 2.4)}"/><path fill-rule="evenodd" d="${rr(2, 10.5, 20, 10, 1.6)} M2 13.6h20v1.2H2z"/>`,
   'egg-cooker': `<g ${S} stroke-width="1.9"><path d="M3 15.5h18l-1.6 4H4.6z"/><ellipse cx="7.3" cy="11.6" rx="2.1" ry="2.8"/><ellipse cx="12" cy="11.1" rx="2.1" ry="2.8"/><ellipse cx="16.7" cy="11.6" rx="2.1" ry="2.8"/><path d="M9.5 3.5c-.8 1 .8 1.6 0 2.6M12 3c-.8 1 .8 1.6 0 2.6M14.5 3.5c-.8 1 .8 1.6 0 2.6" stroke-width="1.4"/></g>`,
   'sun-lounger': `<g ${S} stroke-width="1.9"><circle cx="17.5" cy="5.5" r="2.2"/><path d="M4.5 9.5l4 6H20"/><path d="M8 15.5l-1.5 4M18.5 15.5l1.2 4"/></g>`,
   'stand-up-paddle': `<g ${S} stroke-width="1.9"><circle cx="9.5" cy="3.4" r="1.8" fill="currentColor" stroke="none"/><path d="M9.5 6.3v5.4l-2 4.6M9.5 11.7l2 4.6M9.5 7.6l4.2 2.1"/><path d="M15.5 2.8l-1.6 12.4"/><path d="M13.9 15.2l-.5 2.4" stroke-width="3"/><path d="M3.5 17.3h15" stroke-width="2.3"/><path d="${WAVE}" stroke-width="1.5"/></g>`,

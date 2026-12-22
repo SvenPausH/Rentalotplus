@@ -98,7 +98,7 @@ Mit einer zusätzlichen Jahreszahl gilt er nur einmal, zum Beispiel vom 18.12.20
 
 ### Objekt-Eigenschaften
 
-Eine Eigenschaft hat einen Namen, ein Icon und die Einstellung **Durchsuchbar**. Durchsuchbare Eigenschaften werden in der Verfügbarkeitssuche als Filter angeboten. Rentalot Plus bringt 77 Icons für Ferienunterkünfte in fünf Farbstilen mit (Ordner `media/com_rentalotplus/iconsets/` mit den Unterordnern `grey`, `white`, `colour`, `pastel` und `dark`); die Dateinamen und Motive stehen in `ICONS.txt` im selben Ordner. Eigene Bilder aus `images/` oder `media/` lassen sich ebenfalls auswählen. Welche Eigenschaften ein Objekt hat, wird beim Objekt festgelegt.
+Eine Eigenschaft hat einen Namen, ein Icon und die Einstellung **Durchsuchbar**. Durchsuchbare Eigenschaften werden in der Verfügbarkeitssuche als Filter angeboten. Rentalot Plus bringt zahlreiche Icons für Ferienunterkünfte in fünf Farbstilen mit (Ordner `media/com_rentalotplus/iconsets/` mit den Unterordnern `grey`, `white`, `colour`, `pastel` und `dark`); die Dateinamen und Motive stehen in `ICONS.txt` im selben Ordner. Eigene Bilder aus `images/` oder `media/` lassen sich ebenfalls auswählen. Welche Eigenschaften ein Objekt hat, wird beim Objekt festgelegt.
 
 ## Preise
 

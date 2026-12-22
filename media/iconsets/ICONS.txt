@@ -7,6 +7,7 @@ Datei                      Motiv
 parking.png                Parkplatz
 ev-charger.png             Wallbox / E-Auto laden
 garage.png                 Garage
+motorhome.png              Wohnmobil / Stellplatz
 wifi.png                   WLAN
 lan.png                    Internet LAN (RJ45)
 router.png                 Router / Netzwerk

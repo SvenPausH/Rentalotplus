@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.25-beta2 – 22.12.2026 (Testversion)
+
+**Neue Icons**
+- Energiepauschale zeigt jetzt Steckdose und Stecker statt eines Blitzes, Handtücher zwei Handtücher an einer Stange statt eines Kleiderbügels, Bettwäsche Kopfkissen und Bettdecke. Dateinamen bleiben gleich (`energy.png`, `towels.png`, `bed-linen.png`), zugeordnete Icons ändern sich nach dem Update von selbst.
+- Neues Icon Wohnmobil / Stellplatz (`motorhome.png`) in allen fünf Stilen.
+
 ## 22.25-beta1 – 22.12.2026 (Testversion)
 
 **Icons besser erkennbar**
