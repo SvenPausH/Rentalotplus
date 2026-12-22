@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.25-beta1 – 22.12.2026 (Testversion)
+
+**Icons besser erkennbar**
+- Die Symbole der Icon-Sätze sind größer (104 statt 80 von 128 Pixeln), Rahmen und Eckenrundung schmaler, und alle Stile nutzen die gefüllten Varianten der Symbole. Bei der Anzeige in 24 oder 32 Pixeln sind sie dadurch deutlich besser zu erkennen. Dateinamen und Ordner bleiben gleich, zugeordnete Icons ändern sich nach dem Update von selbst.
+
 ## 22.24 – 22.12.2026
 
 **Update-Kanal für Testversionen**

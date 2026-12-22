@@ -10,6 +10,7 @@
 //   cu:  eigene Zeichnungen für Rentalot Plus, GPL v2 oder später
 //
 // Neue Motive: Eintrag in ICONS ergänzen und das Skript erneut ausführen.
+// Zum Ausprobieren ohne die Dateien im Repo zu ändern: ICON_OUT=/tmp/test ICON_INNER=96 ICON_FILL=lines node build.mjs
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,8 +21,11 @@ const require = createRequire(import.meta.url);
 const MS = require('@iconify-json/material-symbols/icons.json');
 const MDI = require('@iconify-json/mdi/icons.json');
 
-const OUT = path.resolve(import.meta.dirname, '../../media/iconsets');
+const OUT = process.env.ICON_OUT || path.resolve(import.meta.dirname, '../../media/iconsets');
 const SIZE = 128;
+const INNER = 104;              // size of the symbol on the tile (out of 128)
+const RADIUS = 18;              // rounded corners of the tile
+const BORDER = 2;               // border of the tile
 
 // ---------------------------------------------------------------- Motive
 // [Dateiname, deutscher Name, Gruppe, Quelle]
@@ -119,12 +123,13 @@ const GROUP_COLOURS = {
 
 // ---------------------------------------------------------------- Stile
 // tile: Hintergrund, border: Rahmen, glyph: Symbolfarbe, fill: gefüllte Variante
+// Gefüllte Symbole sind bei kleiner Anzeige (24-32 Pixel) besser zu erkennen als Linien.
 const STYLES = {
-  grey:   g => ({ tile: '#e9ecef', border: '#c9ced3', glyph: '#4b5560', fill: false }),
-  white:  g => ({ tile: '#ffffff', border: '#d5d9dd', glyph: '#222222', fill: false }),
+  grey:   g => ({ tile: '#e9ecef', border: '#c9ced3', glyph: '#4b5560', fill: true }),
+  white:  g => ({ tile: '#ffffff', border: '#d5d9dd', glyph: '#222222', fill: true }),
   colour: g => ({ tile: GROUP_COLOURS[g], border: GROUP_COLOURS[g], glyph: '#ffffff', fill: true }),
-  pastel: g => ({ tile: mix(GROUP_COLOURS[g], 0.12), border: mix(GROUP_COLOURS[g], 0.33), glyph: GROUP_COLOURS[g], fill: false }),
-  dark:   g => ({ tile: '#2b3540', border: '#2b3540', glyph: '#f1f3f5', fill: false }),
+  pastel: g => ({ tile: mix(GROUP_COLOURS[g], 0.12), border: mix(GROUP_COLOURS[g], 0.33), glyph: GROUP_COLOURS[g], fill: true }),
+  dark:   g => ({ tile: '#2b3540', border: '#2b3540', glyph: '#f1f3f5', fill: true }),
 };
 
 function mix(hex, a) {           // Farbe mit Weiß mischen (a = Anteil der Farbe)
@@ -167,10 +172,10 @@ function glyph(ref, filled) {
 }
 
 function svg(ref, st) {
-  const g = glyph(ref, st.fill);
-  const inner = 80, off = (SIZE - inner) / 2, sc = inner / g.w;
+  const g = glyph(ref, process.env.ICON_FILL === 'lines' ? false : st.fill);
+  const inner = +(process.env.ICON_INNER || INNER), off = (SIZE - inner) / 2, sc = inner / g.w;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">` +
-    `<rect x="1.5" y="1.5" width="${SIZE - 3}" height="${SIZE - 3}" rx="22" fill="${st.tile}" stroke="${st.border}" stroke-width="3"/>` +
+    `<rect x="1.5" y="1.5" width="${SIZE - 3}" height="${SIZE - 3}" rx="${process.env.ICON_RX || RADIUS}" fill="${st.tile}" stroke="${st.border}" stroke-width="${process.env.ICON_BORDER || BORDER}"/>` +
     `<g transform="translate(${off} ${off}) scale(${sc})" color="${st.glyph}" fill="${st.glyph}">` +
     g.body.replaceAll('currentColor', st.glyph) + '</g></svg>';
 }
