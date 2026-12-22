@@ -96,7 +96,7 @@ With an additional year it applies only once, for example from 18.12.2026 to 09.
 
 ### Unit attributes
 
-An attribute has a name, an icon and the setting **Searchable**. Searchable attributes are offered as filters in the availability search. Rentalot Plus includes a set of icons; which attributes a unit has is set on the unit.
+An attribute has a name, an icon and the setting **Searchable**. Searchable attributes are offered as filters in the availability search. Rentalot Plus includes 77 icons for holiday homes in five colour styles (folder `media/com_rentalotplus/iconsets/` with the subfolders `grey`, `white`, `colour`, `pastel` and `dark`); `ICONS.txt` in the same folder lists the file names and motifs. Your own images from `images/` or `media/` can be selected as well. Which attributes a unit has is set on the unit.
 
 ## Prices
 

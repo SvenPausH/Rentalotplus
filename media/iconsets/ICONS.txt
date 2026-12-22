@@ -1,0 +1,83 @@
+Rentalot Plus - Icon-Sätze
+
+Stile (Ordner): grey, white, colour, pastel, dark
+
+Datei                      Motiv
+-------------------------  ------------------------------
+parking.png                Parkplatz
+ev-charger.png             Wallbox / E-Auto laden
+garage.png                 Garage
+wifi.png                   WLAN
+lan.png                    Internet LAN (RJ45)
+router.png                 Router / Netzwerk
+tv.png                     Fernseher
+fireplace.png              Kamin
+air-conditioning.png       Klimaanlage
+underfloor-heating.png     Fußbodenheizung
+heating.png                Heizung
+sauna.png                  Sauna
+hot-tub.png                Whirlpool
+pool.png                   Pool
+bathtub.png                Badewanne
+shower.png                 Dusche
+washing-machine.png        Waschmaschine
+dryer.png                  Trockner
+iron.png                   Bügeleisen
+hair-dryer.png             Föhn
+safe.png                   Safe
+code-lock.png              Codeschloss
+self-check-in.png          Self-Check-in / Schlüssel
+kitchen.png                Küche
+dishwasher.png             Geschirrspüler
+oven.png                   Backofen
+microwave.png              Mikrowelle
+coffee-machine.png         Kaffeemaschine
+fridge.png                 Kühlschrank
+kettle.png                 Wasserkocher
+toaster.png                Toaster
+egg-cooker.png             Eierkocher
+grill.png                  Grill
+brick-bbq.png              Gemauerter Grillkamin
+bedroom.png                Schlafzimmer
+cot.png                    Kinderbett
+high-chair.png             Hochstuhl
+stroller.png               Kinderwagen
+playground.png             Spielplatz
+games.png                  Spiele
+garden.png                 Garten
+terrace.png                Terrasse
+balcony.png                Balkon
+sun-lounger.png            Liegen
+garden-shed.png            Gartenhaus
+fence.png                  Eingezäunt
+lake-view.png              Seeblick / Wasser
+beach.png                  Strand
+dog-beach.png              Hundestrand
+jetty.png                  Bootsanleger
+motorboat.png              Boot
+rowing-boat.png            Ruderboot
+sailing.png                Segeln
+canoe.png                  Kanu / Kajak
+stand-up-paddle.png        Stand-up-Paddling
+bicycle.png                Fahrrad
+fishing.png                Angeln
+golf.png                   Golf
+hiking.png                 Wandern
+skiing.png                 Ski
+horse-riding.png           Reiten
+pets.png                   Haustiere erlaubt
+dog.png                    Hund
+no-smoking.png             Nichtraucher
+accessible.png             Barrierefrei
+smoke-detector.png         Rauchmelder
+fire-extinguisher.png      Feuerlöscher
+first-aid.png              Erste Hilfe
+cleaning.png               Endreinigung
+bed-linen.png              Bettwäsche
+towels.png                 Handtücher
+bathrobe.png               Bademantel
+energy.png                 Energiepauschale / Strom
+tourist-tax.png            Kurtaxe
+breakfast.png              Brötchenservice
+deposit.png                Kaution
+late-checkout.png          Später Check-out

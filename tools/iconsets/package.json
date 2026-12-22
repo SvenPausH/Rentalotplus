@@ -1,0 +1,12 @@
+{
+  "name": "rentalotplus-iconsets",
+  "private": true,
+  "description": "Erzeugt die Icon-Sätze unter media/iconsets (node build.mjs)",
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "dependencies": {
+    "@iconify-json/material-symbols": "^1.2.0",
+    "@iconify-json/mdi": "^1.2.0",
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

@@ -36,7 +36,7 @@
 <media folder="media" destination="com_rentalotplus">
 		<folder>css</folder>
 		<folder>js</folder>
-		<folder>icons</folder>
+		<folder>iconsets</folder>
 		<folder>images</folder>
 	</media>
 

@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.23 – 22.12.2026
+
+**Neue Icons in fünf Farbstilen**
+- 77 einheitliche Icons für Ferienunterkünfte unter `media/com_rentalotplus/iconsets/`, jeweils in den Stilen Grau (`grey`), Weiß (`white`), Bunt (`colour`), Pastell (`pastel`) und Dunkel (`dark`). Neu sind unter anderem Wallbox, Codeschloss, Self-Check-in, Whirlpool, Sauna, gemauerter Grillkamin, Eierkocher, Toaster, Liegen, Bootsanleger, Stand-up-Paddling, Hundestrand, LAN-Anschluss, Rauchmelder, Energiepauschale und Kurtaxe. `ICONS.txt` im Ordner listet alle Dateien mit Motiv.
+- Grundlage sind Material Symbols (Google) und Material Design Icons (Pictogrammers), beide unter der Apache-Lizenz 2.0, dazu einige eigene Zeichnungen. Lizenz und Herkunft stehen in `NOTICE.txt` und `LICENSE-Apache-2.0.txt` im selben Ordner.
+- Die Bildauswahl bei Eigenschaften und Extras öffnet jetzt den Ordner `iconsets`.
+- Die alten Icons (`icons`, `attributes`, `extras`) sind nicht mehr im Paket, weil ihre Herkunft nicht belegt ist. Auf bestehenden Installationen bleiben sie erhalten: Ein Update löscht sie nicht, bereits zugeordnete Icons werden weiter angezeigt und lassen sich in der Bildauswahl über den übergeordneten Ordner weiter auswählen.
+- Der Generator für die Icons liegt unter `tools/iconsets/` und wird nicht mit ausgeliefert.
+
 ## 22.22 – 20.12.2026
 
 **Neuaufbau des Kalenders nach Änderungen nur noch auf Wunsch**

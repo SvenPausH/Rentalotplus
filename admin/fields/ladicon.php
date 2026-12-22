@@ -22,7 +22,7 @@ protected $type = 'ladicon';
 protected function getInput()
 {
 	$fp_link = 'index.php?tmpl=component&option=com_rentalotplus&task=fp_picker&mode=image'.
-        '&dir=media/com_rentalotplus/icons&return_field='.$this->name.'&return_icon_field=icon_img';
+        '&dir=media/com_rentalotplus/iconsets&return_field='.$this->name.'&return_icon_field=icon_img';
     $fp_button = LARP_admin::lad_modal(Text::_('COM_RENTALOTPLUS_SELECT'), $fp_link);
     if (empty($this->value))     // the img tag must be here so that the Javascript can populate it
         $img = '<img id="icon_img" src="'.Uri::root(true).'/'.'blank.png" width="65" alt="" style="margin-left:20px">';
