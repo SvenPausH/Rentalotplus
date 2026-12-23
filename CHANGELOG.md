@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.27 – 23.12.2026
+
+**Menüpunkt der Danalock-Erweiterung**
+- Bei einem Update von Rentalot Plus bleibt der Menüpunkt der Danalock-PIN-Verwaltung im Joomla-Menü jetzt unter „Rentalot Plus“. Bisher rutschte er auf die oberste Ebene.
+
 ## 22.26 – 23.12.2026
 
 **iCal-Export genauer nach Standard (RFC 5545)**

@@ -474,6 +474,10 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 
 	$this->updateChannel($parent);
 
+// put the menu item of the optional Danalock add-on back into our branch of the administrator menu
+
+	$this->attachDanalockMenu();
+
 // write an entry to the system log (type 3 = LARP_LOG_INFO)
 
 	$query = "INSERT INTO `#__rentalot_plus_log` (`log_type`, `title`, `detail`) VALUES (3, 'Installed Rentalot Plus version $component_version', '')";
@@ -502,6 +506,32 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	        $this->app->enqueueMessage("Tip: the availability calendar can be accelerated with a cache table: Configuration > General > Calendar acceleration. Rentalot Plus checks whether your database server allows it.", 'message');
 	    }
 	return true;
+}
+
+//-------------------------------------------------------------------------------
+// On every update Joomla deletes our administrator menu and creates it again. The menu item of the optional
+// Danalock add-on, which lies below ours, is moved to the top level by that. Here it is moved back.
+// Does nothing without the add-on. Never stops the installation.
+//
+private function attachDanalockMenu()
+{
+	try
+		{
+		$query = "SELECT m.`id` FROM `#__menu` m JOIN `#__extensions` e ON e.`extension_id` = m.`component_id`
+					WHERE m.`client_id` = 1 AND m.`menutype` = 'main' AND m.`parent_id` = 1 AND e.`type` = 'component' AND e.`element` = ";
+		$danalock_id = (int) $this->ladb_loadResult($query."'com_rentalotplus_danalock' ORDER BY m.`id` LIMIT 1", true);
+		$parent_id = (int) $this->ladb_loadResult($query."'com_rentalotplus' ORDER BY m.`id` DESC LIMIT 1", true);
+		if (!$danalock_id || !$parent_id)
+			return;
+		$this->_db->setQuery("UPDATE `#__menu` SET `parent_id` = $parent_id, `level` = 2 WHERE `id` = $danalock_id");
+		$this->_db->execute();
+		$table = new \Joomla\CMS\Table\Menu($this->_db);
+		$table->rebuild();			// calculates the order, the level and the path of all items
+		}
+	catch (\Throwable $e)
+		{
+		return;
+		}
 }
 
 //-------------------------------------------------------------------------------
