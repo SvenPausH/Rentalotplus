@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.28 – 23.12.2026
+
+**Preise: Kommentar im Export und Import**
+- Der Preis-Export enthält jetzt den Kommentar (neue letzte Spalte „Comment“). Der Import liest ihn ein und zeigt ihn in der Vorschau. Bisher gingen Kommentare beim Import verloren, weil er die vorhandenen Preise im Zeitraum ersetzt.
+- Dateien ohne diese Spalte werden weiter importiert. Achtung: Die Preise im Zeitraum haben danach keinen Kommentar mehr.
+- Umlaute: Die Export-Datei ist als UTF-8 gekennzeichnet, damit Excel sie richtig anzeigt.
+
 ## 22.27 – 23.12.2026
 
 **Menüpunkt der Danalock-Erweiterung**

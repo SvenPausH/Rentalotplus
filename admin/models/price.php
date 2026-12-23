@@ -859,7 +859,7 @@ function export_csv($config_data)
 {
 	$query_cols  = "Select P.`id`, date_format(P.`date_from`,'%Y-%m-%d') as `date_from`,
 					date_format(P.`date_to`,'%Y-%m-%d') as `date_to`,
-					P.`published`, P.`advertised_price`, P.`discountable`, P.`unit_id`, U.`unit_name` ";
+					P.`published`, P.`advertised_price`, P.`discountable`, P.`comment`, P.`unit_id`, U.`unit_name` ";
 	$tariffs = LARP_Util::tariffs_in_use();
 	if ($tariffs)
 		$query_cols .= ", P.`advertised_price_1`, P.`advertised_price_2` ";
@@ -887,7 +887,8 @@ function export_csv($config_data)
 		$delim = "\t";
 		}
 
-	$output = '"'.IMPORT_HEADING_UNIT.'"'.$delim;
+	$output = "\xEF\xBB\xBF";									// UTF-8 BOM, so that Excel shows accented characters correctly
+	$output .= '"'.IMPORT_HEADING_UNIT.'"'.$delim;
 	$output .= '"'.IMPORT_HEADING_PUBLISHED.'"'.$delim;
 	$output .= '"'.IMPORT_HEADING_DATE_FROM.'"'.$delim;
 	$output .= '"'.IMPORT_HEADING_DATE_TO.'"'.$delim;
@@ -896,6 +897,7 @@ function export_csv($config_data)
 	$output .= '"'.IMPORT_HEADING_UNIT_NAME.'"';
 	if ($tariffs)
 		$output .= $delim.'"'.IMPORT_HEADING_PRICE_1.'"'.$delim.'"'.IMPORT_HEADING_PRICE_2.'"';
+	$output .= $delim.'"'.IMPORT_HEADING_COMMENT.'"';
 	$output .= "\r\n";
 	
 	foreach($price_list as $row) 
@@ -909,6 +911,8 @@ function export_csv($config_data)
 		$output .= '"'.$row->unit_name.'"';
 		if ($tariffs)
 			$output .= $delim.'"'.$row->advertised_price_1.'"'.$delim.'"'.$row->advertised_price_2.'"';
+		$comment = preg_replace('/[\r\n\t]+/', ' ', (string) $row->comment);
+		$output .= $delim.'"'.str_replace('"', '""', $comment).'"';
 		$output .= "\r\n";
 		}
 
@@ -983,7 +987,9 @@ function check_csv($unit_list)
 // get the file as an array of arrays
 
 	$handle = fopen($file['tmp_name'], "r");
-	while (($line = fgetcsv($handle, 0, $field_delimiter)) !== false)
+	if (fread($handle, 3) !== "\xEF\xBB\xBF")		// skip the UTF-8 BOM, if there is one
+		rewind($handle);
+	while (($line = fgetcsv($handle, 0, $field_delimiter, '"', '')) !== false)
 	    $rows[] = $line;
 	fclose($handle);
 
@@ -1037,7 +1043,7 @@ function check_csv($unit_list)
 // the tariff prices are optional: either both columns or none
 
 	$with_tariffs = false;
-	if ($count_cols > IMPORT_COLUMN_PRICE_1)
+	if (($count_cols > IMPORT_COLUMN_PRICE_1) && (trim($header_row[IMPORT_COLUMN_PRICE_1]) != IMPORT_HEADING_COMMENT))
 		{
 		if ((trim($header_row[IMPORT_COLUMN_PRICE_1]) != IMPORT_HEADING_PRICE_1)
 		 || !isset($header_row[IMPORT_COLUMN_PRICE_2]) || (trim($header_row[IMPORT_COLUMN_PRICE_2]) != IMPORT_HEADING_PRICE_2))
@@ -1049,6 +1055,12 @@ function check_csv($unit_list)
 		$with_tariffs = true;
 		LARP_Util::tariffs_in_use();		// makes sure that the tariff columns exist
 		}
+
+// the comment is optional and always the last column
+
+	$comment_column = $count_cols - 1;
+	if (trim($header_row[$comment_column]) != IMPORT_HEADING_COMMENT)
+		$comment_column = false;
 
 // check the data and format the dates and prices
 
@@ -1112,6 +1124,13 @@ function check_csv($unit_list)
 				$tariff = trim((string) ($row[$column] ?? ''));
 				$rows[$i][$column] = ($tariff === '') ? 0 : LARP_Util::unformat_money($tariff, $currency_format);
 				}
+		if ($comment_column !== false)
+			{
+			$comment = trim((string) ($row[$comment_column] ?? ''));
+			if (!mb_check_encoding($comment, 'UTF-8'))				// e.g. saved by Excel as "CSV", not as "CSV UTF-8"
+				$comment = mb_convert_encoding($comment, 'UTF-8', 'Windows-1252');
+			$rows[$i][$comment_column] = mb_substr($comment, 0, 255);
+			}
 		}
 		
 	if (!empty($errors))
@@ -1186,6 +1205,7 @@ function check_csv($unit_list)
 	$import_data->rows = $rows;
 	$import_data->summary = $summary;
 	$import_data->with_tariffs = $with_tariffs;
+	$import_data->comment_column = $comment_column;
 	$this->app->setUserState(LARP_COMPONENT."price_import", $import_data);
 	LARP_trace::trace("CSV check complete");
 	return $import_data;
@@ -1233,8 +1253,10 @@ function upload_csv()
 // insert the new prices, 500 entries per query (default MySQL setting is 8Mb for bulk inserts)
 	
 	$with_tariffs = !empty($data->with_tariffs);
+	$comment_column = $data->comment_column ?? false;		// false if the file has no comments
 	$query_base = "Insert into `#__rentalot_plus_prices` (`published`, `unit_id`, `date_from`, `date_to`, `advertised_price`, `discountable`".
-		($with_tariffs ? ", `advertised_price_1`, `advertised_price_2`" : "").") VALUES \n";
+		($with_tariffs ? ", `advertised_price_1`, `advertised_price_2`" : "").
+		(($comment_column !== false) ? ", `comment`" : "").") VALUES \n";
 	$inserted = 0;
 	$query = '';
 	$count_rows = count($data->rows);
@@ -1252,7 +1274,8 @@ function upload_csv()
 			$this->_db->Quote($row[IMPORT_COLUMN_DATE_TO]).", ".
 			$this->_db->Quote($row[IMPORT_COLUMN_PRICE]).", ".
 			$this->_db->Quote($row[IMPORT_COLUMN_DISCOUNTABLE]).
-			($with_tariffs ? ", ".$this->_db->Quote($row[IMPORT_COLUMN_PRICE_1]).", ".$this->_db->Quote($row[IMPORT_COLUMN_PRICE_2]) : "").")";
+			($with_tariffs ? ", ".$this->_db->Quote($row[IMPORT_COLUMN_PRICE_1]).", ".$this->_db->Quote($row[IMPORT_COLUMN_PRICE_2]) : "").
+			(($comment_column !== false) ? ", ".$this->_db->Quote($row[$comment_column]) : "").")";
 		if (($counter % 500) == 0)
 			{
 			$query .= ';';									// terminate current query and run it

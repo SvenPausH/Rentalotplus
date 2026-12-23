@@ -42,6 +42,7 @@ define("IMPORT_HEADING_PRICE_1",     'Price Tariff 1');  // optional columns, af
 define("IMPORT_HEADING_PRICE_2",     'Price Tariff 2');
 define("IMPORT_COLUMN_PRICE_1",      7);
 define("IMPORT_COLUMN_PRICE_2",      8);
+define("IMPORT_HEADING_COMMENT",     'Comment');         // optional, always the last column (after the tariff prices, if any)
 define("IMPORT_MAX_ROWS", 10000);
 	
 class LARP_admin

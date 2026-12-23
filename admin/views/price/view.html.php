@@ -529,6 +529,9 @@ function importconfirm()
 	if ($with_tariffs)
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
 	echo '<th style="text-align:center">'.Text::_('COM_RENTALOTPLUS_DISCOUNTABLE').'</th>';
+	$comment_column = $this->file_data->comment_column ?? false;
+	if ($comment_column !== false)
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_COMMENT').'</th>';
 	echo '</tr></thead>';
 		
 	$count_insertions = count($this->file_data->rows);
@@ -549,6 +552,8 @@ function importconfirm()
 		if ($with_tariffs)
 			echo '<td>'.$row[IMPORT_COLUMN_PRICE_1].'</td><td>'.$row[IMPORT_COLUMN_PRICE_2].'</td>';
 		echo '<td style="text-align:center">'.$discountable.'</td>';
+		if ($comment_column !== false)
+			echo '<td>'.htmlspecialchars($row[$comment_column]).'</td>';
 		echo '</tr>';
 		}
 
