@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.29 – 23.12.2026
+
+**Preis-Import löscht keine angrenzenden Preise mehr**
+- Beim Import eines Teilzeitraums wurde auch der Preis gelöscht, der direkt am letzten Abreisetag der Datei beginnt. Er bleibt jetzt erhalten.
+- Ein vorhandener Preis, der den ganzen importierten Zeitraum umfasst und darüber hinausgeht, blieb bisher stehen, sodass es für dieselben Tage zwei Preise gab. Er wird jetzt ersetzt. Für die Tage außerhalb der Datei gibt es danach keinen Preis („Fehlende Tage prüfen“ zeigt sie an).
+
 ## 22.28 – 23.12.2026
 
 **Preise: Kommentar im Export und Import**

@@ -1178,6 +1178,8 @@ function check_csv($unit_list)
 		}
 		
 // All ok so ready to read the database and get number of deletion rows per unit
+// A price is replaced if it overlaps the imported period. Date_To is the departure day, so a price that starts on the last
+// Date_To (or ends on the first Date_From) only adjoins the period and must be kept. upload_csv() uses the same condition.
 
 	foreach ($summary as $unit_id => $unit_summary)
 		{
@@ -1185,8 +1187,7 @@ function check_csv($unit_list)
 		$quoted_sql_date_from = $this->_db->Quote($unit_summary['date_from']);
 		$quoted_sql_date_to = $this->_db->Quote($unit_summary['date_to']);
 		$query = "SELECT COUNT(*) FROM `#__rentalot_plus_prices` WHERE `unit_id` = $quoted_unit_id
-			AND ((`date_from` > $quoted_sql_date_from AND `date_from` <= $quoted_sql_date_to)
-					OR (`date_to` > $quoted_sql_date_from AND `date_to` <= $quoted_sql_date_to))";
+			AND `date_from` < $quoted_sql_date_to AND `date_to` > $quoted_sql_date_from";
 		$total = $this->ladb_loadResult($query);
 		if ($total === false)
 			{
@@ -1234,8 +1235,7 @@ function upload_csv()
 			$quoted_sql_date_from = $this->_db->Quote($unit_summary['date_from']);
 			$quoted_sql_date_to = $this->_db->Quote($unit_summary['date_to']);
 			$query = "DELETE FROM `#__rentalot_plus_prices` WHERE `unit_id` = $quoted_unit_id
-			AND ((`date_from` > $quoted_sql_date_from AND `date_from` <= $quoted_sql_date_to)
-					OR (`date_to` > $quoted_sql_date_from AND `date_to` <= $quoted_sql_date_to))";
+			AND `date_from` < $quoted_sql_date_to AND `date_to` > $quoted_sql_date_from";
 			LARP_trace::trace($query);
 			$result = $this->ladb_execute($query);
 			if ($result === false)
