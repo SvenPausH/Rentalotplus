@@ -493,7 +493,7 @@ $document->addScriptOptions('rp_click_depart', $rp_click_depart);
 	if (LARP_trace::tracing() || (!@file_exists(LARP_SITE_ASSETS_PATH.'js/rp_front.js')))
 		$document->addScript(LARP_SITE_ASSETS_URL.'js/uncompressed-rp_front.js?'.filemtime(LARP_SITE_ASSETS_PATH.'js/uncompressed-rp_front.js'));	
 	else
-		$document->addScript(LARP_SITE_ASSETS_URL.'js/rp_front.js?19.06');
+		$document->addScript(LARP_SITE_ASSETS_URL.'js/rp_front.js?'.filemtime(LARP_SITE_ASSETS_PATH.'js/rp_front.js'));	// new version after every change
 }
 
 // -------------------------------------------------------------------------------

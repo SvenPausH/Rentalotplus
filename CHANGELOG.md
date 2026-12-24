@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta1 – 24.12.2026 (Testversion)
+
+**Neue Datumsauswahl ohne jQuery UI**
+- Die Datumsauswahl im Frontend und im Backend ist jetzt eine eigene, kleine Komponente (`rp_datepicker.js`, `rp_datepicker.css`). Das veraltete jQuery UI ist nicht mehr im Paket; der alte Ordner `media/com_rentalotplus/js/jquery` wird beim Update gelöscht.
+- Belegte Tage, frühestes Datum, Datumsformate, erster Wochentag, Größe und die acht Farben aus der Konfiguration funktionieren wie bisher.
+- Bedienung mit der Tastatur: Pfeil nach unten öffnet die Auswahl, Pfeiltasten wechseln den Tag, Bild auf/ab den Monat (mit Umschalt das Jahr), Eingabe wählt, Esc schließt.
+- Eigenes CSS für die alte Datumsauswahl (`.ui-datepicker`, `#ui-datepicker-div`) wirkt nicht mehr. Farben lassen sich über CSS-Variablen anpassen, ein Beispiel steht am Anfang von `rp_datepicker.css`.
+- `rp_front.js` wird nach einem Update nicht mehr aus dem Browser-Cache geladen.
+
 ## 22.29 – 23.12.2026
 
 **Preis-Import löscht keine angrenzenden Preise mehr**

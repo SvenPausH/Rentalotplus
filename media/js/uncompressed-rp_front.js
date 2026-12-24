@@ -538,11 +538,10 @@ function rp_toggle_terms()
 // type 'to' = departure date: blocked from the day after check-in up to the check-out day,
 //             and everything behind the next booking after the chosen arrival date
 // (the departure day of one booking may be the arrival day of the next one)
-// ranges: [{check_in: 'yyyy-mm-dd', check_out: 'yyyy-mm-dd'}, ...]; arrival: 'yyyy-mm-dd' or ''
+// day: 'yyyy-mm-dd'; ranges: [{check_in: 'yyyy-mm-dd', check_out: 'yyyy-mm-dd'}, ...]; arrival: 'yyyy-mm-dd' or ''
 //
-function rp_day_blocked(type, date, ranges, arrival)
+function rp_day_blocked(type, day, ranges, arrival)
 {
-    var day = jQuery.datepicker.formatDate('yy-mm-dd', date);
     var next_in = '';
     for (var i = 0; i < ranges.length; i++)
         {
@@ -565,93 +564,56 @@ function rp_day_blocked(type, date, ranges, arrival)
 }
 
 //-------------------------------------------------------------------------------------
-// Initialise the jQuery date picker
-// regional options are passed in <script type="application/json" id="rp-script-date-options">...</script>
+// Connect the date fields with our date picker (rp_datepicker.js)
 // The booked days of the unit (data-unit on the field) are loaded from the server and are not offered
 //
 function rp_init_date_picker() 
 {
-    var instance = jQuery(this).attr('data-inst');
-    if (typeof instance === 'undefined')
-        instance = '';
-
-    var option_str = jQuery('#rp-script-date-options').text();
-    var options  = JSON.parse(option_str);
-    jQuery.datepicker.setDefaults(options);
-
-    var $from = jQuery('#datefrom'+instance);
-    var $to = jQuery('#dateto'+instance);
-
-    function date_of($field)
-        {
-        try
-            {
-            return jQuery.datepicker.parseDate(jQuery.datepicker._defaults.dateFormat, $field.val());
-            }
-        catch (e)
-            {
-            return null;
-            }
-        }
-
-    function ymd_of($field)
-        {
-        var date = date_of($field);
-        return date ? jQuery.datepicker.formatDate('yy-mm-dd', date) : '';
-        }
+    var instance = this.getAttribute('data-inst') || '';
+    var from = document.getElementById('datefrom'+instance);
+    var to = document.getElementById('dateto'+instance);            // null if the number of nights is used
+    if (!from || !window.RPDatePicker)
+        return;
 
     var booked = Joomla.getOptions('rp_booked', {});
     var ranges = [];
-    var unit_id = parseInt($from.attr('data-unit'), 10) || 0;
+    var unit_id = parseInt(from.getAttribute('data-unit'), 10) || 0;
     if ((unit_id > 0) && booked.url)
-        jQuery.getJSON(booked.url, {unit_id: unit_id}, function(response)
-            {
-            if (response && response.success)
-                ranges = response.ranges;
-            });
+        fetch(booked.url + '&unit_id=' + unit_id)
+            .then(function(response) {return response.json();})
+            .then(function(data)
+                {
+                if (data && data.success)
+                    ranges = data.ranges;
+                RPDatePicker.refresh();
+                })
+            .catch(function() {});                                  // without the booked days all days are offered, the server checks the dates
 
-    $from.datepicker(
-        {
-        beforeShowDay: function(date) 
-            {
-            if (rp_day_blocked('from', date, ranges, ''))
-                return [false, 'booked-date', booked.label || ''];
-            return [true, '', ''];
-            },
-		onSelect: function(selectedDate, inst) 
-            {   // when a datefrom is selected, the minDate of the dateto picker is set to one day after the datefrom
-            var mindate = jQuery.datepicker.parseDate(jQuery.datepicker._defaults.dateFormat, jQuery(this).val());
-            mindate.setDate(mindate.getDate() + 1);
-            $to.datepicker('option', 'minDate', mindate);
-            // a dateto that is no longer possible with the new datefrom is cleared
-            var to_date = date_of($to);
-            if (to_date && (ymd_of($to) <= ymd_of($from) || rp_day_blocked('to', to_date, ranges, ymd_of($from))))
-                $to.val('');
-            jQuery(this).trigger('change');
-            }
-		} ); 
+    function first_departure()                                      // one day after the arrival date
+    {
+        var arrival = RPDatePicker.get(from);
+        return arrival ? RPDatePicker.addDays(arrival, 1) : RPDatePicker.today();
+    }
 
-    $to.datepicker(
-        {
-        beforeShowDay: function(date) 
-            {
-            if (rp_day_blocked('to', date, ranges, ymd_of($from)))
-                return [false, 'booked-date', booked.label || ''];
-            return [true, '', ''];
-            },
-		beforeShow: function(el, inst) 
-            {   // if dateto is empty, set it to one day after the datefrom
-            var dateto = jQuery.datepicker.parseDate(jQuery.datepicker._defaults.dateFormat, jQuery('#datefrom'+instance).val());
-            if (dateto === null)
+    RPDatePicker.attach(from, {
+        minDate: RPDatePicker.today,
+        blocked: function(day) {return rp_day_blocked('from', day, ranges, '');},
+        onSelect: function()
+            {   // a departure date that is no longer possible is moved to the day after the new arrival date, or cleared if that is booked
+            var departure = to ? RPDatePicker.get(to) : '';
+            if (departure === '')
                 return;
-            dateto.setDate(dateto.getDate() + 1);
-            jQuery(this).datepicker('option', 'minDate', dateto);
+            if (departure < first_departure())
+                departure = first_departure();
+            RPDatePicker.set(to, rp_day_blocked('to', departure, ranges, RPDatePicker.get(from)) ? '' : departure);
             }
-		} ); 
+        });
 
-    var date_picker_size = Joomla.getOptions('rp_dps', '12');
-    jQuery('.ui-datepicker').css('font-size',parseInt(date_picker_size));
-    jQuery('.ui-datepicker').addClass("notranslate");    
+    if (to)
+        RPDatePicker.attach(to, {
+            minDate: first_departure,
+            blocked: function(day) {return rp_day_blocked('to', day, ranges, RPDatePicker.get(from));}
+            });
 }
 
 //-------------------------------------------------------------------------------------

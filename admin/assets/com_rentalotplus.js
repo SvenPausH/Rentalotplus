@@ -57,7 +57,8 @@ function lad_filter_enter(e)
     if (go.length == 0)
         return;
     e.preventDefault();
-    jQuery(this).datepicker && jQuery(this).hasClass('hasDatepicker') && jQuery(this).datepicker('hide');
+    if (window.RPDatePicker)
+        RPDatePicker.hide();
     go.trigger('click');
 }
 
@@ -419,42 +420,112 @@ function rp_clean_field()
 }
 
 //-------------------------------------------------------------------------------------
-// Initialise the jQuery date picker
-// regional options are passed in <script type="application/json" id="fcp-script-date-options">...</script>
+// Connect the date fields with our date picker (rp_datepicker.js)
+// - the days of existing bookings are not offered for the arrival and departure date of the selected unit
 //
 function rp_init_date_pickers() 
 {
-    if (!jQuery('#rp-script-date-options').length)
+    var settings = Joomla.getOptions('rp_date_picker', null);
+    if (!settings || !window.RPDatePicker)
         return;
-    var option_str = jQuery('#rp-script-date-options').text();
-    var options  = JSON.parse(option_str);
-    jQuery.datepicker.setDefaults(options);
-    jQuery('.rp-date-picker').each(rp_init_date_field);
-    var date_picker_size = Joomla.getOptions('rp_dps', '12');
-    jQuery('.ui-datepicker').css('font-size',parseInt(date_picker_size));
+    var ranges = [];                                // [{check_in: 'yyyy-mm-dd', check_out: 'yyyy-mm-dd'}, ...]
+    document.querySelectorAll('.rp-date-picker').forEach(function(field) {
+        rp_init_date_field(field, function() {return ranges;});
+        });
+
+    var unit = document.getElementById('unit_id') || document.querySelector('select[name="unit_id"]');
+    if (!unit)
+        return;
+    var request = 0;
+
+    function load_booked()
+    {
+        var this_request = ++request;               // only the answer for the last selected unit counts
+        ranges = [];
+        if (!(parseInt(unit.value, 10) > 0))
+            return;
+        var booking_id = document.querySelector('#adminForm input[name="id"]');
+        var data = new URLSearchParams();
+        data.append('unit_id', unit.value);
+        data.append('exclude_id', booking_id ? booking_id.value : 0);
+        data.append(settings.token, 1);
+        fetch(settings.booked_url, {method: 'POST', body: data, credentials: 'same-origin'})
+            .then(function(response) {return response.json();})
+            .then(function(answer)
+                {
+                if (this_request !== request)
+                    return;
+                if (answer.success)
+                    ranges = answer.ranges || [];
+                RPDatePicker.refresh();
+                })
+            .catch(function(error) {console.error('Rentalot Plus: booked dates could not be loaded:', error);});
+    }
+
+    load_booked();
+    jQuery(unit).on('change', load_booked);         // jQuery also gets the events that other scripts trigger with jQuery
 }
 
 //-------------------------------------------------------------------------------------
 // Initialise a single date field
-// if it's 'date_from', set a function to update the 'date_to' mindate
-// if it's 'date_to', set the mindate to one day after the 'date_frm'
+// - arrival: date_from, ...start_date; departure: date_to, ...end_date; free: all days can be selected
+// - the departure date cannot be before the arrival date
+// - the departure day of one booking may be the arrival day of the next one
 //
-function rp_init_date_field()
+function rp_init_date_field(field, get_ranges)
 {
-    jQuery(this).datepicker();
-    if ((this.name == 'date_from') && jQuery('#date_to').length)  // must both exist
-        jQuery(this).datepicker('option', 'onSelect', function(dateText) {   
-            var mindate = jQuery.datepicker.parseDate(jQuery.datepicker._defaults.dateFormat, jQuery(this).val());
-            mindate.setDate(mindate.getDate() + 1);
-            jQuery('#date_to').datepicker('option', 'minDate', mindate);
-            } );   
-    if ((this.name == 'date_to') && jQuery('#date_from').length)  // must both exist
+    var type = field.getAttribute('data-field-type') || 'arrival';
+    if ((field.name == 'date_from') || field.name.includes('start_date'))
+        type = 'arrival';
+    if ((field.name == 'date_to') || field.name.includes('end_date'))
+        type = 'departure';
+    if ((field.name == 'date_booked') || field.name.includes('payment'))
+        type = 'free';
+
+    var arrival_field = null;
+    if (type == 'departure')
         {
-        var mindate = jQuery.datepicker.parseDate(jQuery.datepicker._defaults.dateFormat, jQuery('#date_from').val());
-        if (mindate != null)
-            {
-            mindate.setDate(mindate.getDate() + 1);
-            jQuery(this).datepicker('option', 'minDate', mindate);
-            }
+        var arrival_name = field.name.replace('end_date', 'start_date').replace('date_to', 'date_from');
+        arrival_field = document.querySelector('input[name="' + arrival_name + '"]');
         }
+
+    function arrival()
+    {
+        return arrival_field ? RPDatePicker.get(arrival_field) : '';
+    }
+
+    function blocked(day)
+    {
+        if (type == 'free')
+            return false;
+        var arrival_day = arrival();
+        var next_in = '';                           // the next existing booking after the arrival date
+        var ranges = get_ranges();
+        for (var i = 0; i < ranges.length; i++)
+            {
+            var check_in = ranges[i].check_in;
+            var check_out = ranges[i].check_out;
+            if (type == 'arrival')
+                {
+                if ((day >= check_in) && (day < check_out))
+                    return true;
+                continue;
+                }
+            if ((day > check_in) && (day <= check_out))
+                return true;
+            if ((arrival_day !== '') && (check_in >= arrival_day) && ((next_in === '') || (check_in < next_in)))
+                next_in = check_in;
+            }
+        return (next_in !== '') && (day > next_in);
+    }
+
+    RPDatePicker.attach(field, {blocked: blocked, minDate: arrival});
+
+    if (arrival_field)
+        arrival_field.addEventListener('change', function()
+            {   // a departure date before the new arrival date is moved to the arrival date
+            var departure = RPDatePicker.get(field);
+            if (departure && arrival() && (departure < arrival()))
+                RPDatePicker.set(field, arrival());
+            });
 }
