@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta2 – 24.12.2026 (Testversion)
+
+**Preise: belegte Tage sperren die Datumsauswahl nicht mehr**
+- Beim Bearbeiten eines Preises ließen sich Tage nicht anklicken, an denen das Objekt gebucht ist, beim Enddatum auch alle Tage nach der nächsten Buchung. Belegte Tage werden jetzt nur noch beim Bearbeiten einer Buchung gesperrt.
+
 ## 22.30-beta1 – 24.12.2026 (Testversion)
 
 **Neue Datumsauswahl ohne jQuery UI**

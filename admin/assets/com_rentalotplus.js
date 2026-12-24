@@ -434,7 +434,8 @@ function rp_init_date_pickers()
         });
 
     var unit = document.getElementById('unit_id') || document.querySelector('select[name="unit_id"]');
-    if (!unit)
+    var controller = document.querySelector('#adminForm input[name="controller"]');
+    if (!unit || !controller || (controller.value !== 'booking'))     // only when editing a booking: prices can cover booked days
         return;
     var request = 0;
 
