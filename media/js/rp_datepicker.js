@@ -11,6 +11,8 @@
 // RPDatePicker.attach(input, options)   options (all optional):
 //     blocked(ymd)      true if the day 'yyyy-mm-dd' cannot be selected
 //     minDate()         first day that can be selected, 'yyyy-mm-dd' or '' for no limit
+//     startDate()       the day shown first if the field is empty, 'yyyy-mm-dd' or '' for today
+//     label             the tooltip of the blocked days, if it is not the default
 //     onSelect()        called after a day was selected, before the change event of the field
 // RPDatePicker.get(input)               the date of the field as 'yyyy-mm-dd', '' if it is empty or not a date
 // RPDatePicker.set(input, ymd)          write a date into the field ('' clears it), without a change event
@@ -129,6 +131,12 @@ window.RPDatePicker = (function()
         return options.minDate ? options.minDate() : '';
     }
 
+    function get_start_date()
+    {
+        var options = fields.get(field);
+        return (options.startDate && options.startDate()) || today();
+    }
+
     function is_blocked(ymd)
     {
         var options = fields.get(field);
@@ -173,6 +181,7 @@ window.RPDatePicker = (function()
         var min_date = get_min_date();
         var selected = get(field);
         var now = today();
+        var blocked_label = fields.get(field).label || config.booked;
         var year = parseInt(month.substring(0,4), 10);
         var month_number = parseInt(month.substring(5,7), 10);
         var title = config.months[month_number - 1] + ' ' + year;
@@ -224,8 +233,8 @@ window.RPDatePicker = (function()
                 if (is_blocked(ymd))
                     {
                     class_name += ' rp-dp-booked';
-                    attributes['title'] = config.booked;
-                    attributes['aria-label'] += ', ' + config.booked;
+                    attributes['title'] = blocked_label;
+                    attributes['aria-label'] += ', ' + blocked_label;
                     }
                 }
             if (ymd === now)
@@ -280,7 +289,7 @@ window.RPDatePicker = (function()
         if (popup === null)
             create_popup();
         field = input;
-        show_day(get(field) || today());
+        show_day(get(field) || get_start_date());
         popup.hidden = false;
         field.setAttribute('aria-expanded', 'true');
         position();

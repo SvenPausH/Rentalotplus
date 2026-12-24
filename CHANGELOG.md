@@ -2,6 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta3 – 24.12.2026 (Testversion)
+
+**Preise: Tage mit vorhandenem Preis sind ausgegraut**
+- Bei „Neue Preise“ und beim Bearbeiten eines Preises lassen sich Tage, für die das gewählte Objekt schon einen Preis hat, nicht mehr anklicken (Hinweis „Preis vorhanden“). Der letzte Tag eines Preises bleibt als Startdatum wählbar. Beim Bearbeiten zählt der geöffnete Preis selbst nicht mit.
+- Ist das Datumsfeld leer, öffnet sich die Auswahl beim ersten Tag ohne Preis.
+
+**Überschneidungen von Preisen werden immer erkannt**
+- Umschloss ein neuer, kopierter oder bearbeiteter Preis einen vorhandenen Preis vollständig, wurde das beim Speichern nicht bemerkt, und es gab für dieselben Tage zwei Preise. Jetzt erscheint auch dann die Fehlermeldung.
+
 ## 22.30-beta2 – 24.12.2026 (Testversion)
 
 **Preise: belegte Tage sperren die Datumsauswahl nicht mehr**

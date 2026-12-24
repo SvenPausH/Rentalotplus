@@ -421,7 +421,8 @@ function rp_clean_field()
 
 //-------------------------------------------------------------------------------------
 // Connect the date fields with our date picker (rp_datepicker.js)
-// - the days of existing bookings are not offered for the arrival and departure date of the selected unit
+// - booking: the days of existing bookings are not offered for the arrival and departure date of the selected unit
+// - price: the days that already have a price are not offered, see load_price_ranges() in the price view
 //
 function rp_init_date_pickers() 
 {
@@ -429,13 +430,22 @@ function rp_init_date_pickers()
     if (!settings || !window.RPDatePicker)
         return;
     var ranges = [];                                // [{check_in: 'yyyy-mm-dd', check_out: 'yyyy-mm-dd'}, ...]
+    var prices = Joomla.getOptions('rp_price_dates', null);
+    if (prices)
+        {
+        var price_unit = document.getElementById(prices.unit_field);
+        document.querySelectorAll('.rp-date-picker').forEach(function(field) {
+            rp_init_date_field(field, function() {return (price_unit && prices.ranges[price_unit.value]) || [];}, prices.label);
+            });
+        return;
+        }
     document.querySelectorAll('.rp-date-picker').forEach(function(field) {
         rp_init_date_field(field, function() {return ranges;});
         });
 
     var unit = document.getElementById('unit_id') || document.querySelector('select[name="unit_id"]');
     var controller = document.querySelector('#adminForm input[name="controller"]');
-    if (!unit || !controller || (controller.value !== 'booking'))     // only when editing a booking: prices can cover booked days
+    if (!unit || !controller || (controller.value !== 'booking'))     // only when editing a booking
         return;
     var request = 0;
 
@@ -472,8 +482,9 @@ function rp_init_date_pickers()
 // - arrival: date_from, ...start_date; departure: date_to, ...end_date; free: all days can be selected
 // - the departure date cannot be before the arrival date
 // - the departure day of one booking may be the arrival day of the next one
+// - price_label is only passed for prices: the tooltip of the blocked days, the date picker then opens at the first day without a price
 //
-function rp_init_date_field(field, get_ranges)
+function rp_init_date_field(field, get_ranges, price_label)
 {
     var type = field.getAttribute('data-field-type') || 'arrival';
     if ((field.name == 'date_from') || field.name.includes('start_date'))
@@ -520,7 +531,23 @@ function rp_init_date_field(field, get_ranges)
         return (next_in !== '') && (day > next_in);
     }
 
-    RPDatePicker.attach(field, {blocked: blocked, minDate: arrival});
+    function first_free_day()                       // the ranges are sorted by date
+    {
+        var day = RPDatePicker.today();
+        get_ranges().forEach(function(range) {
+            if ((day >= range.check_in) && (day < range.check_out))
+                day = range.check_out;
+            });
+        return day;
+    }
+
+    var options = {blocked: blocked, minDate: arrival};
+    if (price_label)
+        {
+        options.label = price_label;
+        options.startDate = first_free_day;
+        }
+    RPDatePicker.attach(field, options);
 
     if (arrival_field)
         arrival_field.addEventListener('change', function()

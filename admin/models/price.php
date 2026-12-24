@@ -129,6 +129,7 @@ static function tariff_value($value)
 //-------------------------------------------------------------------------------
 // Check an array of new prices for overlaps with existing prices
 // - checking stops as soon as we find one overlap
+// - Date_To is the departure day, so a price may start on the last day of another one
 //
 function check_for_overlaps($new_prices)
 {
@@ -139,8 +140,7 @@ function check_for_overlaps($new_prices)
 		$quoted_date_from = $this->_db->Quote($price_period['date_from']);
 		$quoted_date_to = $this->_db->Quote($price_period['date_to']);
 		$query = "SELECT `date_from`, `date_to` FROM `#__rentalot_plus_prices` WHERE `unit_id` = $quoted_unit_id
-			AND	(($quoted_date_from >= `date_from` AND $quoted_date_from < `date_to`)
-				OR ($quoted_date_to > `date_from` AND $quoted_date_to <= `date_to`))";
+			AND `date_from` < $quoted_date_to AND `date_to` > $quoted_date_from";
 		$rows = $this->ladb_loadObjectList($query);
 		if ($rows === false)
 			{
@@ -160,6 +160,25 @@ function check_for_overlaps($new_prices)
 		return false;
 		}
     return true;
+}
+
+//-------------------------------------------------------------------------------
+// Get the periods that already have a price, for the date pickers of the new prices page and the edit price page
+// - returns an array of periods per unit, in the same format as LARP_Util::get_booked_ranges()
+// - $exclude_id is the price that is being edited
+//
+function get_price_ranges($exclude_id = 0)
+{
+	$query = "SELECT `unit_id`, DATE_FORMAT(`date_from`,'%Y-%m-%d') AS `check_in`, DATE_FORMAT(`date_to`,'%Y-%m-%d') AS `check_out`
+		FROM `#__rentalot_plus_prices` WHERE `id` != ".(int) $exclude_id." AND `date_to` >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)
+		ORDER BY `unit_id`, `date_from`";
+	$rows = $this->ladb_loadObjectList($query);
+	$ranges = array();
+	if ($rows === false)				// no days are blocked, overlaps are still checked when the price is saved
+		return $ranges;
+	foreach ($rows as $row)
+		$ranges[$row->unit_id][] = array('check_in' => $row->check_in, 'check_out' => $row->check_out);
+	return $ranges;
 }
 
 //-------------------------------------------------------------------------------
@@ -243,9 +262,8 @@ if (!LARP_Util::is_number($price_data->advertised_price))
 // check for overlaps (exclude the price record we are updating)
 
 	$query = "SELECT `date_from`, `date_to` FROM `#__rentalot_plus_prices` WHERE `unit_id` = ".$this->_db->Quote($price_data->unit_id)."
-            AND `id` != ".$price_data->id."
-			AND	(($quoted_sql_date_from >= `date_from` AND $quoted_sql_date_from < `date_to`)
-				OR ($quoted_sql_date_to > `date_from` AND $quoted_sql_date_to <= `date_to`))";
+            AND `id` != ".(int) $price_data->id."
+			AND `date_from` < $quoted_sql_date_to AND `date_to` > $quoted_sql_date_from";
                 
 	$rows = $this->ladb_loadObjectList($query);
 	if ($rows === false)

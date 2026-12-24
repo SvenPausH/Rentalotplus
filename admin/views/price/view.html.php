@@ -180,6 +180,7 @@ function new_prices()
 	Form::addFieldPath(LARP_FORM_FIELD_PATH);
    	$form = Form::getInstance('new_price_form', LARP_FORMS_PATH.'/price_new.xml');
 	$form->bind($this->new_price_data);
+	self::load_price_ranges('target_unit_id', $this->price_ranges);
 	echo '<form method="post" name="adminForm" id="adminForm" class="form-horizontal">';
 	echo HTMLHelper::_('form.token');
     echo '<input type="hidden" name="option" value="com_rentalotplus">';
@@ -221,6 +222,17 @@ function new_prices()
 		$this->show_preview_prices();
 	echo '</form>';
 	LARP_admin::viewEnd();
+}
+
+//-------------------------------------------------------------------------------
+// Pass the periods that already have a price to the date pickers, see rp_init_date_pickers() in com_rentalotplus.js
+//
+static function load_price_ranges($unit_field, $ranges)
+{
+	Factory::getApplication()->getDocument()->addScriptOptions('rp_price_dates', array(
+		'unit_field' => $unit_field,
+		'label'      => Text::_('COM_RENTALOTPLUS_PRICE_EXISTS'),
+		'ranges'     => (object) $ranges));
 }
 
 //-------------------------------------------------------------------------------
@@ -294,6 +306,7 @@ $form = Form::getInstance('price_form', LARP_FORMS_PATH.'/price.xml');
 		$form->removeField('advertised_price_2');
 		}
 	$form->bind($this->price_data);
+	self::load_price_ranges('unit_id', $this->price_ranges);
 			
 	echo '<form method="post" name="adminForm" id="adminForm" class="form-horizontal">';
 	echo HTMLHelper::_('form.token');

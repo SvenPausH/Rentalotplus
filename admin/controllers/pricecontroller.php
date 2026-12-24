@@ -57,6 +57,7 @@ function add()
 	$new_price_data->target_unit_id = $filter_unit; 	// if filtered on a specific unit, use that as the default
 	$view = $this->getView('price', 'html');
 	$view->new_price_data = $new_price_data;
+	$view->price_ranges = $this->price_model->get_price_ranges();
 	$view->new_prices();
 }
 
@@ -87,6 +88,7 @@ function preview_new()
 	$view = $this->getView('price', 'html');
 	$view->new_price_data = $new_price_data;
 	$view->new_prices = $new_prices;
+	$view->price_ranges = $this->price_model->get_price_ranges();
 	$view->new_prices();
 }
 
@@ -102,6 +104,7 @@ function save_new()
 		{
 		$view = $this->getView('price', 'html');
 		$view->new_price_data = $new_price_data;
+		$view->price_ranges = $this->price_model->get_price_ranges();
 		$view->new_prices();
 		return;
 		}
@@ -112,6 +115,7 @@ function save_new()
 		$view = $this->getView('price', 'html');
 		$view->new_price_data = $new_price_data;
 		$view->new_prices = $new_prices;
+		$view->price_ranges = $this->price_model->get_price_ranges();
 		$view->new_prices();
 		return;
 		}
@@ -135,6 +139,7 @@ function edit()
 	$price_data = $this->price_model->getOne($id);
 	$view = $this->getView('price','html');
 	$view->price_data = $price_data;
+	$view->price_ranges = $this->price_model->get_price_ranges($price_data->id ?? 0);
 	$view->edit();
 }
 
@@ -155,6 +160,7 @@ $price_data = LARP_admin::get_form_data('price','details');
 		{
 		$view = $this->getView('price','html');
 		$view->price_data = $price_data;
+		$view->price_ranges = $this->price_model->get_price_ranges($price_data->id ?? 0);
 		$view->edit();
 		return;
 		}
@@ -168,6 +174,7 @@ $price_data = LARP_admin::get_form_data('price','details');
 		}
 	$view = $this->getView('price','html');
 	$view->price_data = $price_data;
+	$view->price_ranges = $this->price_model->get_price_ranges($price_data->id ?? 0);
 	$view->edit();
 }
 
