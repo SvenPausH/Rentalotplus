@@ -2,92 +2,51 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
-## 22.30-beta13 – 25.12.2026 (Testversion)
-
-- Wer im Backend eine Buchung öffnet, die es nicht mehr gibt, landet mit einer Meldung in der Buchungsliste statt auf einer Fehlerseite (Fehler 500). Das gilt auch für die Seiten „E-Mail“ und „Dokumente“ der Buchung.
-- Beim Öffnen einer CSS-Datei meldete der Joomla-Editor einen JavaScript-Fehler, weil ihm eine ID fehlte. Das ist behoben, auch für Buchungsdokumente, wenn CodeMirror der Standardeditor ist.
-
-## 22.30-beta12 – 25.12.2026 (Testversion)
-
-**Altlasten entfernt**
-- `OLD_com_rentalotplus.css` (CSS der Version 14.05) ist nicht mehr im Paket. Das Update löscht die unveränderte Datei auch auf der Website.
-- 45 Bilder in `media/images` und die alte Icon-Schrift `rp-icons`, die Rentalot Plus nicht mehr verwendet, sind nicht mehr im Paket. Auf vorhandenen Websites bleiben sie liegen, weil eigene CSS-Dateien, Vorlagen oder Objekt-Eigenschaften sie noch verwenden könnten.
-
-## 22.30-beta11 – 25.12.2026 (Testversion)
-
-- Die Dateien `test.css` und `kopieren_rentalotplus_base.css` waren versehentlich im Paket und sind entfernt. Das Update löscht sie auch auf der Website. Ist eine davon die aktive CSS-Datei oder wurde sie geändert, bleibt sie erhalten.
-
-## 22.30-beta10 – 25.12.2026 (Testversion)
-
-Die Version 22.30-beta9 enthielt versehentlich noch den Stand der beta7. Die Änderungen aus beta8 und beta9 sind ab dieser Version enthalten.
-
-**CSS-Dateien**
-- `rp_datepicker.css` wird auf der Homepage vor der `rentalotplus_base.css` geladen. Das eigene CSS hat damit auch beim Kalender Vorrang.
-- Alle mitgelieferten CSS-Dateien, die Rentalot Plus braucht, sind gegen Löschen und Überschreiben geschützt, jetzt auch `rp_datepicker.css` und `rentalotplus_dark.css`. Der Löschen-Knopf bleibt grau, solange eine davon ausgewählt ist.
-
-**Dokumentation**
-- Handbuch und User Guide erklären die Reihenfolge der CSS-Dateien, das Anlegen einer eigenen CSS-Datei und den Schutz der mitgelieferten Dateien.
-- Ergänzt oder berichtigt: Preise anlegen, Anfragebestätigung, Dokumente und Arten von Text-Vorlagen.
-
-## 22.30-beta8 – 25.12.2026 (Testversion)
-
-- Das Aussehen der Anfragebestätigung steht jetzt wie alle anderen Vorgaben in `rentalotplus_base.css`. Die eigene Datei `rp_confirm.css` aus der beta7 entfällt und wird beim Update gelöscht. Eigenes CSS hat weiterhin Vorrang.
-
-## 22.30-beta7 – 25.12.2026 (Testversion)
-
-**Anfragen: der Gast bekommt immer eine klare Bestätigung**
-- Neue Standardvorlage für den Anfragebestätigungstext mit Name, Objekt und Reisedaten, auf Deutsch oder Englisch. Sie gilt für Neuinstallationen, vorhandene Vorlagen bleiben unverändert. Das Aussehen steht in `rp_confirm.css`.
-- Ist die Vorlage leer, sieht der Gast diesen Standardtext statt einer leeren Seite, und in der Anfrage-Mail an den Vermieter steht ein Hinweis.
-- Kann die Mail an den Vermieter nicht gesendet werden (zum Beispiel bei einer Störung des Mailversands), sieht der Gast trotzdem die Bestätigung, denn die Anfrage ist gespeichert. Im Backend erscheint eine Warnung, bis die Liste der Anfragen geöffnet wird.
-
-**Buchungsdokumente sind besser geschützt**
-- Der Dokumentenordner wird gegen direkte Aufrufe gesperrt (`.htaccess`), wenn er nur Buchungsdokumente enthält. Neuinstallationen bekommen einen Ordner mit zufälligem Namen.
-- Der Link zu „Meine Buchung“ wird für neue Buchungen mit einem sicheren Zufallsgenerator erzeugt. Vorhandene Links funktionieren weiter.
-
-**Textvorlagen**
-- Der Löschen-Knopf bleibt grau, solange eine Systemvorlage ausgewählt ist.
-
-## 22.30-beta6 – 25.12.2026 (Testversion)
-
-**Anfrageformular: Bestätigung ist sofort im Bild**
-- Nach dem Absenden springt die Seite zum Bestätigungstext statt ganz nach oben. Bei einem hohen Seitenkopf, vor allem am Handy, war er sonst nicht zu sehen.
-
-## 22.30-beta5 – 25.12.2026 (Testversion)
-
-**Anfrageformular: Anfragen werden wieder angenommen**
-- Seit Version 22.03 lehnte der Spam-Schutz jede Anfrage mit „Die Anfrage konnte nicht gesendet werden“ ab, weil er den Zeitstempel des Formulars nicht fand.
-- Die Angaben des Gastes werden nicht mehr in der Adresse (GET), sondern als Formulardaten (POST) gesendet. Name, E-Mail und Nachricht stehen damit nicht mehr im Protokoll des Webservers.
-- Wer nach einer Fehlermeldung schnell korrigiert und erneut sendet, wird nicht mehr vom Spam-Schutz abgelehnt.
-
-## 22.30-beta4 – 25.12.2026 (Testversion)
-
-**Anfrageformular: Fehler sind für den Gast erkennbar**
-- Bei einem Fehler steht jetzt oben im Formular, welche Felder betroffen sind und warum. Die Seite springt automatisch zu dieser Meldung.
-- War die Captcha-Einstellung in der Datenbank leer statt „Keine“, wurde ein Captcha geprüft, das gar nicht angezeigt wird. Die Anfrage ließ sich dann nie absenden.
-- Fehler aus 22.30-beta1 behoben: Nach einer Fehlermeldung reagierten der Senden-Knopf und die Datumsauswahl nicht mehr, bis die Seite neu geladen wurde.
-
-## 22.30-beta3 – 24.12.2026 (Testversion)
-
-**Preise: Tage mit vorhandenem Preis sind ausgegraut**
-- Bei „Neue Preise“ und beim Bearbeiten eines Preises lassen sich Tage, für die das gewählte Objekt schon einen Preis hat, nicht mehr anklicken (Hinweis „Preis vorhanden“). Der letzte Tag eines Preises bleibt als Startdatum wählbar. Beim Bearbeiten zählt der geöffnete Preis selbst nicht mit.
-- Ist das Datumsfeld leer, öffnet sich die Auswahl beim ersten Tag ohne Preis.
-
-**Überschneidungen von Preisen werden immer erkannt**
-- Umschloss ein neuer, kopierter oder bearbeiteter Preis einen vorhandenen Preis vollständig, wurde das beim Speichern nicht bemerkt, und es gab für dieselben Tage zwei Preise. Jetzt erscheint auch dann die Fehlermeldung.
-
-## 22.30-beta2 – 24.12.2026 (Testversion)
-
-**Preise: belegte Tage sperren die Datumsauswahl nicht mehr**
-- Beim Bearbeiten eines Preises ließen sich Tage nicht anklicken, an denen das Objekt gebucht ist, beim Enddatum auch alle Tage nach der nächsten Buchung. Belegte Tage werden jetzt nur noch beim Bearbeiten einer Buchung gesperrt.
-
-## 22.30-beta1 – 24.12.2026 (Testversion)
+## 22.30 – 25.12.2026
 
 **Neue Datumsauswahl ohne jQuery UI**
 - Die Datumsauswahl im Frontend und im Backend ist jetzt eine eigene, kleine Komponente (`rp_datepicker.js`, `rp_datepicker.css`). Das veraltete jQuery UI ist nicht mehr im Paket; der alte Ordner `media/com_rentalotplus/js/jquery` wird beim Update gelöscht.
 - Belegte Tage, frühestes Datum, Datumsformate, erster Wochentag, Größe und die acht Farben aus der Konfiguration funktionieren wie bisher.
 - Bedienung mit der Tastatur: Pfeil nach unten öffnet die Auswahl, Pfeiltasten wechseln den Tag, Bild auf/ab den Monat (mit Umschalt das Jahr), Eingabe wählt, Esc schließt.
-- Eigenes CSS für die alte Datumsauswahl (`.ui-datepicker`, `#ui-datepicker-div`) wirkt nicht mehr. Farben lassen sich über CSS-Variablen anpassen, ein Beispiel steht am Anfang von `rp_datepicker.css`.
+- Achtung: Eigenes CSS für die alte Datumsauswahl (`.ui-datepicker`, `#ui-datepicker-div`) wirkt nicht mehr. Farben lassen sich über CSS-Variablen anpassen, ein Beispiel steht im Handbuch.
 - `rp_front.js` wird nach einem Update nicht mehr aus dem Browser-Cache geladen.
+
+**Preise**
+- Tage, für die das Objekt schon einen Preis hat, sind in der Datumsauswahl ausgegraut (Hinweis „Preis vorhanden“). Ist das Datumsfeld leer, öffnet sie sich beim ersten Tag ohne Preis.
+- Gebuchte Tage sperren die Datumsauswahl beim Bearbeiten eines Preises nicht mehr.
+- Umschloss ein neuer, kopierter oder bearbeiteter Preis einen vorhandenen vollständig, wurde das nicht bemerkt, und es gab für dieselben Tage zwei Preise. Jetzt erscheint auch dann die Fehlermeldung.
+
+**Anfrageformular**
+- Bei einem Fehler steht oben im Formular, welche Felder betroffen sind und warum. Die Seite springt zu dieser Meldung. Wer schnell korrigiert und erneut sendet, wird nicht mehr vom Spam-Schutz abgelehnt.
+- Nach dem Absenden springt die Seite zur Bestätigung. Sie ist auffälliger gestaltet.
+- Neue Standardvorlage für den Anfragebestätigungstext mit Name, Objekt und Reisedaten, auf Deutsch oder Englisch. Sie gilt für Neuinstallationen, vorhandene Vorlagen bleiben unverändert. Ist die Vorlage leer, sieht der Gast diesen Standardtext, und die Anfrage-Mail an den Vermieter enthält einen Hinweis.
+- Kann die Mail an den Vermieter nicht gesendet werden, sieht der Gast trotzdem die Bestätigung, denn die Anfrage ist gespeichert. Im Backend erscheint eine Warnung, bis die Liste der Anfragen geöffnet wird.
+- Die Angaben des Gastes werden als Formulardaten (POST) statt in der Adresse (GET) gesendet. Name, E-Mail und Nachricht stehen damit nicht mehr im Protokoll des Webservers.
+
+**Buchungsdokumente sind besser geschützt**
+- Der Dokumentenordner wird gegen direkte Aufrufe gesperrt (`.htaccess`), wenn er nur Buchungsdokumente enthält. Sonst erscheint eine Warnung. Neuinstallationen bekommen einen Ordner mit zufälligem Namen.
+- Der Link zu „Meine Buchung“ wird für neue Buchungen mit einem sicheren Zufallsgenerator erzeugt. Vorhandene Links funktionieren weiter.
+
+**CSS-Dateien und Text-Vorlagen**
+- Reihenfolge auf der Website: `rp_datepicker.css`, `rentalotplus_base.css`, aktive CSS-Datei. Das eigene CSS hat damit immer Vorrang.
+- Die mitgelieferten CSS-Dateien, die Rentalot Plus braucht, sind gegen Löschen und Überschreiben geschützt, jetzt auch `rp_datepicker.css` und `rentalotplus_dark.css`. Der Löschen-Knopf bleibt grau, solange eine davon ausgewählt ist, ebenso bei System-Vorlagen.
+
+**Weitere Fehler behoben**
+- Wer im Backend eine Buchung öffnet, die es nicht mehr gibt, landet mit einer Meldung in der Buchungsliste statt auf einer Fehlerseite. Das gilt auch für die Seiten „E-Mail“ und „Dokumente“ der Buchung.
+- Beim Öffnen einer CSS-Datei meldete der Joomla-Editor einen JavaScript-Fehler.
+
+**Altlasten entfernt**
+- `test.css`, `kopieren_rentalotplus_base.css` und `OLD_com_rentalotplus.css` sind nicht mehr im Paket. Das Update löscht sie auch auf der Website, außer eine davon ist aktiv oder wurde geändert.
+- 45 nicht mehr verwendete Bilder und die alte Icon-Schrift `rp-icons` sind nicht mehr im Paket. Auf vorhandenen Websites bleiben sie liegen, weil eigene CSS-Dateien, Vorlagen oder Objekt-Eigenschaften sie noch verwenden könnten.
+
+**Dokumentation**
+- Handbuch und User Guide erklären die Reihenfolge der CSS-Dateien, das Anlegen einer eigenen CSS-Datei und den Schutz der mitgelieferten Dateien. Ergänzt oder berichtigt: Preise anlegen, Anfragebestätigung, Dokumente und Arten von Text-Vorlagen.
+
+## 22.29.1 – 25.12.2026
+
+**Anfrageformular: Anfragen werden wieder angenommen**
+- Seit Version 22.03 lehnte der Spam-Schutz jede Anfrage mit „Die Anfrage konnte nicht gesendet werden“ ab, weil er den Zeitstempel des Formulars nicht fand.
+- War die Captcha-Einstellung in der Datenbank leer statt „Keine“, wurde ein Captcha geprüft, das gar nicht angezeigt wird.
 
 ## 22.29 – 23.12.2026
 
