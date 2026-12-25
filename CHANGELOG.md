@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta12 – 25.12.2026 (Testversion)
+
+**Altlasten entfernt**
+- `OLD_com_rentalotplus.css` (CSS der Version 14.05) ist nicht mehr im Paket. Das Update löscht die unveränderte Datei auch auf der Website.
+- 45 Bilder in `media/images` und die alte Icon-Schrift `rp-icons`, die Rentalot Plus nicht mehr verwendet, sind nicht mehr im Paket. Auf vorhandenen Websites bleiben sie liegen, weil eigene CSS-Dateien, Vorlagen oder Objekt-Eigenschaften sie noch verwenden könnten.
+
 ## 22.30-beta11 – 25.12.2026 (Testversion)
 
 - Die Dateien `test.css` und `kopieren_rentalotplus_base.css` waren versehentlich im Paket und sind entfernt. Das Update löscht sie auch auf der Website. Ist eine davon die aktive CSS-Datei oder wurde sie geändert, bleibt sie erhalten.

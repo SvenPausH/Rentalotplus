@@ -650,14 +650,15 @@ function create_payage_tables()
 }
 
 //-------------------------------------------------------------------------------
-// Delete two CSS files that were in the package by mistake until 22.30-beta10.
+// Delete CSS files that were in the package by mistake until 22.30-beta11.
 // A file that is active or that somebody has changed is kept.
 //
 private function delete_old_css_files()
 {
 	$old_files = array(
 		'test.css' => array('941bf1d7108bc35a0596fce3e301de85', 'ae5bb7162852182e3c26d0d050690479', '41f5d70bbc1e56a7147230c0c8479a4d'),
-		'kopieren_rentalotplus_base.css' => array('6365c895b375fc6cf2ab7c1bbec1b6ce'));
+		'kopieren_rentalotplus_base.css' => array('6365c895b375fc6cf2ab7c1bbec1b6ce'),
+		'OLD_com_rentalotplus.css' => array('fd2c4a224b6f08811128a0184d387be3'));
 	$active_css_file = $this->ladb_loadResult("SELECT `value` FROM `#__rentalot_plus_config` WHERE `name` = 'active_css_file'");
 	foreach ($old_files as $file_name => $hashes)
 		{
