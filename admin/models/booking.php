@@ -42,7 +42,7 @@ function initData()
 	$this->_data->state = 0;
 	$this->_data->status_details = '';
 	$this->_data->source = LARP_BOOKING_SOURCE_ADMIN;
-	$this->_data->lid = md5(uniqid(rand(),true));	// long id - a unique id
+	$this->_data->lid = bin2hex(random_bytes(16));	// long id - a unique id that cannot be guessed
 	$this->_data->salutation = '';
 	$this->_data->forenames = '';
 	$this->_data->surname = '';

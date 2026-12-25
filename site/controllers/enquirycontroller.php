@@ -147,7 +147,7 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
 // store the enquiry in the enquiry table
 
 	$enq_model->_data->id = 0;                  // create a new record
-	$enq_model->store();
+	$stored = $enq_model->store();
 	
 // build a dummy booking record for the email merge
 // We need the unit name
@@ -179,6 +179,17 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
 	$email_subject = LARP_email::email_merge($booking_model->_data, $template->subject, $date_format);
 	$email_body = LARP_email::email_merge($booking_model->_data, $template->value, $date_format);
 
+// get the confirmation text for the guest. If the template is empty, use our standard text and tell the admin
+
+	$confirm_template = $config_model->getData('TEMPLATE_ENQ_ACKNOWLEDGE_TEXT');
+	if (self::is_empty_html($confirm_template))
+		{
+		$confirm_template = LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_CONFIRM_DEFAULT');
+		$warning = sprintf(LARP_Util::text_or_english('COM_RENTALOTPLUS_TEMPLATE_EMPTY'), Text::_('COM_RENTALOTPLUS_TEMPLATE_ENQ_ACKNOWLEDGE_TEXT'),
+			Text::_('COM_RENTALOTPLUS_CONFIGURATION').' &gt; '.Text::_('COM_RENTALOTPLUS_CONFIG_TEMPLATE_NAME'));
+		$email_body = '<p style="padding:10px; border:2px solid #c62828; color:#c62828"><strong>'.$warning.'</strong></p>'.$email_body;
+		}
+
 // setup the email to the admin user
 
 	$email_info = array();
@@ -202,8 +213,12 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
         LARP_trace::trace("Email sending failed: ".$message);
 		$log_detail = '<h4 class="lad_error_msg">'.$message.'</h4>'.$email_body;
 		$log_model->create_new(LARP_LOG_EMAIL_FAIL, $log_title, $log_detail);
-		echo '<div class="rp_page">'.$message.'</div>';
-		return;
+		if (!$stored)							// the enquiry is lost, so the guest must know
+			{
+			echo '<div class="rp_page">'.$message.'</div>';
+			return;
+			}
+		self::remember_failed_email($message);	// the enquiry is in the list on the back end: show a warning there
 		}
 		
 // Send the email to the client, if required
@@ -235,18 +250,37 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
 	        LARP_trace::trace("Email sending failed: ".$message);
 			$log_detail = '<h4 class="lad_error_msg">'.$message.'</h4>'.$email_body;
             $log_model->create_new(LARP_LOG_EMAIL_FAIL, $log_title, $log_detail);
-			echo '<div class="rp_page">'.$message.'</div>';
-			return;
 			}
-		$args = array('com_rentalot.enquiry', $booking_model, $email_info_client, $isSentOk);
-		Factory::getApplication()->triggerEvent('onRentalotSubmitEnquiry', $args);
+		if ($isSentOk)
+			{
+			$args = array('com_rentalot.enquiry', $booking_model, $email_info_client, $isSentOk);
+			Factory::getApplication()->triggerEvent('onRentalotSubmitEnquiry', $args);
+			}
 		}
 
-// If the emails were sent successfully, show the confirmation view
+// We have the enquiry, so show the confirmation view
 	
-	$template = $config_model->getData('TEMPLATE_ENQ_ACKNOWLEDGE_TEXT');
-	$message = LARP_email::email_merge($booking_model->_data, $template, $date_format);
+	$message = LARP_email::email_merge($booking_model->_data, $confirm_template, $date_format);
 	echo '<div class="rp_page">'.$message.'</div>';
+}
+
+//-------------------------------------------------------------------------------
+// Is there anything to see in this html? An editor can leave things like <p>&nbsp;</p> in an empty text
+//
+static function is_empty_html($html)
+{
+	$text = html_entity_decode(strip_tags((string) $html, '<img>'), ENT_QUOTES, 'UTF-8');
+	return trim(str_replace("\u{00A0}", ' ', $text)) === '';
+}
+
+//-------------------------------------------------------------------------------
+// The admin did not get the email about an enquiry. Count it for the warning on the back end, see LARP_admin::addSubMenu()
+//
+static function remember_failed_email($reason)
+{
+	$failed = json_decode((string) LARP_Util::get_config_value('last_enq_email_fail'), true);
+	$count = (int) ($failed['count'] ?? 0) + 1;
+	LARP_Util::set_config_value('last_enq_email_fail', json_encode(array('count' => $count, 'time' => time(), 'reason' => strip_tags($reason))));
 }
 
 //-------------------------------------------------------------------------------

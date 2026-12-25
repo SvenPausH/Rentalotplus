@@ -450,9 +450,14 @@ static function load_assets()
 	else
 		$load_assets_count = true;
 
-// from version 19.00 we always load the base CSS first
+// the look of the enquiry confirmation: loaded before everything else so that the other CSS files can change it
 
 	$document = Factory::getDocument();
+	if (Factory::getApplication()->input->get('view', '', 'cmd') == 'enquiry')
+		$document->addStyleSheet(LARP_SITE_ASSETS_URL.'css/rp_confirm.css?'.@filemtime(LARP_SITE_ASSETS_PATH.'css/rp_confirm.css'));
+
+// from version 19.00 we always load the base CSS first
+
 	$css_filetime = @filemtime(LARP_SITE_ASSETS_PATH.'css/rentalotplus_base.css');
 	if (!$css_filetime)
 		$css_filetime = rand();

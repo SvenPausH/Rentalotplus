@@ -110,7 +110,10 @@ function display($tpl = null)
             $description = $row->subject;
 		$link = LARP_COMPONENT_LINK.'&task=edit&controller=template&cid[]='.$row->id;
 		$checked = HTMLHelper::_('grid.id', $i, $row->id);
-		echo "<tr>";
+		if ($template_details['fixed_name'])
+			echo '<tr class="rpj-no-delete">';			// system templates cannot be deleted
+		else
+			echo '<tr>';
 		echo '<td style="text-align:center">'.$checked.'</td>';
 		echo '<td style="text-align:center">'.$template_details['image'].'</td>';
 		echo '<td>'.$template_details['type_name'].'</td>';

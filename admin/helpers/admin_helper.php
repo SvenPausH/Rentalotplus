@@ -146,6 +146,7 @@ static function isDanalockAvailable()
 //
 static function addSubMenu($submenu = '')
 {
+	self::warnFailedEmails($submenu);
 	$component_params = ComponentHelper::getParams(LARP_COMPONENT);
 	$params = $component_params->toObject();	
 	if (!empty($params->hide_submenu))
@@ -168,6 +169,25 @@ static function addSubMenu($submenu = '')
 		Sidebar::addEntry($danalock_label, 'index.php?option=com_rentalotplus_danalock', $submenu == 'danalock');
 		}
 	Sidebar::addEntry(Text::_('COM_RENTALOTPLUS_ABOUT'), 'index.php?option='.LARP_COMPONENT.'&controller=about', $submenu == 'about');
+}
+
+// -------------------------------------------------------------------------------
+// Warn if enquiries arrived without an email to the admin
+// - on all our pages, until the list of enquiries has been opened
+//
+static function warnFailedEmails($submenu)
+{
+	$value = LARP_Util::get_config_value('last_enq_email_fail');
+	$failed = json_decode((string) $value, true);
+	if (empty($failed['count']))
+		return;
+	$message = sprintf(LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_WITHOUT_EMAIL'), (int) $failed['count'],
+		date('d.m.Y H:i', (int) $failed['time']), htmlspecialchars($failed['reason']));
+	if ($submenu == 'enquiry')
+		LARP_Util::set_config_value('last_enq_email_fail', '');
+	else
+		$message .= ' <a href="index.php?option='.LARP_COMPONENT.'&amp;controller=enquiry">'.Text::_('COM_RENTALOTPLUS_ENQUIRIES').'</a>';
+	Factory::getApplication()->enqueueMessage($message, 'error');
 }
 
 // -------------------------------------------------------------------------------

@@ -359,6 +359,8 @@ static function verify_captcha($url, $key, $response)
 // 	- only called from the front end, therefore can only be an insert
 // Returns TRUE on success, FALSE on failure
 //
+// Returns TRUE on success, FALSE on failure
+//
 function store()
 {
 	$context = LARP_Util::get_context();
@@ -369,7 +371,11 @@ function store()
 	$query = $this->ladb_makeQuery($this->_data, '#__rentalot_plus_enquiries');
 	$result = $this->ladb_execute($query);	
 	if ($result === false)
+		{
         LARP_trace::trace("Failed to store enquiry: ".$this->ladb_error_text);
+		return false;
+		}
+	return true;
 }
 
 // -------------------------------------------------------------------------------

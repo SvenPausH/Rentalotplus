@@ -13,6 +13,8 @@ defined('_JEXEC') or die('Restricted Access');
 
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 
 define("CONFIG_CATEGORY_GENERAL",         1);
@@ -430,7 +432,16 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	$sb_document_dir = $this->getConfig('sb_document_dir');
 	$sb_document_dir = str_replace('%SITE_ROOT%', JPATH_ROOT, $sb_document_dir);
 	if (!empty($sb_document_dir) && !is_dir($sb_document_dir))
-	@mkdir($sb_document_dir);
+		@mkdir($sb_document_dir);
+
+// .. and block direct access to it from the web
+
+	if (!empty($sb_document_dir))
+		{
+		require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/document_helper.php';
+		if (!LARP_doc::protect_directory($sb_document_dir))
+			$this->app->enqueueMessage($this->get_text('COM_RENTALOTPLUS_DOC_DIR_UNPROTECTED').' ('.$sb_document_dir.')', 'warning');
+		}
 
 // Fix the bookings table if any currencies are blank (7.04)
 
@@ -1329,6 +1340,24 @@ function map_avail_options()
 }
 
 //-------------------------------------------------------------------------------
+// Get a text from our language files in the default language of the site, or in English
+//
+function get_text($key)
+{
+	$site_language = ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+	foreach (array($site_language, 'en-GB') as $tag)
+		{
+		$file = JPATH_ADMINISTRATOR.'/components/com_rentalotplus/language/'.$tag.'/'.$tag.'.com_rentalotplus.ini';
+		if (!file_exists($file))
+			continue;
+		$strings = LanguageHelper::parseIniFile($file);
+		if (!empty($strings[$key]))
+			return $strings[$key];
+		}
+	return $key;
+}
+
+//-------------------------------------------------------------------------------
 // The full list of config items
 // ALL SYSTEM DEFINED CONFIG ITEMS MUST CONTAIN AN UNDERSCORE
 // USER DEFINED TEMPLATE NAMES CANNOT CONTAIN UNDERSCORES
@@ -1368,6 +1397,7 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'button_class',  'value' => 'rp_button'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'last_hourly_check',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'last_daily_check',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'last_enq_email_fail',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'admin_date_format_input',  'value' => '10'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'openexchangerates_app_id',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'active_css_file',  'value' => 'rentalotplus_base.css'),
@@ -1474,7 +1504,7 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'sb_force_end',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'account_group',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'sb_show_price_detail',  'value' => '1'),
-		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'sb_document_dir',  'value' => '%SITE_ROOT%/documents'),
+		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'sb_document_dir',  'value' => '%SITE_ROOT%/documents_'.bin2hex(random_bytes(8))),		// a name that cannot be guessed
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'sb_allow_myb_cancelled',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'sb_button_layout',  'value' => '4'),
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'accommodation_tax_rate',  'value' => ''),
@@ -1531,7 +1561,7 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_MERGE, 'name' => 'TEMPLATE_PAYMENT_COMPLETE', 'value' => '<h3>Payment Complete</h3><p>Hello %T_NAME%,</p><p>Your booking is fully paid.</p><p>See you at %T_UNIT_NAME% on %T_START_DATE%.</p>'),
 		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_MERGE, 'name' => 'TEMPLATE_BOOKING_COMPLETE', 'value' => '<h3>Thank You</h3><p>Hello %T_NAME%,</p><p>We hope you enjoyed your stay at %T_UNIT_NAME% and look forward to seeing you again in the future.</p>'),
 		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_MERGE, 'name' => 'TEMPLATE_BOOKING_INACTIVE', 'value' => '<h3>Booking Inactive</h3><p>Hello %T_NAME%,</p><p>Your booking at %T_UNIT_NAME% is currently on hold. Please contact us for further information.</p>'),
-		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_MERGE, 'name' => 'TEMPLATE_ENQ_ACKNOWLEDGE_TEXT', 'value' => '<h3>Thank you for your enquiry</h3><p>Your email has been sent.</p>'),
+		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_MERGE, 'name' => 'TEMPLATE_ENQ_ACKNOWLEDGE_TEXT', 'value' => $this->get_text('COM_RENTALOTPLUS_ENQ_CONFIRM_DEFAULT')),
 		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_NO_MERGE, 'name' => 'TEMPLATE_SB_THANKS_DOUBLE_BOOKING_TEXT', 'value' => 'Unfortunately those dates have just been booked by another customer. Your booking has not been made.'),
 		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_NO_MERGE, 'name' => 'TEMPLATE_SB_PAID_DOUBLE_BOOKING_TEXT', 'value' => 'There is a problem with your booking. Please contact us immediately.'),
 		array('category' => CONFIG_CATEGORY_TEMPLATE_TEXT_NO_MERGE, 'name' => 'TEMPLATE_SB_PAYMENT_FAILED_TEXT', 'value' => 'There was an error confirming your booking. Please contact us to confirm that we have your booking in our system.'),

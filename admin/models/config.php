@@ -516,6 +516,12 @@ function check_config_book()
                 
         if (!is_writeable($sb_document_dir))
             $this->errors[] = Text::_('COM_RENTALOTPLUS_FOLDER_NOT_WRITEABLE').': '.$sb_document_dir;
+        else
+            {
+            require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/document_helper.php';
+            if (!LARP_doc::protect_directory($sb_document_dir))
+                $this->warnings[] = LARP_Util::text_or_english('COM_RENTALOTPLUS_DOC_DIR_UNPROTECTED');
+            }
 
 		$this->_data->sb_document_dir = str_replace(JPATH_ROOT, '%SITE_ROOT%', $sb_document_dir); // replace JPATH_ROOT with '%SITE_ROOT%'
         }

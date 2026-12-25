@@ -68,6 +68,37 @@ static function get_documents($sb_document_dir, $booking_id, $unit_id)
 }
 
 //-------------------------------------------------------------------------------
+// Block direct access to the document directory from the web. We always serve the documents ourselves.
+// - only if the directory is part of the website and only contains booking documents. If it contains anything
+//   else, e.g. the images directory or the whole site, blocking it would break other things
+// Returns false if the directory could be reached from the web and we could not block it
+//
+static function protect_directory($sb_document_dir)
+{
+    $dir = realpath($sb_document_dir);
+    $root = realpath(JPATH_ROOT);
+    if (($dir === false) || ($root === false))
+        return true;                                                // nothing there to protect
+    if (($dir != $root) && (strpos($dir.DIRECTORY_SEPARATOR, $root.DIRECTORY_SEPARATOR) !== 0))
+        return true;                                                // not part of the website
+    if (file_exists($dir.'/.htaccess') && ($dir != $root))
+        return true;                                                // already done, or the user has his own rules
+    foreach (scandir($dir) as $file)
+        {
+        if (in_array($file, array('.', '..', 'index.html')))
+            continue;
+        if (is_dir($dir.'/'.$file) || !preg_match('/^(_|[BU]\d+_)/', $file))
+            return false;
+        }
+    if (!file_exists($dir.'/index.html'))
+        @file_put_contents($dir.'/index.html', '<!DOCTYPE html><title></title>');
+    $rules = "# Rentalot Plus: booking documents must not be opened directly\n"
+        ."<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
+        ."<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n";
+    return (@file_put_contents($dir.'/.htaccess', $rules) !== false);
+}
+
+//-------------------------------------------------------------------------------
 // Validate a filename
 //
 static function validate_filename($filename, $booking_id)

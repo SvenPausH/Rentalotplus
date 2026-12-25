@@ -1308,6 +1308,34 @@ static function get_config_value($name)
 }
 
 // ---------------------------------------------------------------------------
+// Update a single existing config value
+//
+static function set_config_value($name, $value)
+{
+	$db	= Factory::getDBO();
+	try {
+		$db->setQuery("UPDATE `#__rentalot_plus_config` SET `value` = ".$db->Quote($value)." WHERE `name` = ".$db->Quote($name));
+		$db->execute();
+		}
+	catch (\Exception $e)
+		{
+		LARP_trace::trace("set_config_value($name) failed: ".$e->getMessage());
+		}
+}
+
+// ---------------------------------------------------------------------------
+// Get a text in the current language, or in English if the language file doesn't have it
+//
+static function text_or_english($key)
+{
+	$text = Text::_($key);
+	if ($text != $key)
+		return $text;
+	$strings = LanguageHelper::parseIniFile(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/language/en-GB/en-GB.com_rentalotplus.ini');
+	return $strings[$key] ?? $key;
+}
+
+// ---------------------------------------------------------------------------
 // Get the view path for a published menu item
 //
 static function get_view_path($view, $site_language)

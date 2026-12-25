@@ -2,6 +2,20 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta7 – 25.12.2026 (Testversion)
+
+**Anfragen: der Gast bekommt immer eine klare Bestätigung**
+- Neue Standardvorlage für den Anfragebestätigungstext mit Name, Objekt und Reisedaten, auf Deutsch oder Englisch. Sie gilt für Neuinstallationen, vorhandene Vorlagen bleiben unverändert. Das Aussehen steht in `rp_confirm.css`.
+- Ist die Vorlage leer, sieht der Gast diesen Standardtext statt einer leeren Seite, und in der Anfrage-Mail an den Vermieter steht ein Hinweis.
+- Kann die Mail an den Vermieter nicht gesendet werden (zum Beispiel bei einer Störung des Mailversands), sieht der Gast trotzdem die Bestätigung, denn die Anfrage ist gespeichert. Im Backend erscheint eine Warnung, bis die Liste der Anfragen geöffnet wird.
+
+**Buchungsdokumente sind besser geschützt**
+- Der Dokumentenordner wird gegen direkte Aufrufe gesperrt (`.htaccess`), wenn er nur Buchungsdokumente enthält. Neuinstallationen bekommen einen Ordner mit zufälligem Namen.
+- Der Link zu „Meine Buchung“ wird für neue Buchungen mit einem sicheren Zufallsgenerator erzeugt. Vorhandene Links funktionieren weiter.
+
+**Textvorlagen**
+- Der Löschen-Knopf bleibt grau, solange eine Systemvorlage ausgewählt ist.
+
 ## 22.30-beta6 – 25.12.2026 (Testversion)
 
 **Anfrageformular: Bestätigung ist sofort im Bild**

@@ -228,7 +228,7 @@ function save() // or apply
 	$config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL.','.CONFIG_CATEGORY_SELFBOOK);		
 	$this->booking_model->getPostData($config_data);					// get the post data except for extras details
 	if ($this->booking_model->_data->lid == '')						    // if it's an old booking with no long id ...
-		$this->booking_model->_data->lid = md5(uniqid(rand(),true));    // make a lid for it
+		$this->booking_model->_data->lid = bin2hex(random_bytes(16));    // make a lid for it
 	$booked_extras = array();
  	$this->booking_model->getExtraPostData($booked_extras);
  	
