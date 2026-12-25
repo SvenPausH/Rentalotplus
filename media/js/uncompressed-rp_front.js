@@ -452,18 +452,21 @@ function rp_enquiry_form(event)
             else
                 {                                                            // validation error
                 jQuery('#rp_enquiry_form_div').html(responseText);           // ... replace the form
+                delete window.rp_enquiry_sent;                      // .. allow another send
                 jQuery('.rpj_btn_enquiry_send').on('click', rp_enquiry_form);  // ... and re-initialise everything
                 jQuery('.rpj_button_toggler').on('click', rp_toggle_button);  
                 jQuery('.rpj_window_open').on('click', rp_window_open);  
                 jQuery('.rpj_reload_captcha').on('click', rp_reload_captcha);  
                 jQuery('.rpj_selectors select').on('change', rp_selector);
                 jQuery('.rpj_terms_toggler').on('click', rp_toggle_terms);      
-                rp_init_date_picker();
+                jQuery('.rpj_date_from').each(rp_init_date_picker);
+                var error_box = document.querySelector('#rp_enquiry_form_div .rp_error_top');
+                if (error_box)
+                    error_box.scrollIntoView({block: 'center'});    // the guest is at the bottom of the form and would not see it
                 if (document.getElementById('g-recaptcha'))         // if we are using recaptcha
                     grecaptcha.render('g-recaptcha');               // .. re-draw it
                 if (document.getElementById('h-captcha'))           // if we are using hCaptcha
                     hcaptcha.render('h-captcha');                   // .. re-draw it
-                delete window.rp_enquiry_sent;                      // .. and allow another send
                 }
             },
         error: function(xhr, status, error) 

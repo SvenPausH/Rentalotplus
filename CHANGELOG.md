@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta4 – 25.12.2026 (Testversion)
+
+**Anfrageformular: Fehler sind für den Gast erkennbar**
+- Bei einem Fehler steht jetzt oben im Formular, welche Felder betroffen sind und warum. Die Seite springt automatisch zu dieser Meldung.
+- War die Captcha-Einstellung in der Datenbank leer statt „Keine“, wurde ein Captcha geprüft, das gar nicht angezeigt wird. Die Anfrage ließ sich dann nie absenden.
+- Fehler aus 22.30-beta1 behoben: Nach einer Fehlermeldung reagierten der Senden-Knopf und die Datumsauswahl nicht mehr, bis die Seite neu geladen wurde.
+
 ## 22.30-beta3 – 24.12.2026 (Testversion)
 
 **Preise: Tage mit vorhandenem Preis sind ausgegraut**

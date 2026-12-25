@@ -97,7 +97,7 @@ function draw_form()
 		}
 
 	if (!empty($this->errormessages['top']))
-		$html .= '<div class="rp_error_top"><div class="rp_error_large">'.$this->errormessages['top'].'</div></div>';
+		$html .= '<div class="rp_error_top" role="alert"><div class="rp_error_large">'.$this->errormessages['top'].$this->draw_error_list().'</div></div>';
 
 	$html .= '<div class="rp_after_selectors"></div>';
 		
@@ -314,6 +314,36 @@ function DrawUnitDescription()
 	return LARP_view::draw_UnitDescription($unit_data, $attributes, $this->config_data);
 }
 	
+//---------------------------------------------------------------------------------------------------------
+// List all the field errors below the 'top' message, so that the guest always sees what is wrong,
+// even if a message next to a field is off the screen or the field is not on the form
+//
+function draw_error_list()
+{
+	$labels = array(
+		'salutation'          => Text::_('COM_RENTALOTPLUS_TITLE'),
+		'forenames'           => Text::_('COM_RENTALOTPLUS_FORENAME'),
+		'surname'             => Text::_('COM_RENTALOTPLUS_SURNAME'),
+		'email'               => Text::_('JGLOBAL_EMAIL'),
+		'leadsource'          => Text::_('COM_RENTALOTPLUS_LEADSOURCE_PROMPT'),
+		'udl1'                => $this->config_data->udf_list_prompt,
+		'comments'            => $this->config_data->enq_area_prompt,
+		'secure_captcha_code' => 'Captcha',
+		'recaptcha'           => 'Captcha',
+		'hcaptcha'            => 'Captcha');
+	for ($i = 1; $i <= 5; $i++)
+		$labels['udf'.$i] = $this->config_data->{'udf_prompt'.$i};
+
+	$html = '';
+	foreach ($this->errormessages as $field_name => $message)
+		if (($field_name != 'top') && ($message != ''))
+			{
+			$label = rtrim($labels[$field_name] ?? $field_name, ' :');
+			$html .= '<li>'.$label.': '.$message.'</li>';
+			}
+	return ($html == '') ? '' : '<ul class="rp_error_list">'.$html.'</ul>';
+}
+
 //---------------------------------------------------------------------------------------------------------
 // Get and format an error message
 //
