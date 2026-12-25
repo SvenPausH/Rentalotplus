@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta6 – 25.12.2026 (Testversion)
+
+**Anfrageformular: Bestätigung ist sofort im Bild**
+- Nach dem Absenden springt die Seite zum Bestätigungstext statt ganz nach oben. Bei einem hohen Seitenkopf, vor allem am Handy, war er sonst nicht zu sehen.
+
 ## 22.30-beta5 – 25.12.2026 (Testversion)
 
 **Anfrageformular: Anfragen werden wieder angenommen**

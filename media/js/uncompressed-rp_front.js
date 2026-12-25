@@ -446,7 +446,7 @@ function rp_enquiry_form(event)
             if ( (responseText.indexOf('div class="rp_page"') != -1) && (jQuery('.rp_page').length) )
                 {
                 jQuery('.rp_page').html(responseText);              // the response wants to replace the whole page
-                scroll(0,0);                                        // go to the top of the page
+                document.querySelector('.rp_page').scrollIntoView({block: 'center'});   // not the top of the page: a high page header could hide the message
                 }
             else
                 {                                                            // validation error
