@@ -248,6 +248,10 @@ The **Email** button opens a message to the guest, filled in from a text templat
 
 The storage location is the **Document Folder** under Configuration → Booking Options. If it is part of the website, Rentalot Plus blocks direct access to it with an `.htaccess` file. This only works if the folder contains nothing but booking documents; otherwise a warning appears. Without a folder there are no documents.
 
+**Checking the protection:** open the file `index.html` in the document folder in a browser, for example `https://www.example.com/documents/index.html`. “403” or “Forbidden” means the folder is blocked. A blank white page means it is not blocked. “404” means the path is wrong or the protection has not been created yet; in that case, save the booking options once.
+
+**nginx web server:** nginx ignores `.htaccess` files, and Rentalot Plus cannot detect this. There, the document folder belongs in a directory outside the website that PHP is allowed to access. The booking options then contain the full path, for example `/var/www/rentalot-documents`. Move existing documents to the new folder by hand. The `.htaccess` file in the Joomla root directory needs no changes for the documents.
+
 ### More list functions
 
 - Filter by status, unit, period and search term.

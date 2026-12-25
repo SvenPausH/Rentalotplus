@@ -248,6 +248,10 @@ Gäste aus dem Ausland sollten ihre Nummer mit „+“ und Ländervorwahl eingeb
 
 Der Speicherort ist der **Dokumentenordner** unter Konfiguration → Buchungsoptionen. Liegt er auf der Website, sperrt Rentalot Plus ihn mit einer `.htaccess` gegen direkte Aufrufe. Das geht nur, wenn der Ordner ausschließlich Buchungsdokumente enthält; sonst erscheint eine Warnung. Ist kein Ordner eingetragen, gibt es keine Dokumente.
 
+**Schutz prüfen:** Im Browser die Datei `index.html` im Dokumentenordner aufrufen, zum Beispiel `https://www.example.com/documents/index.html`. Bei „403“ oder „Forbidden“ ist der Ordner gesperrt. Eine leere weiße Seite bedeutet, dass er nicht gesperrt ist. Bei „404“ stimmt der Pfad nicht, oder der Schutz wurde noch nicht angelegt; dann die Buchungsoptionen einmal speichern.
+
+**Webserver nginx:** nginx wertet `.htaccess`-Dateien nicht aus, und Rentalot Plus kann das nicht erkennen. Dort gehört der Dokumentenordner in ein Verzeichnis außerhalb der Website, auf das PHP zugreifen darf. In den Buchungsoptionen steht dann der vollständige Pfad, zum Beispiel `/var/www/rentalot-dokumente`. Vorhandene Dokumente von Hand in den neuen Ordner verschieben. An der `.htaccess` im Joomla-Hauptverzeichnis ist für die Dokumente nichts zu ändern.
+
 ### Weitere Funktionen der Liste
 
 - Filter nach Status, Objekt, Zeitraum und Suchbegriff.
