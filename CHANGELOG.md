@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.29.1 – 25.12.2026
+
+**Anfrageformular: Anfragen werden wieder angenommen**
+- Seit Version 22.03 lehnte der Spam-Schutz jede Anfrage mit „Die Anfrage konnte nicht gesendet werden“ ab, weil er den Zeitstempel des Formulars nicht fand.
+- War die Captcha-Einstellung in der Datenbank leer statt „Keine“, wurde ein Captcha geprüft, das gar nicht angezeigt wird.
+
 ## 22.29 – 23.12.2026
 
 **Preis-Import löscht keine angrenzenden Preise mehr**

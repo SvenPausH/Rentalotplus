@@ -69,7 +69,7 @@ $this->_data->udl1 = $jinput->get('udl1', 0, 'int');
 function check_spam(&$errorMessages)
 {
 	$app = Factory::getApplication();
-	$post = $app->input->post;
+	$post = $app->input;			// not input->post: the form can be sent with GET or POST
 	$blocked = LARP_Util::text('COM_RENTALOTPLUS_ENQUIRY_BLOCKED', 'The enquiry could not be sent. Please reload the page and try again.');
 
 	if ($post->get('rp_hp_website', '', 'string') !== '')
@@ -260,7 +260,7 @@ $effective_unit_data = !empty($unit_data) ? LARP_Util::get_effective_unit_data($
 
 // check traditional captcha
 
-	if ($config_data->enq_captcha != 0)
+	if (!empty($config_data->enq_captcha))		// the same condition as in the view: '' != 0 is true in PHP 8
 		{
 		require_once(JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/secure_captcha.php');
 		if (!Secure_captcha::check($this->_data->_secure_captcha_code))
