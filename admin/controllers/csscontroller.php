@@ -16,6 +16,16 @@ Class RentalotplusControllerCss extends BaseController
 {
 var $app;
 
+// Files that belong to Rentalot Plus: an update replaces them, so they cannot be changed or deleted
+
+const SYSTEM_FILES = array('rentalotplus_base.css', 'rp_datepicker.css');			// always needed, cannot be copied or activated
+const THEME_FILES = array('rentalotplus_blue.css', 'rentalotplus_brown.css', 'rentalotplus_green.css', 'rentalotplus_dark.css');
+
+static function is_protected($file_name)
+{
+	return in_array(strtolower($file_name), array_merge(self::SYSTEM_FILES, self::THEME_FILES));
+}
+
 function __construct()
 {
 	parent::__construct();
@@ -67,7 +77,7 @@ function activate()
 		$this->setRedirect(LARP_COMPONENT_LINK."&controller=css");
 		return;
 		}
-	if (strcasecmp($file_name,'OLD_com_rentalotplus.css') == 0)
+	if (in_array(strtolower($file_name), array('old_com_rentalotplus.css', 'rp_datepicker.css')))
 		{
 		$msg = Text::sprintf('COM_RENTALOTPLUS_CANNOT_ACTIVATE_FILE', $file_name);
 		$this->setRedirect(LARP_COMPONENT_LINK."&controller=css", $msg, 'error');
@@ -98,7 +108,7 @@ function copy()
 		$this->setRedirect(LARP_COMPONENT_LINK."&controller=css");
 		return;
 		}
-	if ($file_name == 'rentalotplus_base.css')
+	if (in_array(strtolower($file_name), self::SYSTEM_FILES))
 		{
 		$msg = Text::_('COM_RENTALOTPLUS_CANNOT_EDIT_OR_COPY_FILE');
 		$this->setRedirect(LARP_COMPONENT_LINK."&controller=css", $msg, 'notice');
@@ -144,6 +154,11 @@ function copy_save()
 		return;
 		}
 
+	if (self::is_protected($new_file_name) || in_array(strtolower($file_name), self::SYSTEM_FILES))
+		{
+		$this->setRedirect(LARP_COMPONENT_LINK."&controller=css", Text::_('COM_RENTALOTPLUS_CANNOT_EDIT_OR_COPY_FILE'), 'error');
+		return;
+		}
 	copy(LARP_SITE_ASSETS_PATH.'/css/'.$file_name, LARP_SITE_ASSETS_PATH.'/css/'.$new_file_name);
 	$this->setRedirect(LARP_COMPONENT_LINK."&controller=css");
 }
@@ -162,6 +177,11 @@ function apply()
     if (pathinfo($file_name, PATHINFO_EXTENSION) != 'css')
 		{
 		$this->setRedirect(LARP_COMPONENT_LINK."&controller=css");
+		return;
+		}
+	if (self::is_protected($file_name))
+		{
+		$this->setRedirect(LARP_COMPONENT_LINK."&controller=css", Text::_('COM_RENTALOTPLUS_CANNOT_EDIT_FILE'), 'error');
 		return;
 		}
 	if (strlen($css_contents) == 0)
@@ -202,7 +222,7 @@ function delete()
 			$this->setRedirect(LARP_COMPONENT_LINK."&controller=css");
 			return;
 			}
-		if (in_array($file_name, array('rentalotplus_base.css','rentalotplus_blue.css','rentalotplus_brown.css','rentalotplus_green.css')))
+		if (self::is_protected($file_name))
             $errors[] = Text::sprintf('COM_RENTALOTPLUS_CANNOT_DELETE_FILE', $file_name).'<br>';
 		else
             {

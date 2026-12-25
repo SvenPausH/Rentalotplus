@@ -450,11 +450,11 @@ static function load_assets()
 	else
 		$load_assets_count = true;
 
-// the look of the enquiry confirmation: loaded before everything else so that the other CSS files can change it
+// the date picker CSS is not in the base CSS because the back end needs it too
+// load it before everything else, so that the active CSS file can change it (load_date_picker() doesn't add it again)
 
 	$document = Factory::getDocument();
-	if (Factory::getApplication()->input->get('view', '', 'cmd') == 'enquiry')
-		$document->addStyleSheet(LARP_SITE_ASSETS_URL.'css/rp_confirm.css?'.@filemtime(LARP_SITE_ASSETS_PATH.'css/rp_confirm.css'));
+	$document->addStyleSheet(LARP_SITE_ASSETS_URL.'css/rp_datepicker.css?'.@filemtime(LARP_SITE_ASSETS_PATH.'css/rp_datepicker.css'));
 
 // from version 19.00 we always load the base CSS first
 

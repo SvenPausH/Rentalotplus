@@ -104,10 +104,15 @@ function display($tpl = null)
         $date = date('Y-m-d',$row['datetime']);
         if ($row['active'])
             $active = '<span class="icon-featured" style="color:orange"></span>';
+        elseif ($row['filename'] == 'rp_datepicker.css')
+            $active = '';								// always loaded, cannot be activated
         else
 			$active = '<button type="button" class="lad-nobutton hasTooltip ladj-list-task" data-id="cb'.$i.'" data-task="activate" 
 				title="'.Text::_('COM_RENTALOTPLUS_ACTIVATE').'"><span class="icon-unfeatured" style="color:lightgray"></span></button>';        
-		echo "<tr>";
+		if (RentalotplusControllerCss::is_protected($row['filename']))
+			echo '<tr class="rpj-no-delete">';			// belongs to Rentalot Plus, cannot be deleted
+		else
+			echo '<tr>';
 		echo '<td style="text-align:center">'.$checked.'</td>';
 		echo '<td style="text-align:center">'.$active.'</td>';
 		echo '<td class="lad-break-word">'.$filename.'</td>';
@@ -129,6 +134,7 @@ function edit()
 	switch ($this->file_name)
 		{
 		case 'rentalotplus_base.css':
+		case 'rp_datepicker.css':
 		   	$app = Factory::getApplication();
 			$app->enqueueMessage(Text::_('COM_RENTALOTPLUS_CANNOT_EDIT_OR_COPY_FILE'), 'notice');
 			break;

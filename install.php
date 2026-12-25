@@ -214,6 +214,7 @@ public function postflight($type, $parent)
 	self::recurse_delete(JPATH_SITE.'/administrator/components/com_rentalotplus/joomfish');
 	self::recurse_delete(JPATH_SITE.'/administrator/components/com_rentalotplus/falang');
 	self::recurse_delete(JPATH_SITE.'/media/com_rentalotplus/js/mtcal');	// the old MooTools date pickers
+	@unlink(JPATH_SITE.'/media/com_rentalotplus/css/rp_confirm.css');		// only in 22.30-beta7, now in rentalotplus_base.css
 	self::recurse_delete(JPATH_SITE.'/media/com_rentalotplus/js/jquery');	// jQuery UI, replaced by js/rp_datepicker.js
 	self::recurse_delete(JPATH_SITE."/administrator/components/com_rentalotplus/forms");
 	self::recurse_delete(JPATH_SITE."/components/com_rentalotplus/assets");

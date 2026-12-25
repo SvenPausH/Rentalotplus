@@ -108,6 +108,8 @@ Each price applies to one unit and one period, usually a night or a week. The re
 
 **New** opens a wizard: unit, start date, a pattern of up to seven sections and an end date (“Repeat until”). Each section has a number of nights, a price, optionally the tariff prices, and a comment. The pattern is repeated until the end date. **Preview** shows the result before saving.
 
+Days for which the unit already has a price are greyed out in the date picker. If the start date is empty, it opens at the first day without a price.
+
 Example: section 1 with 1 night at €145 and the comment “Low season”, repeated from 15.03. to 30.06., creates a price for every night in that period.
 
 ### Price fields
@@ -185,6 +187,8 @@ An enquiry is a non-binding message from a guest sent through the enquiry form o
 
 Additional questions, such as the number of dogs or towels, are added through the **User Defined Fields** (chapter “Configuration”).
 
+After sending the form, the guest sees the text template **Enquiry Acknowledgement Text** (Configuration → Text Templates). If it is empty, a standard text appears and the enquiry email to you says so. If that email cannot be sent, the enquiry is still saved: the back end then shows a warning until the list of enquiries is opened.
+
 ### Handling enquiries
 
 The list shows in its own column whether an enquiry has been actioned. Clicking the icon or the buttons **Actioned** and **Not actioned** changes this. An enquiry can be opened, edited and deleted.
@@ -240,7 +244,9 @@ Guests from abroad should enter their number with “+” and country code; othe
 
 The **Email** button opens a message to the guest, filled in from a text template (for example booking confirmation or payment reminder). The text can be changed before sending; every email sent is recorded in the system log.
 
-**Documents** manages the files the guest can download on their “My Booking” page, such as an invoice, directions or house rules. Files can be uploaded here; text templates of the “My Booking” type are created automatically when saving. The storage location is the “Document Folder” under Configuration → Booking Options.
+**Documents** manages the files the guest can download on their “My Booking” page, such as an invoice, directions or house rules. Files can be uploaded here or created from a “My Booking” template. If **Auto** is set to “Yes” in the template, the document is created by itself when the booking is saved, but only once: it does not follow later changes to the booking.
+
+The storage location is the **Document Folder** under Configuration → Booking Options. If it is part of the website, Rentalot Plus blocks direct access to it with an `.htaccess` file. This only works if the folder contains nothing but booking documents; otherwise a warning appears. Without a folder there are no documents.
 
 ### More list functions
 
@@ -274,6 +280,7 @@ The booking is only created when Payage reports the payment. Its status follows 
 | Account group, payment button layout | Which Payage accounts are offered and how the buttons are shown. |
 | Booking form | Which fields are shown and which are required: salutation, guests, phone, mobile, address, country, special requests, lead source. |
 | Terms and conditions | As a text template or as a link. |
+| Document folder | Where the booking documents are stored (chapter “Bookings”). New installations use a folder with a random name. |
 
 ### Payment schedule
 
@@ -333,11 +340,13 @@ All emails and many texts on the website come from templates, edited under **Con
 | System email to user | Automatic emails to guests | User enquiry email, booking email to client, payment due email to client, arrival and departure emails |
 | System email to admin | Automatic emails to you | Admin enquiry email, booking email to admin, double booking, subsequent payment |
 | User Email | Your own emails, sent from a booking | Booking confirmation, payment reminder, arrival information |
-| Text with variables | Website texts with booking data | Post payment text, pre payment text |
-| Text | Fixed texts without placeholders | Enquiry acknowledgement, terms and conditions, privacy policy |
+| Text with variables | Website texts with booking data | Enquiry acknowledgement text, post payment text |
+| Text | Fixed texts without placeholders | Pre payment text, failed payment text |
 | My Booking Template | Documents created on saving for “My Booking” | Invoice, booking confirmation as a document |
 
-System templates have fixed names and cannot be deleted, only edited. User emails and texts can be created freely. On a multilingual website, every template has subject and text in each language; the guest receives the language of their booking.
+**New** creates user emails and “My Booking” templates. All others are system templates: Rentalot Plus uses them for a particular event, their name is fixed, and they cannot be deleted, only edited. Terms and conditions and the privacy policy use a template you have created yourself.
+
+On a multilingual website, every template has subject and text in each language; the guest receives the language of their booking.
 
 ### Placeholders
 
@@ -467,7 +476,7 @@ The **Configuration** page leads to all settings. Areas that belong to a chapter
 - **Country calling code:** for phone numbers without “+” or “00”, default 49 for Germany (chapter “Bookings”).
 - **Other:** CSS class for buttons, how long daily statistics are kept, whether the website is visible only to logged-in users, and the export file format (CSV or TSV).
 - **Calendar acceleration:** the availability calendar then reads from an intermediate table filled by a stored procedure in the database, which is much faster. Rentalot Plus checks whether the database server allows this when it is switched on and can measure the speed gain. An hourly MySQL event updates the intermediate table. If the server does not allow events, the calendar updates it when it is shown and the table is older than 60 minutes. New bookings therefore appear in the calendar within an hour. With the option “Rebuild immediately after changes”, the table is also rebuilt after every save or delete of bookings and prices in the back end. This can make saving slower; if PHP runs as FastCGI (PHP-FPM) or under LiteSpeed, it happens in the background.
-- **Updates:** the update channel decides which versions Joomla offers under **System → Update → Extensions**. “Stable versions only” is the default. With “Test versions”, Rentalot Plus adds a second update source in Joomla; Joomla then offers the newest version, test or stable. Switching back removes the second source again. An installed test version stays installed until the next stable version appears.
+- **Updates:** the update channel sets which versions Joomla offers under **System → Update → Extensions**. “Stable versions only” is the default. With “Test versions”, Rentalot Plus adds a second update source to Joomla, which then offers the latest version of either kind. Switching back removes the second source. A test version that is already installed stays until the next stable version is released.
 
 ### Notifier
 
@@ -532,11 +541,34 @@ On the **About** page, the **On** and **Off** buttons switch the trace on and of
 
 The look of calendars, forms and tables on the website is controlled by CSS files managed under **Configuration → CSS Files**.
 
-- `rentalotplus_base.css` contains the basic styling and is always loaded.
-- In addition, exactly one **active CSS file** is selected. The colour schemes blue, brown, dark and green are included.
-- The included files cannot be edited, but can be copied. The copy can be edited directly in the back end and selected as the active file.
+### Order of the CSS files
 
-Your own changes belong in such a copy, not in the included files and not in the template’s CSS: an update overwrites the included files, and template CSS is lost when the template changes.
+On the website, Rentalot Plus always loads the files in this order:
+
+1. `rp_datepicker.css`: the look of the date picker. It is a separate file because the back end needs it too.
+2. `rentalotplus_base.css`: the basic styling for everything else.
+3. The **active CSS file**: exactly one, selected in the list of CSS files. The colour schemes blue, brown, dark and green are included.
+
+For the same selector, the file loaded last wins, so the active file takes precedence over the defaults. It only needs to contain the rules that should look different; everything else comes from the basic styling. New defaults in an update therefore take effect by themselves, even if you use a file of your own.
+
+### Creating your own CSS file
+
+1. Under **Configuration → CSS Files**, select one of the colour schemes, choose **Copy** and give the copy a name of its own.
+2. Open the copy and keep or add only the rules that should be different.
+3. Click the star to make the copy the active file.
+
+Example for your own colour of the date picker and of the confirmation after an enquiry:
+
+```
+.rp-dp {--rp-dp-head:#0a7d6c; --rp-dp-accent:#0a7d6c}
+.rp_anfrage_ok {border-color:#0a7d6c}
+```
+
+### Protected files
+
+`rentalotplus_base.css`, `rp_datepicker.css` and the four colour schemes belong to Rentalot Plus. They cannot be edited or deleted in the back end; the Delete button stays grey while one of them is selected. If you delete your own active file, only the basic styling applies again.
+
+Your own changes belong in a file of your own, not in the included files and not in the template’s CSS: an update overwrites the included files, and template CSS is lost when the template changes.
 
 The component’s CSS classes start with these prefixes:
 
@@ -547,6 +579,7 @@ The component’s CSS classes start with these prefixes:
 | `rpd_` | Daily calendar |
 | `rpe_` | Extras |
 | `rpp_` | Price table |
+| `rp-dp` | Date picker |
 
 The button class can be changed under General Configuration, for example to use the template’s button classes.
 

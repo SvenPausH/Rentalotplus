@@ -108,6 +108,8 @@ Jeder Preis gilt für ein Objekt und einen Zeitraum, meist eine Nacht oder eine 
 
 **Neu** öffnet einen Assistenten: Objekt, Startdatum, ein Muster aus bis zu sieben Abschnitten und ein Enddatum („Wiederholen bis“). Jeder Abschnitt hat eine Anzahl Nächte, einen Preis, optional die Tarifpreise und einen Kommentar. Das Muster wird bis zum Enddatum wiederholt. Mit **Vorschau** lässt sich das Ergebnis vor dem Speichern prüfen.
 
+Tage, für die das Objekt schon einen Preis hat, sind in der Datumsauswahl ausgegraut. Ist das Startdatum leer, öffnet sie sich beim ersten Tag ohne Preis.
+
 Beispiel: Abschnitt 1 mit 1 Nacht zu 145 € und dem Kommentar „Nebensaison“, wiederholt vom 15.03. bis 30.06., erzeugt einen Preis für jede Nacht in diesem Zeitraum.
 
 ### Felder eines Preises
@@ -185,6 +187,8 @@ Unter **Konfiguration → Anfrageoptionen** wird festgelegt, was das Formular ze
 
 Zusätzliche Fragen, etwa nach der Zahl der Hunde oder Handtüchern, kommen über die **Benutzerdefinierten Felder** ins Formular (Kapitel „Konfiguration“).
 
+Nach dem Absenden sieht der Gast die Text-Vorlage **Anfragebestätigungstext** (Konfiguration → Text-Vorlagen). Ist sie leer, erscheint ein Standardtext, und die Anfrage-E-Mail an dich enthält einen Hinweis darauf. Kann diese E-Mail nicht gesendet werden, ist die Anfrage trotzdem gespeichert: Im Backend steht dann eine Warnung, bis die Liste der Anfragen geöffnet wird.
+
 ### Anfragen bearbeiten
 
 Die Liste zeigt in einer eigenen Spalte, ob eine Anfrage bearbeitet ist. Ein Klick auf das Symbol oder die Schaltflächen **Bearbeitet** und **Nicht bearbeitet** ändern das. Eine Anfrage kann geöffnet, geändert und gelöscht werden.
@@ -240,7 +244,9 @@ Gäste aus dem Ausland sollten ihre Nummer mit „+“ und Ländervorwahl eingeb
 
 **E-Mail** öffnet eine Nachricht an den Gast, vorausgefüllt aus einer Text-Vorlage (zum Beispiel Buchungsbestätigung oder Zahlungserinnerung). Der Text kann vor dem Senden geändert werden; jede gesendete E-Mail steht im Systemprotokoll.
 
-**Dokumente** verwaltet die Dateien, die der Gast auf seiner Seite „Meine Buchung“ herunterladen kann, etwa Rechnung, Anfahrtsbeschreibung oder Hausordnung. Dateien lassen sich hier hochladen; Text-Vorlagen der Art „Dokument“ erzeugt Rentalot Plus beim Speichern automatisch. Der Speicherort ist der Dokumentenordner unter Konfiguration → Buchungsoptionen.
+**Dokumente** verwaltet die Dateien, die der Gast auf seiner Seite „Meine Buchung“ herunterladen kann, etwa Rechnung, Anfahrtsbeschreibung oder Hausordnung. Dateien lassen sich hier hochladen oder aus einer Vorlage „Meine Buchung“ erzeugen. Steht in der Vorlage **Auto** auf „Ja“, entsteht das Dokument beim Speichern der Buchung von selbst, aber nur einmal: Spätere Änderungen an der Buchung übernimmt es nicht.
+
+Der Speicherort ist der **Dokumentenordner** unter Konfiguration → Buchungsoptionen. Liegt er auf der Website, sperrt Rentalot Plus ihn mit einer `.htaccess` gegen direkte Aufrufe. Das geht nur, wenn der Ordner ausschließlich Buchungsdokumente enthält; sonst erscheint eine Warnung. Ist kein Ordner eingetragen, gibt es keine Dokumente.
 
 ### Weitere Funktionen der Liste
 
@@ -274,6 +280,7 @@ Die Buchung wird erst angelegt, wenn Payage die Zahlung meldet. Ihr Status richt
 | Kontengruppe, Layout der Zahlungsschaltflächen | Welche Payage-Konten angeboten und wie die Schaltflächen gezeigt werden. |
 | Buchungsformular | Welche Felder angezeigt werden und welche Pflicht sind: Anrede, Personen, Telefon, Mobil, Anschrift, Land, Wünsche, Quelle. |
 | Allgemeine Geschäftsbedingungen | Als Text-Vorlage oder als Link. |
+| Dokumentenordner | Wo die Dokumente der Buchungen liegen (Kapitel „Buchungen“). Neuinstallationen verwenden einen Ordner mit zufälligem Namen. |
 
 ### Zahlungsplan
 
@@ -333,11 +340,13 @@ Alle E-Mails und viele Texte auf der Website kommen aus Vorlagen, die unter **Ko
 | System-E-Mail an Benutzer | Automatische E-Mails an Gäste | Anfrage-E-Mail an Benutzer, Buchungs-E-Mail an den Kunden, E-Mail bei fälliger Zahlung, Anreise- und Abreise-E-Mail |
 | System-E-Mail an Admin | Automatische E-Mails an dich | Anfrage-E-Mail an Admin, Buchungs-E-Mail an den Administrator, Doppelbuchung, Folgezahlung |
 | Benutzer-E-Mail | Eigene E-Mails, die du aus einer Buchung heraus sendest | Buchungsbestätigung, Zahlungserinnerung, Anreiseinformationen |
-| Text mit Variablen | Texte auf der Website mit Buchungsdaten | Danktext nach Zahlung, Text vor Zahlung |
-| Text | Feste Texte ohne Platzhalter | Anfragebestätigung, Geschäftsbedingungen, Datenschutzerklärung |
+| Text mit Variablen | Texte auf der Website mit Buchungsdaten | Anfragebestätigungstext, Danktext nach Zahlung |
+| Text | Feste Texte ohne Platzhalter | Text vor Zahlung, Text bei fehlgeschlagener Zahlung |
 | Vorlage „Meine Buchung“ | Dokumente, die beim Speichern für „Meine Buchung“ erzeugt werden | Rechnung, Buchungsbestätigung als Dokument |
 
-Systemvorlagen haben feste Namen und lassen sich nicht löschen, nur im Text ändern. Benutzer-E-Mails und Texte lassen sich frei anlegen. Ist die Website mehrsprachig, hat jede Vorlage Betreff und Text in allen Sprachen; der Gast bekommt die Sprache seiner Buchung.
+Mit **Neu** lassen sich Benutzer-E-Mails und Vorlagen „Meine Buchung“ anlegen. Alle anderen sind Systemvorlagen: Rentalot Plus verwendet sie bei einem bestimmten Ereignis, ihr Name ist fest, und sie lassen sich nicht löschen, nur im Text ändern. Für Geschäftsbedingungen und Datenschutzerklärung wird eine selbst angelegte Vorlage verwendet.
+
+Ist die Website mehrsprachig, hat jede Vorlage Betreff und Text in allen Sprachen; der Gast bekommt die Sprache seiner Buchung.
 
 ### Platzhalter
 
@@ -532,11 +541,34 @@ Auf der Seite **Über** schalten die Knöpfe **On** und **Off** das Trace ein un
 
 Das Aussehen der Kalender, Formulare und Tabellen auf der Website wird mit CSS-Dateien gesteuert, die unter **Konfiguration → CSS-Dateien** verwaltet werden.
 
-- `rentalotplus_base.css` enthält die Grundgestaltung und wird immer geladen.
-- Zusätzlich ist genau eine **aktive CSS-Datei** gewählt. Mitgeliefert sind die Farbschemata blau, braun, dunkel und grün.
-- Die mitgelieferten Dateien lassen sich nicht bearbeiten, aber kopieren. Die Kopie kann direkt im Backend bearbeitet und als aktive Datei gewählt werden.
+### Reihenfolge der CSS-Dateien
 
-Eigene Anpassungen gehören in eine solche Kopie, nicht in die mitgelieferten Dateien und nicht in das CSS des Templates: Ein Update überschreibt die mitgelieferten Dateien, und Template-CSS geht bei einem Templatewechsel verloren.
+Auf der Website lädt Rentalot Plus die Dateien immer in dieser Reihenfolge:
+
+1. `rp_datepicker.css`: das Aussehen der Datumsauswahl. Sie ist eine eigene Datei, weil auch das Backend sie braucht.
+2. `rentalotplus_base.css`: die Grundgestaltung für alles andere.
+3. Die **aktive CSS-Datei**: genau eine, gewählt in der Liste der CSS-Dateien. Mitgeliefert sind die Farbschemata blau, braun, dunkel und grün.
+
+Bei gleichem Selektor gewinnt die zuletzt geladene Datei. Die aktive Datei hat also Vorrang vor den Vorgaben. Sie braucht nur die Regeln zu enthalten, die anders aussehen sollen; alles andere kommt aus der Grundgestaltung. Neue Vorgaben aus einem Update wirken deshalb von selbst, auch wenn eine eigene Datei aktiv ist.
+
+### Eigene CSS-Datei anlegen
+
+1. Unter **Konfiguration → CSS-Dateien** eines der Farbschemata auswählen, **Kopieren** und der Kopie einen eigenen Namen geben.
+2. Die Kopie öffnen und nur die Regeln stehen lassen oder ergänzen, die anders sein sollen.
+3. Die Kopie mit dem Stern als aktive Datei wählen.
+
+Beispiel für eine eigene Farbe der Datumsauswahl und der Bestätigung nach einer Anfrage:
+
+```
+.rp-dp {--rp-dp-head:#0a7d6c; --rp-dp-accent:#0a7d6c}
+.rp_anfrage_ok {border-color:#0a7d6c}
+```
+
+### Geschützte Dateien
+
+`rentalotplus_base.css`, `rp_datepicker.css` und die vier Farbschemata gehören zu Rentalot Plus. Sie lassen sich im Backend weder bearbeiten noch löschen; der Löschen-Knopf bleibt grau, solange eine davon ausgewählt ist. Wird die eigene aktive Datei gelöscht, gilt wieder nur die Grundgestaltung.
+
+Eigene Anpassungen gehören in eine eigene Datei, nicht in die mitgelieferten Dateien und nicht in das CSS des Templates: Ein Update überschreibt die mitgelieferten Dateien, und Template-CSS geht bei einem Templatewechsel verloren.
 
 Die CSS-Klassen der Komponente beginnen mit diesen Vorsätzen:
 
@@ -547,6 +579,7 @@ Die CSS-Klassen der Komponente beginnen mit diesen Vorsätzen:
 | `rpd_` | Tageskalender |
 | `rpe_` | Extras |
 | `rpp_` | Preistabelle |
+| `rp-dp` | Datumsauswahl |
 
 Die Klasse der Schaltflächen lässt sich unter Konfiguration → Allgemein ändern, etwa um die Button-Klassen des Templates zu verwenden.
 

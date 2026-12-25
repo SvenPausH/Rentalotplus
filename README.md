@@ -161,10 +161,15 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
 ## Gestaltung (CSS)
 
-- `rentalotplus_base.css` enthält die Grundgestaltung und wird immer geladen.
-- Unter **Konfiguration → CSS** wird zusätzlich eine aktive CSS-Datei gewählt. Mitgeliefert sind die Farbschemata blau, braun, dunkel und grün. Sie lassen sich nicht bearbeiten, aber kopieren; die Kopie kann man dort bearbeiten und aktivieren.
-- Eigene Anpassungen gehören in eine solche Kopie und nicht in die mitgelieferten Dateien, denn diese werden bei einem Update überschrieben.
-- Die Klassen beginnen mit `rp_` (allgemein), `rpc_` (klassische Tabelle), `rpd_` (Tageskalender), `rpe_` (Extras) und `rpp_` (Preistabelle).
+Auf der Website werden die CSS-Dateien immer in dieser Reihenfolge geladen. Bei gleichem Selektor gewinnt die spätere Datei:
+
+1. `rp_datepicker.css`: Datumsauswahl (wird auch im Backend gebraucht)
+2. `rentalotplus_base.css`: Grundgestaltung
+3. die aktive CSS-Datei, gewählt unter **Konfiguration → CSS-Dateien**. Mitgeliefert sind die Farbschemata blau, braun, dunkel und grün.
+
+- Eigene Anpassungen gehören in eine eigene Datei: ein Farbschema kopieren, nur die gewünschten Änderungen darin behalten und die Kopie aktivieren.
+- Die mitgelieferten Dateien sind im Backend gegen Bearbeiten und Löschen geschützt. Ein Update überschreibt sie.
+- Die Klassen beginnen mit `rp_` (allgemein), `rpc_` (klassische Tabelle), `rpd_` (Tageskalender), `rpe_` (Extras), `rpp_` (Preistabelle) und `rp-dp` (Datumsauswahl).
 
 ---
 

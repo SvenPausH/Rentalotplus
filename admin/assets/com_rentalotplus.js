@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function()
         document.getElementById('system-message-container').innerHTML = '<div class="alert alert-error">ERROR: jQuery is not loaded - Rentalot Plus will not work correctly</div>'; 
     });
 
-// List of templates: keep the Delete button disabled while a system template is selected
+// Lists of templates and CSS files: keep the Delete button disabled while a file or template of the system is selected
 
 window.addEventListener('load', function() 
     {
@@ -24,7 +24,7 @@ window.addEventListener('load', function()
         {
         setTimeout(function()                                   // after Joomla's own listener, which enables the button
             {
-            var button = document.querySelector('joomla-toolbar-button[task="remove"]');
+            var button = document.querySelector('joomla-toolbar-button[task="remove"], joomla-toolbar-button[task="delete"]');
             if (button && button.setDisabled && document.querySelector('tr.rpj-no-delete input[name="cid[]"]:checked'))
                 button.setDisabled(true);
             }, 0);

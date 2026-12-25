@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta10 – 25.12.2026 (Testversion)
+
+Die Version 22.30-beta9 enthielt versehentlich noch den Stand der beta7. Die Änderungen aus beta8 und beta9 sind ab dieser Version enthalten.
+
+**CSS-Dateien**
+- `rp_datepicker.css` wird auf der Homepage vor der `rentalotplus_base.css` geladen. Das eigene CSS hat damit auch beim Kalender Vorrang.
+- Alle mitgelieferten CSS-Dateien, die Rentalot Plus braucht, sind gegen Löschen und Überschreiben geschützt, jetzt auch `rp_datepicker.css` und `rentalotplus_dark.css`. Der Löschen-Knopf bleibt grau, solange eine davon ausgewählt ist.
+
+**Dokumentation**
+- Handbuch und User Guide erklären die Reihenfolge der CSS-Dateien, das Anlegen einer eigenen CSS-Datei und den Schutz der mitgelieferten Dateien.
+- Ergänzt oder berichtigt: Preise anlegen, Anfragebestätigung, Dokumente und Arten von Text-Vorlagen.
+
+## 22.30-beta8 – 25.12.2026 (Testversion)
+
+- Das Aussehen der Anfragebestätigung steht jetzt wie alle anderen Vorgaben in `rentalotplus_base.css`. Die eigene Datei `rp_confirm.css` aus der beta7 entfällt und wird beim Update gelöscht. Eigenes CSS hat weiterhin Vorrang.
+
 ## 22.30-beta7 – 25.12.2026 (Testversion)
 
 **Anfragen: der Gast bekommt immer eine klare Bestätigung**
