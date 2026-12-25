@@ -439,9 +439,8 @@ function rp_enquiry_form(event)
     var date_to = form.find('input[name="dateto"]').val();
     var nights = form.find('input[name="nights"]').val();
     rp_set_cookie(null, null, date_from, date_to, nights);
-    var form_data = jQuery('#rp_enquiry_form').serialize();
-    var url = '?format=raw&tmpl=component&'+form_data;                 // form has option, controller, task
-    jQuery.ajax({url: url, dataType: "text", type: "GET",
+    var form_data = jQuery('#rp_enquiry_form').serialize();            // form has option, controller, task
+    jQuery.ajax({url: '?format=raw&tmpl=component', data: form_data, dataType: "text", type: "POST",   // POST: no personal data in the server log
         success: function(responseText, status, xhr)
             {
             if ( (responseText.indexOf('div class="rp_page"') != -1) && (jQuery('.rp_page').length) )

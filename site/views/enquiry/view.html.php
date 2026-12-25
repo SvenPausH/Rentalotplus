@@ -110,8 +110,16 @@ $html .= '<input type="hidden" name="task" id="task" value="ajax_submit">';
 // protection against automatic submissions (see check_spam() in the enquiry model):
 // a signed time stamp, and a honeypot field that is moved out of sight (not display:none, which bots look for)
 
-	$time_stamp = time();
-	$html .= '<input type="hidden" name="rp_enq_t" value="'.$time_stamp.'.'.hash_hmac('sha256', 'rp_enq|'.$time_stamp, (string) \Joomla\CMS\Factory::getApplication()->get('secret')).'">';
+// after an error the form keeps its time stamp, so that a guest can correct and send it again immediately
+
+	$app = Factory::getApplication();
+	$time_stamp = empty($this->errormessages) ? '' : $app->input->get('rp_enq_t', '', 'string');
+	if (!preg_match('/^\d+\.[0-9a-f]{64}$/', $time_stamp))
+		{
+		$now = time();
+		$time_stamp = $now.'.'.hash_hmac('sha256', 'rp_enq|'.$now, (string) $app->get('secret'));
+		}
+	$html .= '<input type="hidden" name="rp_enq_t" value="'.$time_stamp.'">';
 	$html .= '<div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">';
 	$html .= '<input type="text" name="rp_hp_website" value="" tabindex="-1" autocomplete="off">';
 	$html .= '</div>';

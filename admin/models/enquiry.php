@@ -69,7 +69,7 @@ $this->_data->udl1 = $jinput->get('udl1', 0, 'int');
 function check_spam(&$errorMessages)
 {
 	$app = Factory::getApplication();
-	$post = $app->input->post;
+	$post = $app->input;			// not input->post: the form can be sent with GET or POST
 	$blocked = LARP_Util::text('COM_RENTALOTPLUS_ENQUIRY_BLOCKED', 'The enquiry could not be sent. Please reload the page and try again.');
 
 	if ($post->get('rp_hp_website', '', 'string') !== '')

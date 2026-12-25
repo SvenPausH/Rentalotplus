@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta5 – 25.12.2026 (Testversion)
+
+**Anfrageformular: Anfragen werden wieder angenommen**
+- Seit Version 22.03 lehnte der Spam-Schutz jede Anfrage mit „Die Anfrage konnte nicht gesendet werden“ ab, weil er den Zeitstempel des Formulars nicht fand.
+- Die Angaben des Gastes werden nicht mehr in der Adresse (GET), sondern als Formulardaten (POST) gesendet. Name, E-Mail und Nachricht stehen damit nicht mehr im Protokoll des Webservers.
+- Wer nach einer Fehlermeldung schnell korrigiert und erneut sendet, wird nicht mehr vom Spam-Schutz abgelehnt.
+
 ## 22.30-beta4 – 25.12.2026 (Testversion)
 
 **Anfrageformular: Fehler sind für den Gast erkennbar**
