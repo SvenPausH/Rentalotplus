@@ -260,6 +260,7 @@ public function postflight($type, $parent)
         $this->app->enqueueMessage("Rentalot Plus detected a problem with the database. The installation failed. Please contact support.", 'error');
 		return false;
 		}
+	$this->delete_old_css_files();
 	$tables = ['#__rentalot_plus_bookings','#__rentalot_plus_bookingextras','#__rentalot_plus_config','#__rentalot_plus_currencies',
 				'#__rentalot_plus_enquiries','#__rentalot_plus_extras','#__rentalot_plus_leadsources','#__rentalot_plus_prices',
 				'#__rentalot_plus_units','#__rentalot_plus_attributes','#__rentalot_plus_unitattributes','#__rentalot_plus_stats',
@@ -646,6 +647,24 @@ function create_payage_tables()
 	  `id` int(11) NOT NULL AUTO_INCREMENT,
 	  PRIMARY KEY (`id`)
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+}
+
+//-------------------------------------------------------------------------------
+// Delete two CSS files that were in the package by mistake until 22.30-beta10.
+// A file that is active or that somebody has changed is kept.
+//
+private function delete_old_css_files()
+{
+	$old_files = array(
+		'test.css' => array('941bf1d7108bc35a0596fce3e301de85', 'ae5bb7162852182e3c26d0d050690479', '41f5d70bbc1e56a7147230c0c8479a4d'),
+		'kopieren_rentalotplus_base.css' => array('6365c895b375fc6cf2ab7c1bbec1b6ce'));
+	$active_css_file = $this->ladb_loadResult("SELECT `value` FROM `#__rentalot_plus_config` WHERE `name` = 'active_css_file'");
+	foreach ($old_files as $file_name => $hashes)
+		{
+		$path = JPATH_SITE.'/media/com_rentalotplus/css/'.$file_name;
+		if (($file_name != $active_css_file) && file_exists($path) && in_array(md5_file($path), $hashes))
+			@unlink($path);
+		}
 }
 
 //-------------------------------------------------------------------------------

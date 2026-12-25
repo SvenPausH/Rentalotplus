@@ -2,6 +2,10 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta11 – 25.12.2026 (Testversion)
+
+- Die Dateien `test.css` und `kopieren_rentalotplus_base.css` waren versehentlich im Paket und sind entfernt. Das Update löscht sie auch auf der Website. Ist eine davon die aktive CSS-Datei oder wurde sie geändert, bleibt sie erhalten.
+
 ## 22.30-beta10 – 25.12.2026 (Testversion)
 
 Die Version 22.30-beta9 enthielt versehentlich noch den Stand der beta7. Die Änderungen aus beta8 und beta9 sind ab dieser Version enthalten.
