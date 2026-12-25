@@ -501,7 +501,7 @@ function document_management()
         echo '<fieldset class="lad-fieldset lad-border">';
         echo '<legend>'.Text::_('JTOOLBAR_EDIT').'</legend>';
 		if ($editor)
-	    	echo $editor->display('file_text', htmlspecialchars($this->file_contents, ENT_QUOTES),'98%','200px','100','20',array('pagebreak','readmore','article','module','menu','contact'));
+	    	echo $editor->display('file_text', htmlspecialchars($this->file_contents, ENT_QUOTES),'98%','200px','100','20',array('pagebreak','readmore','article','module','menu','contact'),'file_text');
 		else
 			echo '<textarea id="file_text" name="file_text" rows="15" cols="80" class="lad-full-width">'.htmlspecialchars($this->file_contents, ENT_QUOTES).'</textarea>';
         echo '<div style="clear:left;margin-top:8px;border:1px solid lightgray;padding:8px">';

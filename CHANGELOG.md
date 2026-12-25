@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.30-beta13 – 25.12.2026 (Testversion)
+
+- Wer im Backend eine Buchung öffnet, die es nicht mehr gibt, landet mit einer Meldung in der Buchungsliste statt auf einer Fehlerseite (Fehler 500). Das gilt auch für die Seiten „E-Mail“ und „Dokumente“ der Buchung.
+- Beim Öffnen einer CSS-Datei meldete der Joomla-Editor einen JavaScript-Fehler, weil ihm eine ID fehlte. Das ist behoben, auch für Buchungsdokumente, wenn CodeMirror der Standardeditor ist.
+
 ## 22.30-beta12 – 25.12.2026 (Testversion)
 
 **Altlasten entfernt**

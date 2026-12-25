@@ -517,12 +517,12 @@ function edit()
         $id = $this->input->get('id', 0, 'int');
 	$base_currency = $this->currency_model->getBaseCurrencyCode();
 	$booking_data = $this->booking_model->getOne($id);
-	$booking_data->_enq_id = 0;
 	if ($booking_data === false)
 		{
 		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking');
 		return;
 		}
+	$booking_data->_enq_id = 0;
 	$extra_model = $this->getModel('extra');
 	$this->currency_model->getCurrencyByCode($this->booking_model->_data->currency);
 	$voucher_model = $this->getModel('voucher');
@@ -544,8 +544,18 @@ function email()
 {
 	$id = $this->input->get('id', 0, 'int');                   // booking id
 	$booking_data = $this->booking_model->getOne($id);
+	if ($booking_data === false)						// enqueued an error
+		{
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking');
+		return;
+		}
 	$email_data = $this->booking_model->getEmailPostData($booking_data->language, $booking_data->email);
 	$booking_data = $this->booking_model->getOneEmail($id, $email_data->language_tag);	// get the full booking data for email merging
+	if ($booking_data === false)						// enqueued an error
+		{
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking');
+		return;
+		}
 	if ($email_data->template_id > 0)	// If a template has been selected ..
 		{
 		$template = $this->config_model->getOne($email_data->template_id, 'id', $email_data->language_tag);
@@ -633,6 +643,11 @@ function documents()
 {
 	$booking_id = $this->input->get('id', 0, 'int');
 	$booking_data = $this->booking_model->getOneEmail($booking_id);
+	if ($booking_data === false)						// enqueued an error
+		{
+		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking');
+		return;
+		}
 	$config_data = $this->config_model->getData(CONFIG_CATEGORY_SELFBOOK);		
 	$template_list = $this->config_model->getTemplateArray(CONFIG_CATEGORY_MY_BOOKING_TEMPLATE, Text::_('COM_RENTALOTPLUS_SELECT'));
     $lang_array = $this->config_model->getLanguageArray(Text::_('COM_RENTALOTPLUS_DEFAULT'));

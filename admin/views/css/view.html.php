@@ -179,7 +179,7 @@ function edit()
 	$css_contents = @file_get_contents($css_file);
 	$editor = Editor::getInstance('codemirror');
 	echo '<div>';
-	echo $editor->display('css_contents', $css_contents,'','','','',false,'','','',array('syntax' => 'css'));
+	echo $editor->display('css_contents', htmlspecialchars($css_contents, ENT_QUOTES),'','','','',false,'css_contents','','',array('syntax' => 'css'));
 	echo '</div>';
 	echo '</form>';	
 	LARP_admin::viewEnd();
