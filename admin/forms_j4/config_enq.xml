@@ -31,7 +31,7 @@
             <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
         </field>
         
-		<field name="enq_area_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" default="" />
+		<field name="enq_area_prompt" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" default="" />
                 
 		<field name="enq_area_height" type="number" min="1" max="25" label="COM_RENTALOTPLUS_CONFIG_HEIGHT" labelclass="lad-leftindent" default="" />
 
@@ -114,7 +114,7 @@
             <option value="4">COM_RENTALOTPLUS_CAPTCHA_MATHS_HARD</option>
         </field>
 
-		<field name="enq_captcha_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" default="" />
+		<field name="enq_captcha_prompt" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" default="" />
 
 		<field name="enq_captcha_colour" type="color" label="COM_RENTALOTPLUS_TEXT_COLOUR" default="" />
 	</fieldset>
@@ -158,8 +158,8 @@
 	</fieldset>
     
    	<fieldset name="translatables" label="" class="">
-		<field name="xx_XX_enq_captcha_prompt" type="text" label="COM_RENTALOTPLUS_CAPTCHA_PROMPT" default="" />
-		<field name="xx_XX_enq_area_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_MESSAGE_PROMPT" default=""  />
+		<field name="xx_XX_enq_captcha_prompt" type="text" maxlength="150" label="COM_RENTALOTPLUS_CAPTCHA_PROMPT" default="" />
+		<field name="xx_XX_enq_area_prompt" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_MESSAGE_PROMPT" default=""  />
 		<field name="xx_XX_enq_recaptcha_language" type="text" label="COM_RENTALOTPLUS_RECAPTCHA_LANGUAGE" default="" />
 		<field name="xx_XX_enq_hcaptcha_language" type="text" label="COM_RENTALOTPLUS_HCAPTCHA_LANGUAGE" default="" />
    	</fieldset>

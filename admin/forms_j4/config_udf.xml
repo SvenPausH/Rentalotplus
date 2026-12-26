@@ -12,7 +12,7 @@
             <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
             <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
         </field>
-		<field name="udf_list_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+		<field name="udf_list_prompt" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
 		<field name="udf_list_list" type="textarea" rows="4" label="COM_RENTALOTPLUS_CONFIG_LIST_ITEMS" labelclass="lad-leftindent"
             description="COM_RENTALOTPLUS_CONFIG_LIST_ITEMS_DESC" />
             
@@ -26,7 +26,7 @@
             <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
             <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
         </field>
-		<field name="udf_prompt1" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT"  labelclass="lad-leftindent"/>
+		<field name="udf_prompt1" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT"  labelclass="lad-leftindent"/>
             
         <field name="udf_opt2" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
             <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
@@ -38,7 +38,7 @@
             <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
             <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
         </field>
-		<field name="udf_prompt2" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+		<field name="udf_prompt2" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
             
         <field name="udf_opt3" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
             <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
@@ -50,7 +50,7 @@
             <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
             <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
         </field>
-		<field name="udf_prompt3" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+		<field name="udf_prompt3" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
             
         <field name="udf_opt4" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
             <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
@@ -62,7 +62,7 @@
             <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
             <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
         </field>
-		<field name="udf_prompt4" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+		<field name="udf_prompt4" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
             
         <field name="udf_opt5" label="COM_RENTALOTPLUS_TEXT_FIELD" type="list" default="0" >
             <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
@@ -74,16 +74,16 @@
             <option value="6">COM_RENTALOTPLUS_BOTH_OPTIONAL</option>
             <option value="7">COM_RENTALOTPLUS_BOTH_MANDATORY</option>
         </field>
-		<field name="udf_prompt5" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
+		<field name="udf_prompt5" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" labelclass="lad-leftindent" />
    	</fieldset>
     
    	<fieldset name="translatables" label="" class="">
-		<field name="xx_XX_udf_list_prompt" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_list_prompt" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
 		<field name="xx_XX_udf_list_list" type="textarea" cols="60" rows="4" label="COM_RENTALOTPLUS_CONFIG_LIST_ITEMS" />
-		<field name="xx_XX_udf_prompt1" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
-		<field name="xx_XX_udf_prompt2" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
-		<field name="xx_XX_udf_prompt3" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
-		<field name="xx_XX_udf_prompt4" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
-		<field name="xx_XX_udf_prompt5" type="text" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt1" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt2" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt3" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt4" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
+		<field name="xx_XX_udf_prompt5" type="text" maxlength="150" label="COM_RENTALOTPLUS_CONFIG_PROMPT" />
    	</fieldset>
 </form>

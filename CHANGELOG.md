@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.31-beta3 – 26.12.2026 (Testversion)
+
+**Umlaute an der Längengrenze**
+- Beschriftungen von benutzerdefinierten Feldern, Nachrichtenfeld und Captcha dürfen jetzt 150 statt 60 Zeichen lang sein.
+- Längere Texte wurden nach Bytes statt nach Zeichen gekürzt. Fiel die Grenze in einen Umlaut, meldete die Datenbank „Incorrect string value: '\xC3'“ und speicherte nicht. Das ist überall behoben, wo Rentalot Plus Texte kürzt, auch bei Namen und Buchungsreferenz.
+- iCal-Export mit Initialen: Namen, die mit einem Umlaut beginnen, ergaben ein ungültiges Zeichen im Kalender.
+- Texte ohne lateinische Buchstaben, zum Beispiel eine Nachricht auf Ukrainisch oder Griechisch, werden nicht mehr als „Ungültig“ abgelehnt.
+
 ## 22.31-beta2 – 26.12.2026 (Testversion)
 
 - Benutzerdefinierte Felder: Eine Liste, die nur aus Zahlen besteht (zum Beispiel `0,1,2,3`), lässt sich jetzt speichern. Bisher erschien „Ungültig: Listenelemente“, weil mindestens ein Buchstabe verlangt wurde.

@@ -129,6 +129,7 @@ define("LARP_MAX_NAME_LENGTH", 60);
 define("LARP_MAX_PHONE_LENGTH", 30);
 define("LARP_MAX_EMAIL_LENGTH", 80);
 define("LARP_MAX_UDF_LENGTH", 255);
+define("LARP_MAX_PROMPT_LENGTH", 150);		// labels of the message field, the captcha and the user defined fields
 define("LARP_MAX_COMMENTS_LENGTH", 4000);
 define("LARP_MAX_ADDRESS_LENGTH", 100);
 define("LARP_MAX_CITY_LENGTH", 40);    
@@ -630,12 +631,12 @@ static function is_string(&$str, $min=0, $max=0, $alpha_check=true)
 	$str = trim(str_replace('"',"'",$str));			// trim and replace double quotes with single quotes
 	$str = strip_tags($str);
 	if ((strlen($str) > 0) && $alpha_check)
-		if (!preg_match('#[a-zA-Z]+#', $str))       // must have at least one alpha
+		if (!preg_match('#\pL#u', $str))           // must have at least one letter, in any script
 			return false;
-	if (strlen($str) < $min)
+	if (mb_strlen($str, 'UTF-8') < $min)            // $min and $max are characters, not bytes: an umlaut has 2 bytes and must not be cut
 		return false;
-	if (($max != 0) && (strlen($str) > $max))
-		$str = substr($str, 0, $max);
+	if (($max != 0) && (mb_strlen($str, 'UTF-8') > $max))
+		$str = mb_substr($str, 0, $max, 'UTF-8');
 	return true;
 }
 

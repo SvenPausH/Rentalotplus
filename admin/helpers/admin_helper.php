@@ -467,10 +467,11 @@ static function file_download($data, $file_name, $mime_type)
 static function str_split($str)
 {
 	$str = Text::_($str);
-	if (strlen($str) <= 5)
+	$length = mb_strlen($str, 'UTF-8');
+	if ($length <= 5)
 		return $str;
-	$half = floor(strlen($str) / 2);
-	return substr($str,0,$half).'&#8203;'.substr($str,$half);
+	$half = intdiv($length, 2);
+	return mb_substr($str, 0, $half, 'UTF-8').'&#8203;'.mb_substr($str, $half, null, 'UTF-8');
 }
 
 //-------------------------------------------------------------------------------
@@ -478,9 +479,9 @@ static function str_split($str)
 //
 static function str_truncate($str, $max_length)
 {
-	if (strlen($str) <= $max_length)
+	if (mb_strlen($str, 'UTF-8') <= $max_length)
 		return $str;
-	return substr($str, 0, $max_length).'...';
+	return mb_substr($str, 0, $max_length, 'UTF-8').'...';
 }
 
 //-------------------------------------------------------------------------------

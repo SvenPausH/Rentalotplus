@@ -370,10 +370,10 @@ function getPostData_tax()
 //
 function check_config_enq()
 {
-	if (!LARP_Util::is_string($this->_data->enq_area_prompt, 0, 60))
+	if (!LARP_Util::is_string($this->_data->enq_area_prompt, 0, LARP_MAX_PROMPT_LENGTH))
 		$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_('COM_RENTALOTPLUS_CONFIG_MESSAGE_PROMPT');	      
 
-	if (!LARP_Util::is_string($this->_data->enq_captcha_prompt, 0, 60))
+	if (!LARP_Util::is_string($this->_data->enq_captcha_prompt, 0, LARP_MAX_PROMPT_LENGTH))
 		$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_('COM_RENTALOTPLUS_CAPTCHA_PROMPT');	      
 
 	if (!LARP_Util::is_posint($this->_data->enq_area_height, 1))
@@ -385,7 +385,7 @@ function check_config_enq()
 //
 function check_config_udf()
 {
-	if (!LARP_Util::is_string($this->_data->udf_list_prompt, 0, 60))
+	if (!LARP_Util::is_string($this->_data->udf_list_prompt, 0, LARP_MAX_PROMPT_LENGTH))
 		$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_('COM_RENTALOTPLUS_CONFIG_LIST_FIELD').' '.Text::_('COM_RENTALOTPLUS_CONFIG_PROMPT');	      
 		
 	if (!LARP_Util::is_string($this->_data->udf_list_list, 0, 0, false))		// a list of numbers is fine
@@ -394,7 +394,7 @@ function check_config_udf()
 	for ($i=1; $i <= 5; $i++)
 		{
 		$promptname = 'udf_prompt'.$i;
-		if (!LARP_Util::is_string($this->_data->$promptname, 0, 60))
+		if (!LARP_Util::is_string($this->_data->$promptname, 0, LARP_MAX_PROMPT_LENGTH))
 			$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_('COM_RENTALOTPLUS_CONFIG_PROMPT').' '.$i;	      
 		}
 }

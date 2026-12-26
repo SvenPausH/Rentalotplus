@@ -792,9 +792,9 @@ function check($not_schedule, $config_data)
 		if ($this->getVoucherByCode($this->_data->voucher_code) === false)
 			$errors[] = Text::_('COM_RENTALOTPLUS_VOUCHER_CODE_INVALID').' '.$this->_data->voucher_code;	   
 
-	if (strlen($this->_data->booking_ref) > LARP_MAX_BOOKING_REF)
+	if (mb_strlen($this->_data->booking_ref, 'UTF-8') > LARP_MAX_BOOKING_REF)
 		{
-		$this->_data->booking_ref = substr($this->_data->booking_ref,0,LARP_MAX_BOOKING_REF);
+		$this->_data->booking_ref = mb_substr($this->_data->booking_ref, 0, LARP_MAX_BOOKING_REF, 'UTF-8');
 		$warnings[] = Text::_('COM_RENTALOTPLUS_BOOKING_REF').' '.Text::sprintf('COM_RENTALOTPLUS_MAX_LENGTH', LARP_MAX_BOOKING_REF);
 		}
 

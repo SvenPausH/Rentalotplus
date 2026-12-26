@@ -222,7 +222,7 @@ static function ical_export($config_data, $booking_list)
                 $client_name = LARP_Util::full_name($booking->salutation, $booking->forenames, $booking->surname);
                 break;
             case LARP_ICAL_NAME_INITIALS:
-                $client_name = LARP_Util::full_name($booking->salutation, substr($booking->forenames,0,1), substr($booking->surname,0,1));
+                $client_name = LARP_Util::full_name($booking->salutation, mb_substr($booking->forenames, 0, 1, 'UTF-8'), mb_substr($booking->surname, 0, 1, 'UTF-8'));
                 break;
             case LARP_ICAL_NAME_REF:
                 $client_name = Text::_('COM_RENTALOTPLUS_BOOKING').' '.$booking->booking_ref;
