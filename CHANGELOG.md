@@ -2,6 +2,10 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.31-beta2 – 26.12.2026 (Testversion)
+
+- Benutzerdefinierte Felder: Eine Liste, die nur aus Zahlen besteht (zum Beispiel `0,1,2,3`), lässt sich jetzt speichern. Bisher erschien „Ungültig: Listenelemente“, weil mindestens ein Buchstabe verlangt wurde.
+
 ## 22.31-beta1 – 26.12.2026 (Testversion)
 
 **Anfrageformular: Kontaktdaten, Personen und Extras**

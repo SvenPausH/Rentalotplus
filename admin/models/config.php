@@ -388,7 +388,7 @@ function check_config_udf()
 	if (!LARP_Util::is_string($this->_data->udf_list_prompt, 0, 60))
 		$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_('COM_RENTALOTPLUS_CONFIG_LIST_FIELD').' '.Text::_('COM_RENTALOTPLUS_CONFIG_PROMPT');	      
 		
-	if (!LARP_Util::is_string($this->_data->udf_list_list))
+	if (!LARP_Util::is_string($this->_data->udf_list_list, 0, 0, false))		// a list of numbers is fine
 		$this->errors[] = Text::_('COM_RENTALOTPLUS_INVALID').': '.Text::_('COM_RENTALOTPLUS_CONFIG_LIST_ITEMS');
 
 	for ($i=1; $i <= 5; $i++)
