@@ -984,6 +984,21 @@ static function text($key, $fallback)
 }
 
 //-------------------------------------------------------------------------------
+// Do we ask guests how many of the adults pay the reduced tourist tax? Only the tourist tax rules have a reduced rate
+//
+static function ask_reduced($config_data)
+{
+	return (($config_data->ttax_basis ?? 0) == 9) && !empty($config_data->ttax_ask_reduced);
+}
+
+// The text that tells guests who that is
+static function reduced_hint($config_data)
+{
+	$hint = trim((string) ($config_data->ttax_reduced_hint ?? ''));
+	return self::h(($hint === '') ? self::text_or_english('COM_RENTALOTPLUS_REDUCED_HINT_DEFAULT') : $hint);
+}
+
+//-------------------------------------------------------------------------------
 // Clean a text that was typed or pasted (often copied from HTML e-mails or web pages)
 // - removes invisible characters (zero width space, soft hyphen, byte order mark, ...)
 // - turns special blanks (no-break space, thin space, ...) into normal blanks

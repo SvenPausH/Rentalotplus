@@ -469,6 +469,10 @@ div.rp_terms_inactive {display:none}
     .rp_sch_icon {font-size:1.4em}
 }
 
+/* People who pay the reduced tourist tax (22.32) */
+
+div.rp_reduced_hint {margin:0 1% 0.625em 1%;font-size:.9em}
+
 /* Confirmation after sending the enquiry form (22.30) */
 
 .rp_anfrage_ok {max-width:700px;margin:30px auto;padding:30px;box-sizing:border-box;text-align:center;background:#eaf5ea;border:2px solid #2e7d32;border-radius:12px}

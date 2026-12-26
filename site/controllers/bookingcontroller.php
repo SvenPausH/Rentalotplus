@@ -125,6 +125,7 @@ function ajax_book1_submit()
 	$this->backend_booking_model->_data->extras_price = $total_extras;
 	$this->backend_booking_model->_data->voucher_code = $post_data->voucher_code;
 	$this->backend_booking_model->_data->num_adults = $post_data->num_adults;
+	$this->backend_booking_model->_data->num_reduced = $post_data->num_reduced ?? 0;
 	$this->backend_booking_model->_data->num_children = $post_data->num_children;
 	$this->backend_booking_model->_data->num_babies = $post_data->num_babies;
 	$this->availability_code = $this->check_model->get_availability($this->availability_message, $this->price_rows, $this->context, 
@@ -226,6 +227,7 @@ function book2_submit()
 	$this->backend_booking_model->_data->extras_price = $total_extras;
 	$this->backend_booking_model->_data->voucher_code = $post_data->voucher_code;
 	$this->backend_booking_model->_data->num_adults = $post_data->num_adults;
+	$this->backend_booking_model->_data->num_reduced = $post_data->num_reduced ?? 0;
 	$this->backend_booking_model->_data->num_children = $post_data->num_children;
 	$this->backend_booking_model->_data->num_babies = $post_data->num_babies;
 	$this->availability_code = $this->check_model->get_availability($this->availability_message, $this->price_rows, $this->context, 
@@ -261,6 +263,7 @@ function book2_submit()
 	$this->backend_booking_model->_data->leadsource_id = $post_data->leadsource_id;
 	$this->backend_booking_model->_data->comments = $post_data->comments;
 	$this->backend_booking_model->_data->num_adults = $post_data->num_adults;
+	$this->backend_booking_model->_data->num_reduced = $post_data->num_reduced ?? 0;
 	$this->backend_booking_model->_data->num_children = $post_data->num_children;
 	$this->backend_booking_model->_data->num_babies = $post_data->num_babies;
 	$this->backend_booking_model->_data->extras_tax_rate = $this->config_data->extras_tax_rate;
@@ -603,7 +606,7 @@ function getPaymentButtons($config_data, $booking_data, $extras_data, $unit_data
 		$info_array['New_booking'] = 'N';
 	$booking_data->currency_format = $this->currency_format;
 	$booking_data->currency_symbol = $this->currency_symbol;
-	$app_vars = ['T_B_REF','T_NUM_ADULTS','T_NUM_CHILDREN','T_NUM_BABIES','T_NUM_PEOPLE','T_NIGHTS','T_DAYS',
+	$app_vars = ['T_B_REF','T_NUM_ADULTS','T_NUM_REDUCED','T_NUM_CHILDREN','T_NUM_BABIES','T_NUM_PEOPLE','T_NIGHTS','T_DAYS',
 		'T_BASE_PRICE','T_BASE_NET','T_BASE_TAX','T_TOTAL_PRICE','T_TOTAL_NET','T_TOTAL_TAX','T_DEPOSIT','T_TOTAL_COST','T_TOTAL_DUE',
 		'T_TOTAL_DUE_NOW','T_VOUCHER_CODE',
 		'T_EXTRAS_PRICE','T_EXTRAS_NET','T_EXTRAS_TAX',

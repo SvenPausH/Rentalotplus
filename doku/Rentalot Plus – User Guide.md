@@ -172,6 +172,35 @@ Under **Configuration → Tax** separate tax rates for accommodation and extras 
 
 The **tourist tax** has a name, a description and a calculation basis, such as a fixed amount per person per night. In addition there are rates for the booking, adults, children and babies, the number of free persons per group, and a maximum number of nights charged. Tax and extras can be included in the calculation if required.
 
+### Tourist tax by season and unit
+
+If the local rates differ by season, for guests with a reduced rate or by the location of the unit, the tourist tax is calculated with rules:
+
+1. Under **Configuration → Tax** select the basis “By season and unit (tourist tax rules)” and save.
+2. Under **Configuration → Tourist tax rules** create a rule with **New**.
+
+A rule applies to all units or to certain units. A rule for a certain unit takes precedence. The rates are an amount per person, an amount per booking or a percentage of the rental price.
+
+The local regulations say how the arrival and departure days count. The example shows a stay from 1 to 5 May:
+
+| What is counted | Days charged |
+| --- | --- |
+| Per night (arrival and departure day count as one day) | 4 days, 1 to 4 May |
+| Per day (arrival and departure day count separately) | 5 days, 1 to 5 May |
+| Per day without the arrival day | 4 days, 2 to 5 May |
+| Once per stay | once, rate of the arrival day |
+
+The table of **seasons** has as many rows as you need:
+
+- Without a year, a row applies every year, also over New Year, for example from 1 November to 28 February.
+- A row with a year takes precedence. This way you can enter new rates in advance.
+- Amounts per person can be set for adults, reduced-rate adults, children and babies. If a field is empty, reduced-rate adults pay the same as adults, and children and babies are free.
+- If the season changes during the stay, each day is charged at the rate of its own season.
+
+**Reduced-rate adults** are some of the adults. In the booking their number is in the field “of which reduced rate”. With **Ask guests about reduced rates** (Configuration → Tax) the field is also shown in the enquiry form and in the online booking, if they ask for the number of people. You can write your own note on who pays the reduced rate.
+
+The calculation is shown in the **Payments** section of the booking. After changes to the period or the people, **Get Prices** calculates it again. New rules do not change existing bookings by themselves.
+
 ## Enquiries
 
 An enquiry is a non-binding message from a guest sent through the enquiry form on the website. It does not block any days in the calendar until it is converted into a booking. Enquiries are listed in the **Enquiries** menu.
@@ -361,7 +390,7 @@ When editing a template with variables, Rentalot Plus shows the list of all plac
 | Group | Placeholders |
 | --- | --- |
 | Guest | `%T_ANREDE%`, `%T_SALUTATION%`, `%T_FORENAMES%`, `%T_SURNAME%`, `%T_NAME%`, `%T_EMAIL%`, `%T_HOME_PHONE%`, `%T_MOBILE_PHONE%`, `%T_ADDRESS%`, `%T_CITY%`, `%T_POSTCODE%`, `%T_COUNTRY%` |
-| Stay | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
+| Stay | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_REDUCED%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
 | Prices | `%T_BASE_PRICE%`, `%T_EXTRAS%`, `%T_EXTRAS_PRICE%`, `%T_DISCOUNT%`, `%T_TOURIST_TAX%`, `%T_DEPOSIT%`, `%T_TOTAL_PRICE%`, `%T_TOTAL_COST%`, net and tax amounts (`%T_TOTAL_NET%`, `%T_TOTAL_TAX%` …) |
 | Payments | `%T_PAYMENT_DATE_1%` to `_4%`, `%T_PAYMENT_AMOUNT_1%` to `_4%`, `%T_AMOUNT_PAID%`, `%T_AMOUNT_DUE%`, `%T_TOTAL_DUE%`, `%T_TOTAL_DUE_NOW%`, `%T_DATE_DUE%`, `%T_PAYMENT_LINK%` |
 | Other | `%T_MYBOOKING_LINK%`, `%T_SITE_NAME%`, `%T_SITE_URL%`, `%T_DATE_TODAY%`, `%T_LEAD_SOURCE%`, `%T_VOUCHER_CODE%`, `%T_UDF1%` to `%T_UDF5%`, `%T_UDL1%`, `%T_B_NOTES%` |

@@ -99,6 +99,15 @@ static function make_agreement_check(&$html, $option, $label, $text, $current_va
 }
 
 //---------------------------------------------------------------------------------------------------------
+// The number of adults who pay the reduced tourist tax, for the enquiry and booking forms
+//
+static function make_reduced_field($value, $error)
+{
+	return '<div class="rp_inline rp_field_small"><label for="num_reduced">'.LARP_Util::text_or_english('COM_RENTALOTPLUS_NUMBER_REDUCED').'</label>'
+		.self::make_number_field('num_reduced', $value, 0, 999).$error.'</div>';
+}
+
+//---------------------------------------------------------------------------------------------------------
 // make a custom number input field
 //
 static function make_number_field($field_name, $value, $min, $max, $field_id='')

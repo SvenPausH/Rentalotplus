@@ -39,6 +39,7 @@ function getPostData($config_data, $extras_list)
 	$this->_data->phone_mobile = $jinput->get('phone_mobile','', 'STRING');
 	$this->_data->comments = $jinput->get('comments','', 'STRING');
 	$this->_data->num_adults = $jinput->get('num_adults',1, 'int');
+	$this->_data->num_reduced = (LARP_Util::ask_reduced($config_data) && ($config_data->sb_people != NO_PEOPLE)) ? $jinput->get('num_reduced', 0, 'int') : 0;
 	$this->_data->num_children = $jinput->get('num_children',0, 'int');
 	$this->_data->num_babies = $jinput->get('num_babies',0, 'int');
 	$this->_data->leadsource_id = $jinput->get('leadsource_id',0, 'int');
@@ -183,6 +184,13 @@ function check_data(&$errorMessages, $leadsource_list, $extras_list, $config_dat
 
 		if (empty($this->_data->num_adults))
 			$errorMessages['num_adults'] = Text::_('COM_RENTALOTPLUS_REQUIRED');
+
+// validate num_reduced - some of the adults
+
+		if (!LARP_Util::is_posint($this->_data->num_reduced, true, 0, 999))
+			$errorMessages['num_reduced'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		elseif ((int) $this->_data->num_reduced > (int) $this->_data->num_adults)
+			$errorMessages['num_reduced'] = LARP_Util::text_or_english('COM_RENTALOTPLUS_REDUCED_TOO_MANY');
 
 // validate num_children - allow blank
 

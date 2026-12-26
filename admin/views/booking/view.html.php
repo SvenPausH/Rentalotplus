@@ -255,6 +255,8 @@ if (!empty($this->config_data->sb_document_dir) && !empty($this->booking_data->i
 
 	echo HTMLHelper::_('uitab.addTab', 'myTab', 'tab1', Text::_('COM_RENTALOTPLUS_DETAILS'));
 	echo '<fieldset class="lad-fieldset width-auto">';
+	if (($this->config_data->ttax_basis ?? 0) != 9)				// 9 = LARP_TTAX_RULES, only the rules have a reduced rate
+		$form->setFieldAttribute('num_reduced', 'type', 'hidden');
 	echo $form->renderFieldset('details_1');    
 	echo '</fieldset>';
 	echo '<fieldset class="lad-fieldset width-auto">';

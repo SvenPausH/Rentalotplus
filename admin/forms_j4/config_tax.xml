@@ -28,32 +28,43 @@
             <option value="5">COM_RENTALOTPLUS_FIXED_PER_NIGHT</option>
             <option value="6">COM_RENTALOTPLUS_FIXED_PER_PERSON</option>
             <option value="7">COM_RENTALOTPLUS_FIXED_PER_PERSON_PER_NIGHT</option>
+            <option value="9">COM_RENTALOTPLUS_TTAX_BASIS_RULES</option>
 		</field>
 
-        <field name="ttax_include_tax" type="radio" default="0" label="COM_RENTALOTPLUS_INCLUDE_TAX" 
+        <field name="_note_rules" type="note" description="COM_RENTALOTPLUS_TTAX_RULES_NOTE" class="alert alert-info" showon="ttax_basis:9" />
+
+        <field name="ttax_ask_reduced" type="radio" default="0" label="COM_RENTALOTPLUS_TTAX_ASK_REDUCED" description="COM_RENTALOTPLUS_TTAX_ASK_REDUCED_DESC"
+			layout="joomla.form.field.radio.switcher" showon="ttax_basis:9" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+		<field name="ttax_reduced_hint" type="text" label="COM_RENTALOTPLUS_TTAX_REDUCED_HINT" description="COM_RENTALOTPLUS_TTAX_REDUCED_HINT_DESC" default=""
+			showon="ttax_basis:9[AND]ttax_ask_reduced:1" />
+
+        <field name="ttax_include_tax" type="radio" showon="ttax_basis!:9" default="0" label="COM_RENTALOTPLUS_INCLUDE_TAX" 
 			layout="joomla.form.field.radio.switcher" >
             <option value="0">JNO</option>
             <option value="1">JYES</option>
         </field>
 
-        <field name="ttax_include_extras" type="radio" default="0" label="COM_RENTALOTPLUS_INCLUDE_EXTRAS" 
+        <field name="ttax_include_extras" type="radio" showon="ttax_basis!:9" default="0" label="COM_RENTALOTPLUS_INCLUDE_EXTRAS" 
 			layout="joomla.form.field.radio.switcher" >
             <option value="0">JNO</option>
             <option value="1">JYES</option>
         </field>
 
-		<field name="ttax_max_nights" type="number" min="0" max="999" label="COM_RENTALOTPLUS_MAX_NIGHTS_CHARGED" default="" />
+		<field name="ttax_max_nights" type="number" min="0" max="999" label="COM_RENTALOTPLUS_MAX_NIGHTS_CHARGED" default="" showon="ttax_basis!:9" />
 
-		<field name="ttax_booking_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_BOOKING" default="" />
+		<field name="ttax_booking_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_BOOKING" default="" showon="ttax_basis!:9" />
 
-		<field name="ttax_adult_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_ADULTS" default="" />
-		<field name="ttax_child_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_CHILDREN" default="" />
-		<field name="ttax_baby_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_BABIES" default="" />
+		<field name="ttax_adult_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_ADULTS" default="" showon="ttax_basis!:9" />
+		<field name="ttax_child_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_CHILDREN" default="" showon="ttax_basis!:9" />
+		<field name="ttax_baby_rate" type="text" class="ladj-numbers-only" label="COM_RENTALOTPLUS_BABIES" default="" showon="ttax_basis!:9" />
 
-        <field name="_note2" type="note" label="COM_RENTALOTPLUS_PEOPLE_INCLUDED" />
-		<field name="ttax_adults_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_ADULTS" default="" />
-		<field name="ttax_children_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_CHILDREN" default="" />
-		<field name="ttax_babies_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_BABIES" default="" />
+        <field name="_note2" type="note" label="COM_RENTALOTPLUS_PEOPLE_INCLUDED" showon="ttax_basis!:9" />
+		<field name="ttax_adults_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_ADULTS" default="" showon="ttax_basis!:9" />
+		<field name="ttax_children_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_CHILDREN" default="" showon="ttax_basis!:9" />
+		<field name="ttax_babies_free" type="number" min="0" max="999" label="COM_RENTALOTPLUS_BABIES" default="" showon="ttax_basis!:9" />
    	</fieldset>
 
    	<fieldset name="translatables">
@@ -61,6 +72,7 @@
 		<field name="xx_XX_extras_tax_description" type="text" label="COM_RENTALOTPLUS_EXTRA_TAX_DESC" default="" />
 		<field name="xx_XX_ttax_name" type="text" label="COM_RENTALOTPLUS_TOURIST_TAX_NAME" default="" />
 		<field name="xx_XX_ttax_description" type="text" label="COM_RENTALOTPLUS_TOURIST_TAX_DESC" default="" />
+		<field name="xx_XX_ttax_reduced_hint" type="text" label="COM_RENTALOTPLUS_TTAX_REDUCED_HINT" default="" />
    	</fieldset>
 
 </form>

@@ -22,6 +22,8 @@ if (!defined('LARP_TTAX_PERCENT_PER_BOOKING'))
 	define("LARP_TTAX_PERCENT_PER_NIGHT", 8);
     }
 
+require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/ttax_rules.php';
+
 #[\AllowDynamicProperties]
 class LARP_ttax
 {
@@ -51,6 +53,9 @@ function calculateTouristTax()
 
 	if ($this->config_data->ttax_basis == 0)
 		return 0;
+
+	if ($this->config_data->ttax_basis == LARP_TTAX_RULES)
+		return $this->calculateByRule();
 
 	LARP_trace::trace("TOURIST TAX basis ".$this->config_data->ttax_basis);
     $booking_data = $this->booking_data;
@@ -223,6 +228,112 @@ function calculateTouristTax()
 		}
 	LARP_trace::trace("Tourist Tax info_text: \n$this->info_text");
 	return round($total,2);
+}
+
+//-------------------------------------------------------------------------------
+// Calculate the tourist tax with the rule for the unit, see ttax_rules.php
+//
+function calculateByRule()
+{
+	$booking_data = $this->booking_data;
+	$rule = LARP_ttax_rules::get_rule($booking_data->unit_id ?? 0);
+	if (!$rule)
+		{
+		LARP_trace::trace("TOURIST TAX: no rule for unit ".($booking_data->unit_id ?? 0));
+		return 0;
+		}
+	LARP_trace::trace("TOURIST TAX rule $rule->id ($rule->rule_name), rate type $rule->rate_type, count mode $rule->count_mode");
+	$seasons = LARP_ttax_rules::get_seasons($rule->seasons);
+	$currency_rate = $booking_data->currency_rate;
+	$is_percent = ($rule->rate_type == LARP_TTAX_RATE_PERCENT);
+	$count_mode = $is_percent ? LARP_TTAX_COUNT_NIGHTS : $rule->count_mode;		// the rental price is per night
+	$days = LARP_ttax_rules::charged_days($booking_data->date_from, $booking_data->date_to, $count_mode, $rule->max_days);
+	$parts = LARP_ttax_rules::split_days($days, $seasons);
+	$unit_text = ($count_mode == LARP_TTAX_COUNT_NIGHTS) ? 'COM_RENTALOTPLUS_TTAX_NIGHTS' : 'COM_RENTALOTPLUS_TTAX_DAYS';
+
+// the number of people in each group. "Reduced" are some of the adults
+
+	$adults = (int) $booking_data->num_adults;
+	$reduced = min($adults, max(0, (int) ($booking_data->num_reduced ?? 0)));
+	$groups = array(
+		'a' => array('COM_RENTALOTPLUS_ADULTS', max(0, $adults - $reduced - (int) $rule->adults_free)),
+		'r' => array('COM_RENTALOTPLUS_REDUCED', $reduced),
+		'c' => array('COM_RENTALOTPLUS_CHILDREN', max(0, (int) $booking_data->num_children - (int) $rule->children_free)),
+		'b' => array('COM_RENTALOTPLUS_BABIES', max(0, (int) $booking_data->num_babies - (int) $rule->babies_free)));
+
+	$total = 0;
+	foreach ($parts as $part)
+		{
+		$season = $seasons[$part['season']];
+		$prefix = ($count_mode == LARP_TTAX_COUNT_ONCE) ? '' : $this->format_range($part['from'], $part['to']).': ';
+		$days_text = ($count_mode == LARP_TTAX_COUNT_ONCE) ? '' : $part['days'].' '.Text::plural($unit_text, $part['days']).' × ';
+		if ($rule->rate_type == LARP_TTAX_RATE_PERSON)
+			{
+			if ($season['r'] === '')							// no reduced rate: they pay the full rate
+				$season['r'] = $season['a'];
+			foreach ($groups as $key => $group)
+				{
+				$rate = (float) $season[$key] * $currency_rate;
+				$amount = round($rate * $group[1] * $part['days'], 2);
+				if ($amount == 0)
+					continue;
+				$total += $amount;
+				$this->add_info($prefix.$group[1].' '.Text::plural($group[0], $group[1]).' × '.$days_text.$this->money($rate), $this->money($amount));
+				}
+			continue;
+			}
+		$rate = (float) $season['x'];
+		if ($is_percent)
+			{
+			$nights = max(1, LARP_Util::number_of_nights($booking_data->date_from, $booking_data->date_to));
+			$price = round($this->taxable_price($rule) * $part['days'] / $nights, 2);
+			$amount = round($price * $rate / 100, 2);
+			$text = $prefix.str_replace('.', Text::_('DECIMALS_SEPARATOR') == ',' ? ',' : '.', (string) $rate).' % × '.$this->money($price);
+			}
+		else
+			{
+			$rate = $rate * $currency_rate;
+			$amount = round($rate * $part['days'], 2);
+			$text = $prefix.$days_text.$this->money($rate);
+			if ($count_mode == LARP_TTAX_COUNT_ONCE)
+				$text = Text::_('COM_RENTALOTPLUS_FIXED_PER_BOOKING');
+			}
+		if ($amount == 0)
+			continue;
+		$total += $amount;
+		$this->add_info($text, $this->money($amount));
+		}
+	if (count($this->info_array) > 1)
+		$this->add_info_total($total);
+	LARP_trace::trace("Tourist Tax info_text: \n$this->info_text");
+	return round($total, 2);
+}
+
+// The price for a rate in per cent, in the currency of the booking
+function taxable_price($rule)
+{
+	$rental = $this->booking_data->base_price;
+	$extras = $this->booking_data->extras_price;
+	if (!$rule->include_tax)
+		{
+		$rental = LARP_Util::splitGross($rental, $this->config_data->accommodation_tax_rate)['net'];
+		$extras = LARP_Util::splitGross($extras, $this->config_data->extras_tax_rate)['net'];
+		}
+	return $rule->include_extras ? $rental + $extras : $rental;
+}
+
+function format_range($from, $to)
+{
+	$date_format = $this->config_data->date_format_input ?? 10;
+	$text = LARP_Util::format_date($from, $date_format);
+	if ($to != $from)
+		$text .= ' – '.LARP_Util::format_date($to, $date_format);
+	return $text;
+}
+
+function money($amount)
+{
+	return LARP_Util::format_money($amount, $this->currency_data->currency_format, $this->currency_data->symbol);
 }
 
 function add_info($left, $right = '')

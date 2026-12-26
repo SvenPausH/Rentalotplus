@@ -362,6 +362,7 @@ function getPostData_tax()
         $this->_data->_translations['extras_tax_description'][$tag]['value'] = $jinput->get($tag.'_extras_tax_description', '', 'string');
         $this->_data->_translations['ttax_name'][$tag]['value'] = $jinput->get($tag.'_ttax_name', '', 'string');
         $this->_data->_translations['ttax_description'][$tag]['value'] = $jinput->get($tag.'_ttax_description', '', 'string');
+        $this->_data->_translations['ttax_reduced_hint'][$tag]['value'] = $jinput->get($tag.'_ttax_reduced_hint', '', 'string');
         }
 }
 

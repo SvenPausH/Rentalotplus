@@ -175,3 +175,12 @@ table.rpmu tr.up_item:hover   {background-color:#C0C0FF}
 .up_icon_inactive .up_span_active   {display:none}
 .up_icon_active .up_span_active     {display:inline-block}
 .up_icon_active .up_span_inactive   {display:none}
+
+/* seasons of a tourist tax rule */
+.rpj-ttax-seasons th, .rpj-ttax-seasons td {padding:8px 6px}
+.rpj-ttax-seasons .form-control {padding-left:6px;padding-right:6px}
+.lad-ttax-date {display:flex;gap:4px}
+.lad-ttax-date input {width:36px;flex:none}
+.lad-ttax-date select {width:70px;flex:none;color:inherit;background:transparent;border:1px solid #cdcdcd;border-radius:4px}
+.lad-ttax-date input:last-child {width:74px}
+.rpj-ttax-seasons td[data-rate] input {width:66px}

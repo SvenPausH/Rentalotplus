@@ -44,7 +44,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Seit
 - Verfügbarkeitsprüfung, Anfrageformular mit Spam-Schutz (auf Wunsch mit Adresse, Telefon, Personen und Extras) und Online-Buchung
 - Buchungsstatus Provisorisch, Gebucht, Abgeschlossen, Storniert und Geblockt
 - Anfragen in Buchungen umwandeln, Buchungen kopieren
-- Extras (pro Buchung, pro Nacht, pro Person …), Gutscheine und Kurtaxe
+- Extras (pro Buchung, pro Nacht, pro Person …), Gutscheine und Kurtaxe (auch nach Saison, Objekt und mit ermäßigten Sätzen)
 - Anzahlungen und Restzahlungen; Online-Zahlung über die Komponente Payage (optional)
 - Seite „Meine Buchung“ für Gäste
 

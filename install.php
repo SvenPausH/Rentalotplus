@@ -128,7 +128,7 @@ public function uninstall($parent)
 		}
 
 	$text = "You uninstalled the Rentalot Plus component. If you want to remove the Rentalot Plus data, execute this query in phpMyAdmin:
-	         <br><br>DROP TABLE `#__rentalot_plus_attributes`, `#__rentalot_plus_bookingextras`, `#__rentalot_plus_bookings`, `#__rentalot_plus_config`, `#__rentalot_plus_countries`, `#__rentalot_plus_currencies`, `#__rentalot_plus_enquiries`, `#__rentalot_plus_extras`, `#__rentalot_plus_leadsources`, `#__rentalot_plus_log`, `#__rentalot_plus_prices`, `#__rentalot_plus_stats`, `#__rentalot_plus_sync`, `#__rentalot_plus_unitattributes`, `#__rentalot_plus_units`, `#__rentalot_plus_vouchers`;
+	         <br><br>DROP TABLE `#__rentalot_plus_attributes`, `#__rentalot_plus_bookingextras`, `#__rentalot_plus_bookings`, `#__rentalot_plus_config`, `#__rentalot_plus_countries`, `#__rentalot_plus_currencies`, `#__rentalot_plus_enquiries`, `#__rentalot_plus_extras`, `#__rentalot_plus_leadsources`, `#__rentalot_plus_log`, `#__rentalot_plus_prices`, `#__rentalot_plus_stats`, `#__rentalot_plus_sync`, `#__rentalot_plus_ttax`, `#__rentalot_plus_unitattributes`, `#__rentalot_plus_units`, `#__rentalot_plus_vouchers`;
              <br><br>If you DO NOT execute the query, you can install Rentalot Plus again without losing your data.
              <br>Please note that you don't have to uninstall Rentalot Plus to install a new version. Simply install the new version without uninstalling the current version.";
     $app = Factory::getApplication();
@@ -264,7 +264,7 @@ public function postflight($type, $parent)
 	$tables = ['#__rentalot_plus_bookings','#__rentalot_plus_bookingextras','#__rentalot_plus_config','#__rentalot_plus_currencies',
 				'#__rentalot_plus_enquiries','#__rentalot_plus_extras','#__rentalot_plus_leadsources','#__rentalot_plus_prices',
 				'#__rentalot_plus_units','#__rentalot_plus_attributes','#__rentalot_plus_unitattributes','#__rentalot_plus_stats',
-				'#__rentalot_plus_vouchers','#__rentalot_plus_countries','#__rentalot_plus_log','#__rentalot_plus_sync'];
+				'#__rentalot_plus_vouchers','#__rentalot_plus_countries','#__rentalot_plus_log','#__rentalot_plus_sync','#__rentalot_plus_ttax'];
 	foreach ($tables as $table)
 		$this->ladb_execute_ignore("ALTER TABLE `$table` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;");
 
@@ -345,6 +345,7 @@ public function postflight($type, $parent)
 	$this->add_column('#__rentalot_plus_enquiries', 'num_children', "smallint(6) NOT NULL DEFAULT 0");		// 22.31
 	$this->add_column('#__rentalot_plus_enquiries', 'num_babies', "smallint(6) NOT NULL DEFAULT 0");		// 22.31
 	$this->add_column('#__rentalot_plus_enquiries', 'extras', "text NULL");									// 22.31 quantities as JSON, NULL = not asked
+	$this->add_column('#__rentalot_plus_enquiries', 'num_reduced', "smallint(6) NOT NULL DEFAULT 0 AFTER `num_adults`");	// 22.32 how many of the adults pay the reduced tourist tax
 	$this->add_column('#__rentalot_plus_units', 'short_description', "text NOT NULL DEFAULT ''");
 	$this->add_column('#__rentalot_plus_units', 'latitude', "DECIMAL(18,15) NOT NULL DEFAULT 0");
 	$this->add_column('#__rentalot_plus_units', 'longitude', "DECIMAL(18,15) NOT NULL DEFAULT 0");
@@ -374,6 +375,7 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_leadsources` ADD `translations` text NOT NULL");  // 14.01
 	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_config` DROP `jf_title`");                                  // 15.00
 	$this->add_column('#__rentalot_plus_bookings', 'num_adults', "smallint(6) NOT NULL DEFAULT 0");                       // 14.04
+	$this->add_column('#__rentalot_plus_bookings', 'num_reduced', "smallint(6) NOT NULL DEFAULT 0 AFTER `num_adults`");	// 22.32
 	$this->add_column('#__rentalot_plus_bookings', 'num_children', "smallint(6) NOT NULL DEFAULT 0");                     // 14.04
 	$this->add_column('#__rentalot_plus_bookings', 'num_babies', "smallint(6) NOT NULL DEFAULT 0");                       // 14.04
 	$this->add_column('#__rentalot_plus_units',    'account_group', "varchar(60) NOT NULL DEFAULT ''");                   // 14.04
@@ -403,6 +405,7 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	$this->add_column('#__rentalot_plus_units', 'booking_terms_template', "int(11)  NOT NULL DEFAULT 0 AFTER `account_group`");     // 19.00
 	$this->add_column('#__rentalot_plus_bookings', 'tourist_tax', "DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER `discount`");           	// 19.00
 	$this->add_column('#__rentalot_plus_bookings', 'tourist_tax_detail', "varchar(255) NOT NULL DEFAULT '' AFTER `tourist_tax`");   // 19.00
+	$this->ladb_execute_ignore("ALTER TABLE `#__rentalot_plus_bookings` MODIFY COLUMN `tourist_tax_detail` text NULL");				// 22.32 can be longer with several seasons
 	$this->add_column('#__rentalot_plus_units', 'uopa_basis', "tinyint(2) NOT NULL DEFAULT 0");     								// 19.05
 	$this->add_column('#__rentalot_plus_units', 'uopa_base', "int(11) NOT NULL DEFAULT 0");     									// 19.05
 	$this->add_column('#__rentalot_plus_units', 'uopa_amount', "decimal(10,2) NOT NULL DEFAULT 0");									// 19.05
@@ -758,6 +761,7 @@ function create_tables()
 		  `udl1` varchar(255) NOT NULL DEFAULT '',
 		  `udl1_value` varchar(255) NOT NULL DEFAULT '',
 		  `num_adults` smallint(6) NOT NULL DEFAULT 0,
+		  `num_reduced` smallint(6) NOT NULL DEFAULT 0,
 		  `num_children` smallint(6) NOT NULL DEFAULT 0,
 		  `num_babies` smallint(6) NOT NULL DEFAULT 0,
 		  `status_details` varchar(255) NOT NULL DEFAULT '',
@@ -822,6 +826,7 @@ function create_tables()
 		  `city` varchar(50) NOT NULL DEFAULT '',
 		  `country` varchar(50) NOT NULL DEFAULT '',
 		  `num_adults` smallint(6) NOT NULL DEFAULT 0,
+		  `num_reduced` smallint(6) NOT NULL DEFAULT 0,
 		  `num_children` smallint(6) NOT NULL DEFAULT 0,
 		  `num_babies` smallint(6) NOT NULL DEFAULT 0,
 		  `extras` text NULL,
@@ -936,6 +941,23 @@ function create_tables()
 		  PRIMARY KEY (`id`),
 		  KEY `date_to` (`date_to`)
 		)  DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
+
+	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_ttax` (
+		  `id` int(11) NOT NULL AUTO_INCREMENT,
+		  `published` tinyint(1) NOT NULL DEFAULT 1,
+		  `rule_name` varchar(60) NOT NULL DEFAULT '',
+		  `unit_list` text NOT NULL,
+		  `rate_type` tinyint(2) NOT NULL DEFAULT 1,
+		  `count_mode` tinyint(2) NOT NULL DEFAULT 1,
+		  `max_days` int(11) NOT NULL DEFAULT 0,
+		  `adults_free` int(11) NOT NULL DEFAULT 0,
+		  `children_free` int(11) NOT NULL DEFAULT 0,
+		  `babies_free` int(11) NOT NULL DEFAULT 0,
+		  `include_tax` tinyint(1) NOT NULL DEFAULT 0,
+		  `include_extras` tinyint(1) NOT NULL DEFAULT 0,
+		  `seasons` text NOT NULL,
+		  PRIMARY KEY (`id`)
+		) DEFAULT CHARSET=utf8mb4;");
 
 	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_countries` (
 		  `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -1565,6 +1587,8 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'early_discount_type_01',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'ttax_name',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'ttax_description',  'value' => ''),
+		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'ttax_ask_reduced',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_SELFBOOK, 'name' => 'ttax_reduced_hint',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_NOTIFIER, 'name' => 'notifier_enabled',  'value' => '1'),
 		array('category' => CONFIG_CATEGORY_NOTIFIER, 'name' => 'remind_imported',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_NOTIFIER, 'name' => 'remind_payments_admin',  'value' => '1'),

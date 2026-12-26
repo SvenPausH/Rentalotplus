@@ -236,6 +236,8 @@ function draw_main_form()
 			echo LARP_view::make_number_field('num_adults', $this->post_data->num_adults, 1, 999);
 			echo self::get_error('num_adults');
 			echo '</div>';
+			if (LARP_Util::ask_reduced($this->config_data))
+				echo LARP_view::make_reduced_field($this->post_data->num_reduced ?? 0, self::get_error('num_reduced'));
 				
 			echo '<div class="rp_inline rp_field_small"><label for="num_children">'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN').'</label>';
 			echo LARP_view::make_number_field('num_children', $this->post_data->num_children, 0, 999);
@@ -253,6 +255,8 @@ function draw_main_form()
 			echo LARP_view::make_number_field('num_adults', $this->post_data->num_adults, 1, 999);
 			echo self::get_error('num_adults');
 			echo '</div>';
+			if (LARP_Util::ask_reduced($this->config_data))
+				echo LARP_view::make_reduced_field($this->post_data->num_reduced ?? 0, self::get_error('num_reduced'));
 				
 			echo '<div class="rp_inline rp_field_small"><label for="num_children">'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN').'</label>';
 			echo LARP_view::make_number_field('num_children', $this->post_data->num_children, 0, 999);
@@ -265,8 +269,12 @@ function draw_main_form()
 			echo LARP_view::make_number_field('num_adults', $this->post_data->num_adults, 1, 999);
 			echo self::get_error('num_adults');
 			echo '</div>';
+			if (LARP_Util::ask_reduced($this->config_data))
+				echo LARP_view::make_reduced_field($this->post_data->num_reduced ?? 0, self::get_error('num_reduced'));
 			break;
 		}
+	if (LARP_Util::ask_reduced($this->config_data) && ($this->config_data->sb_people != NO_PEOPLE))
+		echo '<div class="rp_reduced_hint">'.LARP_Util::reduced_hint($this->config_data).'</div>';
 
 // Lead source		
 // if we have more than 1 configured leadsource, display the leadsource list		
@@ -453,6 +461,8 @@ function book2()
 		case NUM_ADULTS_CHILDREN_BABIES:
 			echo '<tr><td class="rp_left">'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_ADULTS').'</td><td class="rp_right">';
 			echo $this->post_data->num_adults.'</td></tr>';
+			if (!empty($this->post_data->num_reduced))
+				echo '<tr><td class="rp_left">'.LARP_Util::text_or_english('COM_RENTALOTPLUS_NUMBER_REDUCED').'</td><td class="rp_right">'.$this->post_data->num_reduced.'</td></tr>';
 				
 			echo '<tr><td class="rp_left">'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN').'</td><td class="rp_right">';
 			echo $this->post_data->num_children.'</td></tr>';
@@ -464,6 +474,8 @@ function book2()
 		case NUM_ADULTS_CHILDREN:
 			echo '<tr><td class="rp_left">'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_ADULTS').'</td><td class="rp_right">';
 			echo $this->post_data->num_adults.'</td></tr>';
+			if (!empty($this->post_data->num_reduced))
+				echo '<tr><td class="rp_left">'.LARP_Util::text_or_english('COM_RENTALOTPLUS_NUMBER_REDUCED').'</td><td class="rp_right">'.$this->post_data->num_reduced.'</td></tr>';
 				
 			echo '<tr><td class="rp_left">'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN').'</td><td class="rp_right">';
 			echo $this->post_data->num_children.'</td></tr>';
@@ -472,6 +484,8 @@ function book2()
 		case NUM_PEOPLE:
 			echo '<tr><td class="rp_left">'.Text::_('COM_RENTALOTPLUS_NUMBER_OF_ADULTS').'</td><td class="rp_right">';
 			echo $this->post_data->num_adults.'</td></tr>';
+			if (!empty($this->post_data->num_reduced))
+				echo '<tr><td class="rp_left">'.LARP_Util::text_or_english('COM_RENTALOTPLUS_NUMBER_REDUCED').'</td><td class="rp_right">'.$this->post_data->num_reduced.'</td></tr>';
 			break;
 		}
 

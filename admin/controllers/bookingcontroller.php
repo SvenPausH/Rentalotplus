@@ -122,6 +122,7 @@ $enq_data = $enq_model->getOne($enq_id);
 	if ($enq_data->num_adults > 0)							// 0 = the guest was not asked
 		{
 		$booking_data->num_adults = $enq_data->num_adults;
+		$booking_data->num_reduced = $enq_data->num_reduced;
 		$booking_data->num_children = $enq_data->num_children;
 		$booking_data->num_babies = $enq_data->num_babies;
 		}
@@ -183,7 +184,7 @@ function addFromBooking()
 	$this->currency_model->getCurrencyByCode($this->currency_model->getBaseCurrencyCode());
 	$booking_data = $this->booking_model->initData();
 	foreach (array('unit_id','salutation','forenames','surname','address1','address2','city','postcode','county','country',
-		'email','language','phone_home','phone_mobile','leadsource_id','num_adults','num_children','num_babies',
+		'email','language','phone_home','phone_mobile','leadsource_id','num_adults','num_reduced','num_children','num_babies',
 		'udf1','udf2','udf3','udf4','udf5','udl1','udl1_value') as $field)
 		if (isset($source->$field))
 			$booking_data->$field = $source->$field;

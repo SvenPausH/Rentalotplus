@@ -15,6 +15,7 @@
 		<field name="date_from" type="ladcalendar" label="COM_RENTALOTPLUS_ARRIVAL" />
 		<field name="date_to" type="ladcalendar" label="COM_RENTALOTPLUS_DEPARTURE" />
 		<field name="num_adults" type="number" min="1" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_ADULTS" />
+		<field name="num_reduced" type="number" min="0" max="999" default="0" label="COM_RENTALOTPLUS_NUMBER_REDUCED" description="COM_RENTALOTPLUS_NUMBER_REDUCED_DESC" />
 		<field name="num_children" type="number" min="0" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_CHILDREN" />
 		<field name="num_babies" type="number" min="0" max="999" label="COM_RENTALOTPLUS_NUMBER_OF_BABIES" />
 		<field name="booking_ref" type="text" label="COM_RENTALOTPLUS_BOOKING_REF" class="rp-clean" />

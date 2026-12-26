@@ -225,7 +225,11 @@ $html .= '<input type="hidden" name="task" id="task" value="ajax_submit">';
 			$html .= LARP_view::make_number_field($field_name, $this->post_data->$field_name, $min, 999);
 			$html .= self::get_error($field_name);
 			$html .= '</div>';
+			if (($field_name == 'num_adults') && LARP_Util::ask_reduced($this->config_data))
+				$html .= LARP_view::make_reduced_field($this->post_data->num_reduced, self::get_error('num_reduced'));
 			}
+		if (LARP_Util::ask_reduced($this->config_data))
+			$html .= '<div class="rp_reduced_hint">'.LARP_Util::reduced_hint($this->config_data).'</div>';
 		$html .= '</div>';
 		}
 
@@ -412,6 +416,7 @@ function draw_error_list()
 		'city'                => Text::_('COM_RENTALOTPLUS_CITY'),
 		'country'             => Text::_('COM_RENTALOTPLUS_COUNTRY'),
 		'num_adults'          => Text::_('COM_RENTALOTPLUS_NUMBER_OF_PEOPLE'),
+		'num_reduced'         => LARP_Util::text_or_english('COM_RENTALOTPLUS_NUMBER_REDUCED'),
 		'num_children'        => Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN'),
 		'num_babies'          => Text::_('COM_RENTALOTPLUS_NUMBER_OF_BABIES'),
 		'leadsource'          => Text::_('COM_RENTALOTPLUS_LEADSOURCE_PROMPT'),

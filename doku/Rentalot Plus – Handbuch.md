@@ -172,6 +172,35 @@ Unter **Konfiguration → Steuer** lassen sich getrennte Steuersätze für Unter
 
 Die **Kurtaxe** hat einen Namen, eine Beschreibung und eine Berechnungsgrundlage, etwa ein fester Betrag pro Person und Nacht. Dazu kommen eigene Sätze für Buchung, Erwachsene, Kinder und Babys, die Zahl freier Personen je Gruppe und eine Höchstzahl berechneter Nächte. Auf Wunsch fließen Steuer und Extras in die Berechnung ein.
 
+### Kurtaxe nach Saison und Objekt
+
+Hat der Ort verschiedene Sätze für Haupt- und Nebensaison, für Ermäßigte oder je nach Lage des Objekts, wird die Kurtaxe über Regelungen berechnet:
+
+1. Unter **Konfiguration → Steuer** die Berechnungsgrundlage „Nach Saison und Objekt (Kurtaxe-Regelungen)“ wählen und speichern.
+2. Unter **Konfiguration → Kurtaxe-Regelungen** mit **Neu** eine Regelung anlegen.
+
+Eine Regelung gilt für alle oder für bestimmte Objekte. Eine Regelung für ein bestimmtes Objekt hat Vorrang. Die Sätze sind ein Betrag pro Person, ein Betrag pro Buchung oder ein Prozentsatz vom Mietpreis.
+
+Wie An- und Abreisetag zählen, regelt die Satzung des Ortes. Das Beispiel zeigt einen Aufenthalt vom 1. bis 5. Mai:
+
+| Zählweise | Berechnet werden |
+| --- | --- |
+| Pro Nacht (An- und Abreisetag zusammen ein Tag) | 4 Tage, 1. bis 4. Mai |
+| Pro Tag (An- und Abreisetag zählen einzeln) | 5 Tage, 1. bis 5. Mai |
+| Pro Tag ohne Anreisetag | 4 Tage, 2. bis 5. Mai |
+| Einmalig pro Aufenthalt | einmal, Satz des Anreisetags |
+
+Die Tabelle der **Saisonzeiten** hat beliebig viele Zeilen:
+
+- Ohne Jahr gilt eine Zeile jedes Jahr, auch über den Jahreswechsel, zum Beispiel vom 1. November bis 28. Februar.
+- Eine Zeile mit Jahr hat Vorrang. So lassen sich neue Sätze schon vorher eintragen.
+- Beträge pro Person gibt es für Erwachsene, Ermäßigte, Kinder und Babys. Bleibt ein Feld leer, zahlen Ermäßigte wie Erwachsene, Kinder und Babys sind frei.
+- Wechselt die Saison während des Aufenthalts, gilt für jeden Tag der Satz seiner Saison.
+
+**Ermäßigte** sind ein Teil der Erwachsenen. In der Buchung steht ihre Zahl im Feld „davon ermäßigt“. Mit **Gäste nach Ermäßigten fragen** (Konfiguration → Steuer) erscheint das Feld auch im Anfrageformular und in der Online-Buchung, sofern dort nach der Zahl der Personen gefragt wird. Den Hinweis, wer ermäßigt ist, kann man selbst formulieren.
+
+Die Berechnung steht in der Buchung im Bereich **Zahlungen**. Nach Änderungen an Zeitraum oder Personen berechnet **Preise anzeigen** sie neu. Vorhandene Buchungen ändern sich durch neue Regelungen nicht von selbst.
+
 ## Anfragen
 
 Eine Anfrage ist eine unverbindliche Nachricht eines Gastes über das Anfrageformular der Website. Sie blockiert keine Tage im Kalender, bis sie in eine Buchung umgewandelt wird. Anfragen stehen im Menü **Anfragen**.
@@ -361,7 +390,7 @@ Beim Bearbeiten einer Vorlage mit Variablen zeigt Rentalot Plus die Liste aller 
 | Gruppe | Platzhalter |
 | --- | --- |
 | Gast | `%T_ANREDE%`, `%T_SALUTATION%`, `%T_FORENAMES%`, `%T_SURNAME%`, `%T_NAME%`, `%T_EMAIL%`, `%T_HOME_PHONE%`, `%T_MOBILE_PHONE%`, `%T_ADDRESS%`, `%T_CITY%`, `%T_POSTCODE%`, `%T_COUNTRY%` |
-| Aufenthalt | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
+| Aufenthalt | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_REDUCED%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
 | Preise | `%T_BASE_PRICE%`, `%T_EXTRAS%`, `%T_EXTRAS_PRICE%`, `%T_DISCOUNT%`, `%T_TOURIST_TAX%`, `%T_DEPOSIT%`, `%T_TOTAL_PRICE%`, `%T_TOTAL_COST%`, Netto- und Steuerbeträge (`%T_TOTAL_NET%`, `%T_TOTAL_TAX%` …) |
 | Zahlungen | `%T_PAYMENT_DATE_1%` bis `_4%`, `%T_PAYMENT_AMOUNT_1%` bis `_4%`, `%T_AMOUNT_PAID%`, `%T_AMOUNT_DUE%`, `%T_TOTAL_DUE%`, `%T_TOTAL_DUE_NOW%`, `%T_DATE_DUE%`, `%T_PAYMENT_LINK%` |
 | Sonstiges | `%T_MYBOOKING_LINK%`, `%T_SITE_NAME%`, `%T_SITE_URL%`, `%T_DATE_TODAY%`, `%T_LEAD_SOURCE%`, `%T_VOUCHER_CODE%`, `%T_UDF1%` bis `%T_UDF5%`, `%T_UDL1%`, `%T_B_NOTES%` |

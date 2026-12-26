@@ -223,6 +223,8 @@ function edit($tpl = null)
 	if ($this->enquiry_data->num_adults > 0)
 		{
 		$details['COM_RENTALOTPLUS_NUMBER_OF_ADULTS'] = $this->enquiry_data->num_adults;
+		if ($this->enquiry_data->num_reduced > 0)
+			$details['COM_RENTALOTPLUS_NUMBER_REDUCED'] = $this->enquiry_data->num_reduced;
 		$details['COM_RENTALOTPLUS_NUMBER_OF_CHILDREN'] = $this->enquiry_data->num_children;
 		$details['COM_RENTALOTPLUS_NUMBER_OF_BABIES'] = $this->enquiry_data->num_babies;
 		}

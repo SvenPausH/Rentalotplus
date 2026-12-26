@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta1 – 26.12.2026 (Testversion)
+
+**Kurtaxe nach Saison und Objekt**
+- Neue Seite **Konfiguration → Kurtaxe-Regelungen**: beliebig viele Saisonzeiten mit Tag, Monat und optionalem Jahr, auch über den Jahreswechsel. Eine Zeile mit Jahr hat Vorrang. So lassen sich neue Sätze schon vorher eintragen.
+- Eigene Sätze für Erwachsene, Ermäßigte, Kinder und Babys, ein Betrag pro Buchung oder ein Prozentsatz vom Mietpreis.
+- Die Zählweise ist einstellbar: pro Nacht, pro Tag mit An- und Abreisetag, pro Tag ohne Anreisetag oder einmalig pro Aufenthalt. Dazu Höchstzahl der Tage und freie Personen.
+- Eine Regelung gilt für alle oder für bestimmte Objekte. Die für ein bestimmtes Objekt hat Vorrang.
+- Eingeschaltet wird das unter **Konfiguration → Steuer** mit der Berechnungsgrundlage „Nach Saison und Objekt“. Ohne diese Einstellung bleibt die Kurtaxe wie bisher. Vorhandene Buchungen ändern sich nicht.
+
+**Ermäßigte**
+- Neues Feld „davon ermäßigt“ in der Buchung. Auf Wunsch erscheint es mit eigenem Hinweistext auch im Anfrageformular und in der Online-Buchung. Beim Umwandeln einer Anfrage wird es übernommen.
+- Neue Variable `%T_NUM_REDUCED%` für E-Mails und Vorlagen.
+
 ## 22.31 – 26.12.2026
 
 **Anfrageformular: Kontaktdaten, Personen und Extras**

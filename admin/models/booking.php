@@ -98,6 +98,7 @@ function initData()
     $this->_data->udl1 = '';
     $this->_data->udl1_value = '';
 	$this->_data->num_adults = 1;
+	$this->_data->num_reduced = 0;
 	$this->_data->num_children = 0;
 	$this->_data->num_babies = 0;
 	$this->_data->_enq_id = 0;					// not stored in the booking table
@@ -266,7 +267,7 @@ function store($config_data=null)
 	
     $this->ladb_zero_amounts(array('base_price','security_price','extras_price','payment1_amount','payment2_amount',
 		'payment3_amount','payment4_amount','deposit_return_amount','discount','num_periods','extras_tax_rate','accommodation_tax_rate',
-		'num_adults','num_children','num_babies','leadsource_id','tourist_tax','uopa_amount','uopa_people',
+		'num_adults','num_reduced','num_children','num_babies','leadsource_id','tourist_tax','uopa_amount','uopa_people',
 		'payment1_paid','payment2_paid','payment3_paid','payment4_paid'));
     
     $noquote = $this->ladb_null_dates(array('date_booked','payment1_due','payment2_due','payment3_due','payment4_due'));
@@ -817,6 +818,11 @@ function check($not_schedule, $config_data)
 
 	if (!LARP_Util::is_posint($this->_data->num_adults, false, 1, 999))
 		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').' '.Text::_('COM_RENTALOTPLUS_NUMBER_OF_ADULTS');
+
+	if (!LARP_Util::is_posint($this->_data->num_reduced, true, 0, 999))
+		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').' '.Text::_('COM_RENTALOTPLUS_NUMBER_REDUCED');
+	elseif ((int) $this->_data->num_reduced > (int) $this->_data->num_adults)
+		$errors[] = Text::_('COM_RENTALOTPLUS_REDUCED_TOO_MANY');
 
 	if (!LARP_Util::is_posint($this->_data->num_children, true, 0, 999))
 		$errors[] = Text::_('COM_RENTALOTPLUS_INVALID').' '.Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN');

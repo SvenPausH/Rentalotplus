@@ -180,7 +180,7 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
     $booking_model->_data->udf5 = $post_data->udf5;
     $booking_model->_data->udl1 = $post_data->udl1;
     $booking_model->_data->udl1_value = $post_data->udl1_value;
-	foreach (array('address1', 'postcode', 'city', 'country', 'num_adults', 'num_children', 'num_babies') as $field)
+	foreach (array('address1', 'postcode', 'city', 'country', 'num_adults', 'num_reduced', 'num_children', 'num_babies') as $field)
 		$booking_model->_data->$field = $post_data->$field;
 	LARP_Util::set_booking_phone($booking_model->_data, $post_data->phone);
 	$extras_text = $extra_model->describeEnquiryQuantities($post_data->extras ?? '', Factory::getLanguage()->getTag());
@@ -341,6 +341,8 @@ static function make_combined_comments($data, $config_data, $extras_text = '')
 	$enq_people = $config_data->enq_people ?? 0;
 	if ($enq_people > 0)
 		$details[] = Text::_(($enq_people == 1) ? 'COM_RENTALOTPLUS_NUMBER_OF_PEOPLE' : 'COM_RENTALOTPLUS_NUMBER_OF_ADULTS').': '.$data->num_adults;
+	if ($data->num_reduced > 0)
+		$details[] = LARP_Util::text_or_english('COM_RENTALOTPLUS_NUMBER_REDUCED').': '.$data->num_reduced;
 	if ($enq_people > 1)
 		$details[] = Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN').': '.$data->num_children;
 	if ($enq_people > 2)

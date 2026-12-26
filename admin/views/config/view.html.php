@@ -92,6 +92,11 @@ function display($tpl = null)
 		'name' => 'COM_RENTALOTPLUS_TAX',
 		'desc' => 'COM_RENTALOTPLUS_CONFIG_TAX_DESC'),
 	array(
+		'link' => LARP_COMPONENT_LINK.'&controller=ttax',
+		'icon' => 'config_tax.png',
+		'name' => 'COM_RENTALOTPLUS_TTAX_RULES',
+		'desc' => 'COM_RENTALOTPLUS_TTAX_RULES_DESC'),
+	array(
 		'link' => LARP_COMPONENT_LINK.'&controller=extra',
 		'icon' => 'config_extras.png',
 		'name' => 'COM_RENTALOTPLUS_EXTRAS',

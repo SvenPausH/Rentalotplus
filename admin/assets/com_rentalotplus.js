@@ -59,7 +59,53 @@ jQuery('.rpj-price-set-checked').on('click', rp_price_set_checked);
         }
     rp_init_date_pickers();
     rp_init_default_extras();
+    rp_init_ttax_seasons();
 });
+
+//-------------------------------------------------------------------------------------
+// The table of seasons of a tourist tax rule: add and remove rows, show the columns for the selected type of rates
+//
+function rp_init_ttax_seasons()
+{
+    var table = document.querySelector('.rpj-ttax-seasons');
+    if (!table)
+        return;
+    var body = table.querySelector('tbody');
+    var rate_type = document.querySelector('select[name="rate_type"]');
+    var template = document.getElementById('rpj-ttax-row');
+
+    function show_columns()
+        {
+        var name = {1: 'person', 2: 'booking', 3: 'percent'}[rate_type.value];
+        table.closest('form').querySelectorAll('[data-rate]').forEach(function(element)
+            {
+            element.hidden = (element.dataset.rate.split(' ').indexOf(name) == -1);
+            });
+        }
+
+    function add_row()
+        {
+        body.appendChild(template.content.cloneNode(true));
+        show_columns();
+        }
+
+    rate_type.addEventListener('change', show_columns);
+    document.querySelector('.rpj-ttax-add').addEventListener('click', function()
+        {
+        add_row();
+        body.lastElementChild.querySelector('input').focus();
+        });
+    body.addEventListener('click', function(e)
+        {
+        var button = e.target.closest('.rpj-ttax-remove');
+        if (!button)
+            return;
+        button.closest('tr').remove();
+        if (!body.rows.length)
+            add_row();
+        });
+    show_columns();
+}
 
 //-------------------------------------------------------------------------------------
 // New booking: extras that are only offered for some units get their default quantity when one of these units is selected

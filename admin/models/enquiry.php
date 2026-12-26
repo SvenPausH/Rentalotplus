@@ -60,6 +60,7 @@ $this->_data->udl1 = $jinput->get('udl1', 0, 'int');
 		$this->_data->country = '';
 	$enq_people = $config_data->enq_people ?? 0;
 	$this->_data->num_adults = ($enq_people >= 1) ? $jinput->get('num_adults', 1, 'int') : 0;		// 0 = not asked
+	$this->_data->num_reduced = (($enq_people >= 1) && LARP_Util::ask_reduced($config_data)) ? $jinput->get('num_reduced', 0, 'int') : 0;
 	$this->_data->num_children = ($enq_people >= 2) ? $jinput->get('num_children', 0, 'int') : 0;
 	$this->_data->num_babies = ($enq_people >= 3) ? $jinput->get('num_babies', 0, 'int') : 0;
 	$this->_data->_extra_qty = array();
@@ -211,6 +212,10 @@ function check_data(&$errorMessages, $leadsource_list, $config_data, $unit_data,
 		{
 		if (!LARP_Util::is_posint($this->_data->num_adults, false, 1, 999))
 			$errorMessages['num_adults'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		if (!LARP_Util::is_posint($this->_data->num_reduced, true, 0, 999))
+			$errorMessages['num_reduced'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		elseif ((int) $this->_data->num_reduced > (int) $this->_data->num_adults)
+			$errorMessages['num_reduced'] = LARP_Util::text_or_english('COM_RENTALOTPLUS_REDUCED_TOO_MANY');
 		if (!LARP_Util::is_posint($this->_data->num_children, true, 0, 999))
 			$errorMessages['num_children'] = Text::_('COM_RENTALOTPLUS_INVALID');
 		if (!LARP_Util::is_posint($this->_data->num_babies, true, 0, 999))

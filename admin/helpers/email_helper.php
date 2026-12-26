@@ -76,6 +76,7 @@ define("T_COUNTY",           "%T_COUNTY%");             // 14.01
 define("T_COUNTRY",          "%T_COUNTRY%");            // 14.01
 define("T_NUM_ADULTS",       "%T_NUM_ADULTS%");         // 14.04
 define("T_NUM_CHILDREN",     "%T_NUM_CHILDREN%");       // 14.04
+define("T_NUM_REDUCED",      "%T_NUM_REDUCED%");        // 22.32
 define("T_NUM_BABIES",       "%T_NUM_BABIES%");         // 14.04
 define("T_NUM_PEOPLE",       "%T_NUM_PEOPLE%");         // 14.05
 define("T_NIGHTS",           "%T_NIGHTS%");             // 14.05
@@ -512,6 +513,10 @@ static function email_resolve(&$booking_data, $variable, $date_format)
             $value = $booking_data->num_adults;
             break;
             
+        case T_NUM_REDUCED:
+            $value = (int) ($booking_data->num_reduced ?? 0);
+            break;
+
         case T_NUM_CHILDREN:
             $value = $booking_data->num_children;
             break;
