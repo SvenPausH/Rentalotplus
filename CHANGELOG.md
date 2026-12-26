@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.31-beta4 – 26.12.2026 (Testversion)
+
+**Extras im Anfrageformular: für jedes Extra einstellbar**
+- Neue Einstellung **Im Anfrageformular** bei jedem Extra (Konfiguration → Extras): „Auswählbar“, „Nur anzeigen“ oder „nicht angezeigt“. Bei „Nur anzeigen“ sieht der Gast Name, Beschreibung und Preis mit dem Hinweis „wird von uns berechnet“, kann aber keine Menge eingeben. Nach dem Update sind alle Extras „Auswählbar“.
+- Extras, die der Gast nicht auswählen konnte, bekommen beim Umwandeln in eine Buchung ihren Standardwert.
+
 ## 22.31-beta3 – 26.12.2026 (Testversion)
 
 **Umlaute an der Längengrenze**

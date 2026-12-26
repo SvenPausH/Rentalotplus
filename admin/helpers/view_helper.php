@@ -239,6 +239,7 @@ static function draw_extras($extras_list, $currency_format, $currency_symbol, $c
 
 //-----------------------------------------------------------------------------------
 // Draw the extras with quantity fields, for the booking and the enquiry form
+// Extras with 'info_only' have no quantity field, see show_in_enquiry
 //
 static function draw_extras_form($extras_list, $qty_array, $errors, $config_data, $currency_format, $currency_symbol)
 {
@@ -300,7 +301,10 @@ static function draw_extras_form($extras_list, $qty_array, $errors, $config_data
 		$max = 999;
 		if ($extra['max_available'] > 0)
 			$max = $extra['max_available'];
-		$html .= self::make_number_field('extra_qty['.$id.']', $qty, $extra['min_allowed'], $max);
+		if (empty($extra['info_only']))
+			$html .= self::make_number_field('extra_qty['.$id.']', $qty, $extra['min_allowed'], $max);
+		else
+			$html .= LARP_Util::text_or_english('COM_RENTALOTPLUS_EXTRA_INFO_ONLY');
 		$html .= '<div class="rp_error">'.($errors['x_'.$id] ?? '').'</div>';
 		$html .= '</td></tr>';
 		}

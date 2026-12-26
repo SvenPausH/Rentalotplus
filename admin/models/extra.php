@@ -40,6 +40,7 @@ $this->_data->unit_list = '';
 	$this->_data->translations = '';
 	if (LARP_Util::ensure_extra_report_column())
 		$this->_data->show_in_report = 0;
+	$this->_data->show_in_enquiry = 1;
 	return $this->_data;
 }
 	
@@ -148,7 +149,7 @@ function getOne($id)
 function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 {
 	if ($booking_id > 0)
-		$query = "SELECT E.id, E.published, E.price_type, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
+		$query = "SELECT E.id, E.published, E.show_in_enquiry, E.price_type, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
 					B.total_price, E.Price as extra_price, B.quantity, E.max_available, E.min_allowed, E.default_num, E.translations
 					FROM `#__rentalot_plus_extras` as E
 					LEFT OUTER JOIN (select * from `#__rentalot_plus_bookingextras`
@@ -156,7 +157,7 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
                         ON E.`id` = B.`extra_id`";
 	else
 		{
-		$query = 'SELECT E.id, E.published, E.price_type, E.icon, E.extra_name, E.ordering, E.unit_list,
+		$query = 'SELECT E.id, E.published, E.show_in_enquiry, E.price_type, E.icon, E.extra_name, E.ordering, E.unit_list,
 					E.Price as extra_price, 0 as quantity, E.max_available, E.description, E.min_allowed, E.default_num, E.translations
 					FROM `#__rentalot_plus_extras` AS E';
 		if ($published == 1)
@@ -198,6 +199,7 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 		$booked_extras[$row->id]['extra_name'] = $row->extra_name;
 		$booked_extras[$row->id]['unit_list'] = $unit_list;
 		$booked_extras[$row->id]['published'] = $row->published;
+		$booked_extras[$row->id]['show_in_enquiry'] = $row->show_in_enquiry;
 		if (!isset($row->quantity))
 			$booked_extras[$row->id]['equantity'] = 0;
 		else
@@ -318,17 +320,17 @@ function setDefaultQuantities(&$booked_extras, $unit_id)
 
 //-------------------------------------------------------------------------------
 // Set the quantities from an enquiry. $json is the extras column, see getPostData() in the enquiry model
-// Returns false if the guest was not asked for extras
+// Extras that the guest could not select get their default quantity, so this also works if the guest was not asked at all
 //
-function setEnquiryQuantities(&$booked_extras, $json)
+function setEnquiryQuantities(&$booked_extras, $json, $unit_id)
 {
+	$this->setDefaultQuantities($booked_extras, $unit_id);
 	$quantities = json_decode((string) $json, true);
 	if (!is_array($quantities) || empty($booked_extras))
-		return false;
+		return;
 	foreach ($quantities as $id => $quantity)
 		if (isset($booked_extras[$id]))
 			$booked_extras[$id]['equantity'] = max(0, (int) $quantity);
-	return true;
 }
 
 //-------------------------------------------------------------------------------
@@ -428,6 +430,7 @@ function getPostData()
 	$this->_data->default_num = $jinput->get('default_num', 0, 'int');
 	$this->_data->ordering = $jinput->get('ordering', 0, 'int');
 $this->_data->unit_list = $jinput->get('unit_list', '', 'STRING');
+	$this->_data->show_in_enquiry = min(2, max(0, $jinput->get('show_in_enquiry', 1, 'int')));
 	if (isset($this->_data->show_in_report))
 		$this->_data->show_in_report = min(2, max(0, $jinput->get('show_in_report', 0, 'int')));
 

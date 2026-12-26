@@ -151,6 +151,7 @@ Extras are bookable additional services such as final cleaning, bed linen, towel
 | Minimum, maximum available, default | Allowed quantity; a minimum of 1 makes an extra mandatory, such as final cleaning. 0 for “maximum” means no limit. The default is already filled in on the forms and in a new booking in the back end. |
 | Units | Which units the extra is offered for. |
 | Show in housekeeping report | Whether the extra appears as a column in the housekeeping report, with the quantity or just an “X”. |
+| In the enquiry form | “Selectable”: the guest enters the number. “Show only”: the guest sees name, description and price, for example for an energy charge that you calculate yourself. “Not shown”: the extra does not appear on the enquiry page. |
 
 ### Discounts
 
@@ -196,7 +197,7 @@ The list shows in its own column whether an enquiry has been actioned. Clicking 
 
 ### Converting to a booking
 
-**Convert To Booking** creates a booking from the enquiry and copies unit, period, name, email and message. Contact details, people and extras are copied as well if the form asks for them. If it does not ask for extras, their defaults apply. German mobile numbers go to the “Mobile phone” field, all others to “Home phone”. The booking then opens for checking: set the status, check prices and payment schedule, and save.
+**Convert To Booking** creates a booking from the enquiry and copies unit, period, name, email and message. Contact details, people and extras are copied as well if the form asks for them. Extras that the guest could not select get their default number. German mobile numbers go to the “Mobile phone” field, all others to “Home phone”. The booking then opens for checking: set the status, check prices and payment schedule, and save.
 
 When saving, Rentalot Plus checks the phone numbers (chapter “Bookings”). If a phone field contains something that is not a number, it must be corrected before saving.
 

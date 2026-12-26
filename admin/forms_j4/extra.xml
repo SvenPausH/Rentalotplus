@@ -15,6 +15,11 @@
 			<option value="1">COM_RENTALOTPLUS_SHOW_IN_REPORT_QTY</option>
 			<option value="2">COM_RENTALOTPLUS_SHOW_IN_REPORT_MARK</option>
 		</field>
+		<field name="show_in_enquiry" type="list" default="1" label="COM_RENTALOTPLUS_SHOW_IN_ENQUIRY" description="COM_RENTALOTPLUS_SHOW_IN_ENQUIRY_DESC" >
+			<option value="1">COM_RENTALOTPLUS_SHOW_IN_ENQUIRY_SELECT</option>
+			<option value="2">COM_RENTALOTPLUS_SHOW_IN_ENQUIRY_INFO</option>
+			<option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+		</field>
    	</fieldset>
 
    	<fieldset name="translatables" label="" class="">

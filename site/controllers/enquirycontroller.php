@@ -49,10 +49,9 @@ function display($cachable = false, $urlparams = false)
 
 	$errorMessages = array();
 	$extras_list = $extra_model->getOneBookingExtras(0, $current_currency_row->customer_rate, 1, $context['unit_id']);	// all extras repriced at the chosen currency rate
-	if ($extras_list === false)
-		$extras_list = array();
+	$extras_list = self::extras_for_enquiry($extras_list, $selectable_extras);
 	$country_codes = $this->getModel('country')->getCountryArray('1', Text::_('COM_RENTALOTPLUS_SELECT'));
-	$post_data = $enq_model->getPostData($config_data, $extras_list);
+	$post_data = $enq_model->getPostData($config_data, $selectable_extras);
 
 // Initialise the name and email with the logged in User
 
@@ -114,12 +113,11 @@ function ajax_submit()
 
 	$errorMessages = array();
 	$extras_list = $extra_model->getOneBookingExtras(0, $current_currency_row->customer_rate, 1, $context['unit_id']);	// all extras repriced at the chosen currency rate
-	if ($extras_list === false)
-		$extras_list = array();
+	$extras_list = self::extras_for_enquiry($extras_list, $selectable_extras);
 	$country_codes = $this->getModel('country')->getCountryArray('1', Text::_('COM_RENTALOTPLUS_SELECT'));
-	$post_data = $enq_model->getPostData($config_data, $extras_list);
+	$post_data = $enq_model->getPostData($config_data, $selectable_extras);
 	$unit_data = $unit_model->getOne($context['unit_id']);
-$check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, $unit_data, $extras_list);
+$check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, $unit_data, $selectable_extras);
 	if ($check)
 		$check = $enq_model->check_spam($errorMessages);		// honeypot, time trap and flood limits
 
@@ -279,6 +277,25 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
 	
 	$message = LARP_email::email_merge($booking_model->_data, $confirm_template, $date_format);
 	echo '<div class="rp_page">'.$message.'</div>';
+}
+
+//-------------------------------------------------------------------------------
+// The extras that are shown on the enquiry page. $selectable returns those that the guest can select
+//
+static function extras_for_enquiry($extras_list, &$selectable)
+{
+	$shown = array();
+	$selectable = array();
+	foreach (($extras_list ?: array()) as $id => $extra)
+		{
+		if ($extra['show_in_enquiry'] == 0)
+			continue;
+		$extra['info_only'] = ($extra['show_in_enquiry'] == 2);
+		$shown[$id] = $extra;
+		if (!$extra['info_only'])
+			$selectable[$id] = $extra;
+		}
+	return $shown;
 }
 
 //-------------------------------------------------------------------------------

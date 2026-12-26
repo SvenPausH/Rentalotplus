@@ -125,8 +125,7 @@ $enq_data = $enq_model->getOne($enq_id);
 		$booking_data->num_children = $enq_data->num_children;
 		$booking_data->num_babies = $enq_data->num_babies;
 		}
-	if (!$extra_model->setEnquiryQuantities($booked_extras, $enq_data->extras))
-		$extra_model->setDefaultQuantities($booked_extras, $booking_data->unit_id);
+	$extra_model->setEnquiryQuantities($booked_extras, $enq_data->extras, $booking_data->unit_id);
 	$booking_data->_enq_id = $enq_id;
 	$booking_data->udf1 = $enq_data->udf1;
 	$booking_data->udf2 = $enq_data->udf2;

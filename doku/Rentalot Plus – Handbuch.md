@@ -151,6 +151,7 @@ Extras sind buchbare Zusatzleistungen wie Endreinigung, Bettwäsche, Handtücher
 | Mindestens, Maximal verfügbar, Standardwert | Erlaubte Menge; ein Mindestwert von 1 macht ein Extra zur Pflicht, etwa die Endreinigung. 0 bei „Maximal“ bedeutet ohne Grenze. Der Standardwert ist in den Formularen und bei einer neuen Buchung im Backend schon eingetragen. |
 | Objekte | Für welche Objekte das Extra angeboten wird. |
 | Im Reinigungsbericht anzeigen | Ob das Extra als Spalte im Reinigungsbericht erscheint, mit der Menge oder nur als „X“. |
+| Im Anfrageformular | „Auswählbar“: Der Gast gibt die Menge an. „Nur anzeigen“: Er sieht Name, Beschreibung und Preis, zum Beispiel bei einer Energiepauschale, die du selbst berechnest. „Nicht angezeigt“: Das Extra erscheint nicht auf der Anfrageseite. |
 
 ### Rabatte
 
@@ -196,7 +197,7 @@ Die Liste zeigt in einer eigenen Spalte, ob eine Anfrage bearbeitet ist. Ein Kli
 
 ### In Buchung umwandeln
 
-**In Buchung umwandeln** legt aus der Anfrage eine Buchung an und übernimmt Objekt, Zeitraum, Name, E-Mail und Nachricht. Kontaktdaten, Personen und Extras kommen dazu, wenn das Formular danach fragt. Fragt es nicht nach Extras, gelten deren Standardwerte. Deutsche Mobilnummern landen im Feld „Mobil“, alle anderen unter „Telefon“. Die Buchung öffnet sich danach zum Prüfen: Status setzen, Preise und Zahlungsplan kontrollieren und speichern.
+**In Buchung umwandeln** legt aus der Anfrage eine Buchung an und übernimmt Objekt, Zeitraum, Name, E-Mail und Nachricht. Kontaktdaten, Personen und Extras kommen dazu, wenn das Formular danach fragt. Extras, die der Gast nicht auswählen konnte, bekommen ihren Standardwert. Deutsche Mobilnummern landen im Feld „Mobil“, alle anderen unter „Telefon“. Die Buchung öffnet sich danach zum Prüfen: Status setzen, Preise und Zahlungsplan kontrollieren und speichern.
 
 Beim Speichern prüft Rentalot Plus die Telefonnummern (Kapitel „Buchungen“). Steht im Telefonfeld etwas, das keine Nummer ist, muss es vor dem Speichern korrigiert werden.
 

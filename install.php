@@ -358,6 +358,7 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	$this->add_column('#__rentalot_plus_prices', 'advertised_price_1', "decimal(10,2) NOT NULL DEFAULT 0");		// 22.03
 	$this->add_column('#__rentalot_plus_prices', 'advertised_price_2', "decimal(10,2) NOT NULL DEFAULT 0");		// 22.03
 	$this->add_column('#__rentalot_plus_extras', 'show_in_report',"tinyint(1) NOT NULL DEFAULT 0");			// 22.02 housekeeping report
+	$this->add_column('#__rentalot_plus_extras', 'show_in_enquiry',"tinyint(1) NOT NULL DEFAULT 1");		// 22.31 0 = no, 1 = guests can select it, 2 = information only
 	$this->add_column('#__rentalot_plus_sync', 'desc_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02 iCal export options
 	$this->add_column('#__rentalot_plus_sync', 'desc_template_id', "int(11) NOT NULL DEFAULT 0");			// 22.02
 	$this->add_column('#__rentalot_plus_sync', 'date_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02
@@ -842,6 +843,7 @@ function create_tables()
 		  `default_num` int(11) NOT NULL DEFAULT 0,
 `translations` text NOT NULL,
 		  `show_in_report` tinyint(1) NOT NULL DEFAULT 0,
+		  `show_in_enquiry` tinyint(1) NOT NULL DEFAULT 1,
 		  PRIMARY KEY  (`id`)
 		) DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
 
