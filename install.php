@@ -336,6 +336,15 @@ public function postflight($type, $parent)
 	$this->add_column('#__rentalot_plus_enquiries', 'udf5', "VARCHAR(255) NOT NULL DEFAULT ''");
 	$this->add_column('#__rentalot_plus_enquiries', 'udl1', "VARCHAR(255) NOT NULL DEFAULT ''");
 	$this->add_column('#__rentalot_plus_enquiries', 'udl1_value', "VARCHAR(255) NOT NULL DEFAULT ''");
+	$this->add_column('#__rentalot_plus_enquiries', 'phone', "varchar(30) NOT NULL DEFAULT ''");			// 22.31 contact details, people and extras
+	$this->add_column('#__rentalot_plus_enquiries', 'address1', "varchar(150) NOT NULL DEFAULT ''");		// 22.31
+	$this->add_column('#__rentalot_plus_enquiries', 'postcode', "varchar(15) NOT NULL DEFAULT ''");			// 22.31
+	$this->add_column('#__rentalot_plus_enquiries', 'city', "varchar(50) NOT NULL DEFAULT ''");				// 22.31
+	$this->add_column('#__rentalot_plus_enquiries', 'country', "varchar(50) NOT NULL DEFAULT ''");			// 22.31
+	$this->add_column('#__rentalot_plus_enquiries', 'num_adults', "smallint(6) NOT NULL DEFAULT 0");		// 22.31
+	$this->add_column('#__rentalot_plus_enquiries', 'num_children', "smallint(6) NOT NULL DEFAULT 0");		// 22.31
+	$this->add_column('#__rentalot_plus_enquiries', 'num_babies', "smallint(6) NOT NULL DEFAULT 0");		// 22.31
+	$this->add_column('#__rentalot_plus_enquiries', 'extras', "text NULL");									// 22.31 quantities as JSON, NULL = not asked
 	$this->add_column('#__rentalot_plus_units', 'short_description', "text NOT NULL DEFAULT ''");
 	$this->add_column('#__rentalot_plus_units', 'latitude', "DECIMAL(18,15) NOT NULL DEFAULT 0");
 	$this->add_column('#__rentalot_plus_units', 'longitude', "DECIMAL(18,15) NOT NULL DEFAULT 0");
@@ -806,6 +815,15 @@ function create_tables()
 		  `udf5` varchar(255) NOT NULL DEFAULT '',
 		  `udl1` varchar(255) NOT NULL DEFAULT '',
 		  `udl1_value` varchar(255) NOT NULL DEFAULT '',
+		  `phone` varchar(30) NOT NULL DEFAULT '',
+		  `address1` varchar(150) NOT NULL DEFAULT '',
+		  `postcode` varchar(15) NOT NULL DEFAULT '',
+		  `city` varchar(50) NOT NULL DEFAULT '',
+		  `country` varchar(50) NOT NULL DEFAULT '',
+		  `num_adults` smallint(6) NOT NULL DEFAULT 0,
+		  `num_children` smallint(6) NOT NULL DEFAULT 0,
+		  `num_babies` smallint(6) NOT NULL DEFAULT 0,
+		  `extras` text NULL,
 		  PRIMARY KEY (`id`)
 		)  DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
 
@@ -1430,6 +1448,13 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_salutation_opt',  'value' => '2'),
 		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_msg_opt',  'value' => '2'),
 		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_leadsource',  'value' => '2'),
+		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_phone_opt',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_address1_opt',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_postcode_opt',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_city_opt',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_country_opt',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_people',  'value' => '0'),
+		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_select_extras',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_captcha',  'value' => '0'),
 		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_captcha_prompt', 'value' => 'Please enter the characters shown'),
 		array('category' => CONFIG_CATEGORY_ENQUIRY, 'name' => 'enq_captcha_colour', 'value' => 'ad9c58'),

@@ -148,7 +148,7 @@ Extras sind buchbare Zusatzleistungen wie Endreinigung, Bettwäsche, Handtücher
 | --- | --- |
 | Name, Icon, Beschreibung | Anzeige im Formular und in der Extras-Übersicht. |
 | Preis-Typ und Preis | Wie der Preis berechnet wird: pro Buchung, pro Nacht, pro Woche oder pro Stück, jeweils auch pro Person oder nur für Erwachsene, Kinder oder Babys. |
-| Mindestens, Maximal verfügbar, Standardwert | Erlaubte Menge; ein Mindestwert von 1 macht ein Extra zur Pflicht, etwa die Endreinigung. 0 bei „Maximal“ bedeutet ohne Grenze. |
+| Mindestens, Maximal verfügbar, Standardwert | Erlaubte Menge; ein Mindestwert von 1 macht ein Extra zur Pflicht, etwa die Endreinigung. 0 bei „Maximal“ bedeutet ohne Grenze. Der Standardwert ist in den Formularen und bei einer neuen Buchung im Backend schon eingetragen. |
 | Objekte | Für welche Objekte das Extra angeboten wird. |
 | Im Reinigungsbericht anzeigen | Ob das Extra als Spalte im Reinigungsbericht erscheint, mit der Menge oder nur als „X“. |
 
@@ -181,6 +181,7 @@ Unter **Konfiguration → Anfrageoptionen** wird festgelegt, was das Formular ze
 
 - Untertitel, Liste der Extras und Beschreibungstext (oben, unten oder gar nicht).
 - Anrede, Nachrichtenfeld und Quelle jeweils als „nicht angezeigt“, „optional“ oder „erforderlich“; Beschriftung und Höhe des Nachrichtenfelds.
+- Im Reiter **Kontaktdaten und Extras**: Telefon, Straße, PLZ, Ort und Land, jeweils „nicht angezeigt“, „optional“ oder „erforderlich“, dazu die Zahl der Personen und ob der Gast die Extras schon im Formular auswählt.
 - Ob der Gast eine Kopie seiner Anfrage per E-Mail bekommt: nie, auf Wunsch oder immer.
 - Die Datenschutzerklärung als Textvorlage oder als Link.
 - Ein Schutz gegen Spam: klassisches Captcha (Wörter oder Rechenaufgaben), Google reCAPTCHA oder hCaptcha.
@@ -195,7 +196,7 @@ Die Liste zeigt in einer eigenen Spalte, ob eine Anfrage bearbeitet ist. Ein Kli
 
 ### In Buchung umwandeln
 
-**In Buchung umwandeln** legt aus der Anfrage eine Buchung an und übernimmt Objekt, Zeitraum, Personen, Kontaktdaten, Extras und Nachricht. Die Buchung öffnet sich danach zum Prüfen: Status setzen, Preise und Zahlungsplan kontrollieren und speichern.
+**In Buchung umwandeln** legt aus der Anfrage eine Buchung an und übernimmt Objekt, Zeitraum, Name, E-Mail und Nachricht. Kontaktdaten, Personen und Extras kommen dazu, wenn das Formular danach fragt. Fragt es nicht nach Extras, gelten deren Standardwerte. Deutsche Mobilnummern landen im Feld „Mobil“, alle anderen unter „Telefon“. Die Buchung öffnet sich danach zum Prüfen: Status setzen, Preise und Zahlungsplan kontrollieren und speichern.
 
 Beim Speichern prüft Rentalot Plus die Telefonnummern (Kapitel „Buchungen“). Steht im Telefonfeld etwas, das keine Nummer ist, muss es vor dem Speichern korrigiert werden.
 
@@ -600,7 +601,7 @@ Alle Fristen werden in Tagen angegeben; 0 bedeutet, dass nichts gelöscht wird. 
 | Abgeschlossene Buchungen anonymisieren nach | Betrifft abgeschlossene und stornierte Buchungen, gezählt ab dem Abreisetag. Vor- und Nachname werden auf den Anfangsbuchstaben gekürzt, Straße, PLZ, E-Mail und Telefonnummern geleert. Zeitraum, Ort und Beträge bleiben für Berichte erhalten. |
 | Abgeschlossene Buchungen löschen nach | Abgeschlossene und stornierte Buchungen werden vollständig gelöscht, gezählt ab dem Abreisetag. |
 | Buchungsdokumente löschen nach | Dateien aus „Meine Buchung“ werden gelöscht. |
-| Anfragen anonymisieren nach, Anfragen löschen nach | Dasselbe für Anfragen. |
+| Anfragen anonymisieren nach, Anfragen löschen nach | Dasselbe für Anfragen, gezählt ab dem Tag der Anfrage. Beim Anonymisieren werden auch die Nachricht und die benutzerdefinierten Textfelder geleert, weil dort oft Adressen stehen. |
 | Vergangene Preise löschen nach | Alte Preiszeiträume werden entfernt. |
 | Protokolleinträge löschen nach | Alte Einträge des Systemprotokolls, die auch E-Mail-Texte enthalten, werden gelöscht. |
 

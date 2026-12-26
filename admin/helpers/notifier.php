@@ -197,8 +197,9 @@ function daily()
     if ($config_data->dr_anonymise_enquiries > 0)
         {
         $query = "UPDATE `#__rentalot_plus_enquiries` SET `forenames` = SUBSTRING(`forenames`,1, 1), `surname` = SUBSTRING(`surname`,1, 1), 
-            `email` = ''
-            WHERE (`email` != '' OR CHAR_LENGTH(`surname`) > 1)
+            `email` = '', `phone` = '', `address1` = '', `postcode` = '', `comments` = '',
+            `udf1` = '', `udf2` = '', `udf3` = '', `udf4` = '', `udf5` = ''
+            WHERE (CHAR_LENGTH(`surname`) > 1 OR CONCAT(`email`,`phone`,`address1`,`postcode`,`comments`,`udf1`,`udf2`,`udf3`,`udf4`,`udf5`) != '')
             AND `date_enquired` < (CURDATE() - INTERVAL ".$config_data->dr_anonymise_enquiries." DAY)";
 		$this->db_status = $this->db->ladb_execute($query);
     	$count_dr_anonymise_enquiries = $this->db->db->getAffectedRows();

@@ -459,6 +459,7 @@ function rp_enquiry_form(event)
                 jQuery('.rpj_selectors select').on('change', rp_selector);
                 jQuery('.rpj_terms_toggler').on('click', rp_toggle_terms);      
                 jQuery('.rpj_date_from').each(rp_init_date_picker);
+                rp_init_number_buttons();
                 var error_box = document.querySelector('#rp_enquiry_form_div .rp_error_top');
                 if (error_box)
                     error_box.scrollIntoView({block: 'center'});    // the guest is at the bottom of the form and would not see it

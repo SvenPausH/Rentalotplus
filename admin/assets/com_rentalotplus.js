@@ -58,7 +58,41 @@ jQuery('.rpj-price-set-checked').on('click', rp_price_set_checked);
         rp_format_amounts();
         }
     rp_init_date_pickers();
+    rp_init_default_extras();
 });
+
+//-------------------------------------------------------------------------------------
+// New booking: extras that are only offered for some units get their default quantity when one of these units is selected
+// and 0 for the other units. Extras for all units already have their default quantity, see setDefaultQuantities()
+//
+function rp_init_default_extras()
+{
+    var table = document.querySelector('.rpj-booking-extras');
+    var unit = document.querySelector('select[name="unit_id"]');
+    if (!table || !unit || !table.querySelector('tr[data-units]'))
+        return;
+    unit.addEventListener('change', rp_default_extras);
+    if (table.dataset.new)                                  // not after "Get Prices": keep what was entered
+        rp_default_extras();
+}
+
+function rp_default_extras()
+{
+    var unit_id = document.querySelector('select[name="unit_id"]').value;
+    document.querySelectorAll('.rpj-booking-extras tr[data-units]').forEach(function(row)
+        {
+        var quantity = row.querySelector('input[name^="extra_quantity_"]');
+        var price = row.querySelector('input[name^="extra_total_price_"]');
+        if (row.dataset.units.split(',').indexOf(unit_id) == -1)
+            {
+            quantity.value = 0;
+            price.value = 0;
+            }
+        else if (!(quantity.value > 0))
+            quantity.value = row.dataset.default;
+        });
+    rp_booking_update_totals();
+}
 
 //-------------------------------------------------------------------------------------
 // Enter in a text field of a filter form (e.g. the booking search) does the same as the "Go" button

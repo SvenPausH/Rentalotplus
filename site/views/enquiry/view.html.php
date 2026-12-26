@@ -39,13 +39,11 @@ function display($tpl = null)
 	if ($this->config_data->enq_show_description == 'b')
 		echo $this->DrawUnitDescription();
 
-// show extras, if required
+// show extras, if required and if they are not part of the form
 
-	if ($this->config_data->enq_show_extras)
+	if ($this->config_data->enq_show_extras && empty($this->config_data->enq_select_extras))
 		{
-		$extra_model = $this->getModel('extra');
-		$extras_list = $extra_model->getOneBookingExtras(0, $this->current_currency_row->customer_rate, 1, $this->context['unit_id']);	// get all extras repriced at the chosen currency rate
-		echo LARP_view::draw_extras($extras_list, $this->current_currency_row->currency_format, $this->current_currency_row->symbol, $this->config_data);
+		echo LARP_view::draw_extras($this->extras_list, $this->current_currency_row->currency_format, $this->current_currency_row->symbol, $this->config_data);
 		}
 
 // if using recaptcha, load the Javascript and reset the solved state in the session
@@ -158,9 +156,78 @@ $html .= '<input type="hidden" name="task" id="task" value="ajax_submit">';
 // from email address
 
 	$html .= '<div class="rp_inline rp_field_half rp_req"><label for="email">'.Text::_('JGLOBAL_EMAIL').'</label>';
-	$html .= '<input type="email" name="email" id="email" value="'.$this->escape($this->post_data->email).'">';
+	$html .= '<input type="email" name="email" id="email" value="'.$this->escape($this->post_data->email).'" autocomplete="email">';
 	$html .= self::get_error('email');
 	$html .= '</div>';
+
+// contact details
+
+	if (!empty($this->config_data->enq_phone_opt))
+		{
+		$class = LARP_Util::om_field_class($this->config_data->enq_phone_opt);
+		$html .= '<div class="rp_inline rp_field_half'.$class.'"><label for="phone">'.LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_PHONE').'</label>';
+		$html .= '<input type="tel" name="phone" id="phone" value="'.$this->escape($this->post_data->phone).'" autocomplete="tel">';
+		$html .= self::get_error('phone');
+		$html .= '</div>';
+		}
+
+	if (!empty($this->config_data->enq_address1_opt))
+		{
+		$class = LARP_Util::om_field_class($this->config_data->enq_address1_opt);
+		$html .= '<div class="rp_inline rp_field_half'.$class.'"><label for="address1">'.LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_STREET').'</label>';
+		$html .= '<input type="text" name="address1" id="address1" value="'.$this->escape($this->post_data->address1).'" autocomplete="address-line1">';
+		$html .= self::get_error('address1');
+		$html .= '</div>';
+		}
+
+	if (!empty($this->config_data->enq_postcode_opt))
+		{
+		$class = LARP_Util::om_field_class($this->config_data->enq_postcode_opt);
+		$html .= '<div class="rp_inline rp_field_small'.$class.'"><label for="postcode">'.Text::_('COM_RENTALOTPLUS_POSTCODE').'</label>';
+		$html .= '<input type="text" name="postcode" id="postcode" value="'.$this->escape($this->post_data->postcode).'" autocomplete="postal-code">';
+		$html .= self::get_error('postcode');
+		$html .= '</div>';
+		}
+
+	if (!empty($this->config_data->enq_city_opt))
+		{
+		$class = LARP_Util::om_field_class($this->config_data->enq_city_opt);
+		$html .= '<div class="rp_inline rp_field_medium'.$class.'"><label for="city">'.Text::_('COM_RENTALOTPLUS_CITY').'</label>';
+		$html .= '<input type="text" name="city" id="city" value="'.$this->escape($this->post_data->city).'" autocomplete="address-level2">';
+		$html .= self::get_error('city');
+		$html .= '</div>';
+		}
+
+	if (!empty($this->config_data->enq_country_opt))
+		{
+		$class = LARP_Util::om_field_class($this->config_data->enq_country_opt);
+		$html .= '<div class="rp_inline rp_field_medium'.$class.'"><label for="country">'.Text::_('COM_RENTALOTPLUS_COUNTRY').'</label>';
+		if (count($this->country_codes) <= 1)
+			$html .= '<input type="text" name="country" id="country" value="'.$this->escape($this->post_data->country).'" autocomplete="country-name">';
+		else
+			$html .= LARP_view::make_list('country', $this->post_data->country, $this->country_codes);
+		$html .= self::get_error('country');
+		$html .= '</div>';
+		}
+
+// number of people
+
+	$enq_people = $this->config_data->enq_people ?? 0;
+	$people_fields = array('num_adults' => ($enq_people == 1) ? 'COM_RENTALOTPLUS_NUMBER_OF_PEOPLE' : 'COM_RENTALOTPLUS_NUMBER_OF_ADULTS',
+		'num_children' => 'COM_RENTALOTPLUS_NUMBER_OF_CHILDREN', 'num_babies' => 'COM_RENTALOTPLUS_NUMBER_OF_BABIES');
+	if ($enq_people > 0)
+		{
+		$html .= '<div>';							// always on a line of their own
+		foreach (array_slice($people_fields, 0, $enq_people) as $field_name => $label)
+			{
+			$min = ($field_name == 'num_adults') ? 1 : 0;
+			$html .= '<div class="rp_inline rp_field_small'.($min ? ' rp_req' : '').'"><label for="'.$field_name.'">'.Text::_($label).'</label>';
+			$html .= LARP_view::make_number_field($field_name, $this->post_data->$field_name, $min, 999);
+			$html .= self::get_error($field_name);
+			$html .= '</div>';
+			}
+		$html .= '</div>';
+		}
 
 // Lead source		
 // if we have more than 1 configured leadsource, display the leadsource list		
@@ -213,6 +280,12 @@ $html .= '<input type="hidden" name="task" id="task" value="ajax_submit">';
 			$html .= '</div>';
 			}
 		}
+
+// the extras
+
+	if (!empty($this->config_data->enq_select_extras) && !empty($this->extras_list))
+		$html .= '<div class="rp_line rp_extra_details">'.LARP_view::draw_extras_form($this->extras_list, $this->post_data->_extra_qty, $this->errormessages,
+			$this->config_data, $this->current_currency_row->currency_format, $this->current_currency_row->symbol).'</div>';
 
 // the message field
 
@@ -333,6 +406,14 @@ function draw_error_list()
 		'forenames'           => Text::_('COM_RENTALOTPLUS_FORENAME'),
 		'surname'             => Text::_('COM_RENTALOTPLUS_SURNAME'),
 		'email'               => Text::_('JGLOBAL_EMAIL'),
+		'phone'               => LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_PHONE'),
+		'address1'            => LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_STREET'),
+		'postcode'            => Text::_('COM_RENTALOTPLUS_POSTCODE'),
+		'city'                => Text::_('COM_RENTALOTPLUS_CITY'),
+		'country'             => Text::_('COM_RENTALOTPLUS_COUNTRY'),
+		'num_adults'          => Text::_('COM_RENTALOTPLUS_NUMBER_OF_PEOPLE'),
+		'num_children'        => Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN'),
+		'num_babies'          => Text::_('COM_RENTALOTPLUS_NUMBER_OF_BABIES'),
 		'leadsource'          => Text::_('COM_RENTALOTPLUS_LEADSOURCE_PROMPT'),
 		'udl1'                => $this->config_data->udf_list_prompt,
 		'comments'            => $this->config_data->enq_area_prompt,
@@ -341,6 +422,8 @@ function draw_error_list()
 		'hcaptcha'            => 'Captcha');
 	for ($i = 1; $i <= 5; $i++)
 		$labels['udf'.$i] = $this->config_data->{'udf_prompt'.$i};
+	foreach ($this->extras_list as $id => $extra)
+		$labels['x_'.$id] = $extra['extra_name'];
 
 	$html = '';
 	foreach ($this->errormessages as $field_name => $message)

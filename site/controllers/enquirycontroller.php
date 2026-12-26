@@ -48,7 +48,11 @@ function display($cachable = false, $urlparams = false)
 // Initialise stuff
 
 	$errorMessages = array();
-	$post_data = $enq_model->getPostData($config_data);
+	$extras_list = $extra_model->getOneBookingExtras(0, $current_currency_row->customer_rate, 1, $context['unit_id']);	// all extras repriced at the chosen currency rate
+	if ($extras_list === false)
+		$extras_list = array();
+	$country_codes = $this->getModel('country')->getCountryArray('1', Text::_('COM_RENTALOTPLUS_SELECT'));
+	$post_data = $enq_model->getPostData($config_data, $extras_list);
 
 // Initialise the name and email with the logged in User
 
@@ -67,6 +71,8 @@ function display($cachable = false, $urlparams = false)
 	$view->setModel($extra_model);
 	$view->setModel($attribute_model);
 	$view->config_data = $config_data;
+	$view->extras_list = $extras_list;
+	$view->country_codes = $country_codes;
 	$view->errormessages = $errorMessages;
 	$view->post_data = $post_data;
 	$view->leadsource_list = $leadsource_list;
@@ -107,9 +113,13 @@ function ajax_submit()
 // If not valid, re-display with error messages
 
 	$errorMessages = array();
-	$post_data = $enq_model->getPostData($config_data);
+	$extras_list = $extra_model->getOneBookingExtras(0, $current_currency_row->customer_rate, 1, $context['unit_id']);	// all extras repriced at the chosen currency rate
+	if ($extras_list === false)
+		$extras_list = array();
+	$country_codes = $this->getModel('country')->getCountryArray('1', Text::_('COM_RENTALOTPLUS_SELECT'));
+	$post_data = $enq_model->getPostData($config_data, $extras_list);
 	$unit_data = $unit_model->getOne($context['unit_id']);
-$check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, $unit_data);
+$check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, $unit_data, $extras_list);
 	if ($check)
 		$check = $enq_model->check_spam($errorMessages);		// honeypot, time trap and flood limits
 
@@ -124,6 +134,8 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
 		$view->errormessages = $errorMessages;
 		$view->leadsource_list = $leadsource_list;
 		$view->config_data = $config_data;
+		$view->extras_list = $extras_list;
+		$view->country_codes = $country_codes;
 		$view->post_data = $post_data;
 		$view->unit_list = $unit_model->getUnitArray('', 1); // published units only
 		$view->currency_list = $currency_list;
@@ -170,7 +182,12 @@ $check = $enq_model->check_data($errorMessages, $leadsource_list, $config_data, 
     $booking_model->_data->udf5 = $post_data->udf5;
     $booking_model->_data->udl1 = $post_data->udl1;
     $booking_model->_data->udl1_value = $post_data->udl1_value;
-    $booking_model->_data->_combined_comments = self::make_combined_comments($post_data, $config_data);
+	foreach (array('address1', 'postcode', 'city', 'country', 'num_adults', 'num_children', 'num_babies') as $field)
+		$booking_model->_data->$field = $post_data->$field;
+	LARP_Util::set_booking_phone($booking_model->_data, $post_data->phone);
+	$extras_text = $extra_model->describeEnquiryQuantities($post_data->extras ?? '', Factory::getLanguage()->getTag());
+	$booking_model->_data->_extras_details = $extras_text;
+    $booking_model->_data->_combined_comments = self::make_combined_comments($post_data, $config_data, $extras_text);
 	
 // merge the admin enquiry email
 
@@ -287,9 +304,34 @@ static function remember_failed_email($reason)
 // Make the combined comments for the %T_B_DETAILS% variable,
 // which for historical reasons is the original optional enquiry fields and the comments field
 // 
-static function make_combined_comments($data, $config_data)
+static function make_combined_comments($data, $config_data, $extras_text = '')
 {
 	$text = '';
+	$details = array();
+	if ($data->phone != '')
+		$details[] = LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_PHONE').': '.LARP_Util::h($data->phone);
+	if ($data->address1 != '')
+		$details[] = LARP_Util::text_or_english('COM_RENTALOTPLUS_ENQ_STREET').': '.LARP_Util::h($data->address1);
+	if ($data->postcode != '')
+		$details[] = Text::_('COM_RENTALOTPLUS_POSTCODE').': '.LARP_Util::h($data->postcode);
+	if ($data->city != '')
+		$details[] = Text::_('COM_RENTALOTPLUS_CITY').': '.LARP_Util::h($data->city);
+	if ($data->country != '')
+		{
+		require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/address_helper.php';
+		$details[] = Text::_('COM_RENTALOTPLUS_COUNTRY').': '.LARP_Util::h((strlen($data->country) == 2) ? LARP_address::get_country_name($data->country) : $data->country);
+		}
+	$enq_people = $config_data->enq_people ?? 0;
+	if ($enq_people > 0)
+		$details[] = Text::_(($enq_people == 1) ? 'COM_RENTALOTPLUS_NUMBER_OF_PEOPLE' : 'COM_RENTALOTPLUS_NUMBER_OF_ADULTS').': '.$data->num_adults;
+	if ($enq_people > 1)
+		$details[] = Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN').': '.$data->num_children;
+	if ($enq_people > 2)
+		$details[] = Text::_('COM_RENTALOTPLUS_NUMBER_OF_BABIES').': '.$data->num_babies;
+	if ($extras_text != '')
+		$details[] = ($config_data->front_extras_name ?: Text::_('COM_RENTALOTPLUS_EXTRAS')).': '.$extras_text;
+	if (!empty($details))
+		$text .= '<p>'.implode('<br>', $details).'</p>';
 	if (!empty($data->udl1))
 		$text .= '<p>'.$config_data->udf_list_prompt.": ".$data->udl1_value."</p>";
 	if ($data->udf1 !='')

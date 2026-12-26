@@ -148,7 +148,7 @@ Extras are bookable additional services such as final cleaning, bed linen, towel
 | --- | --- |
 | Name, icon, description | Display in the form and in the extras overview. |
 | Price type and price | How the price is calculated: per booking, per night, per week or per item, each also per person or only for adults, children or babies. |
-| Minimum, maximum available, default | Allowed quantity; a minimum of 1 makes an extra mandatory, such as final cleaning. 0 for “maximum” means no limit. |
+| Minimum, maximum available, default | Allowed quantity; a minimum of 1 makes an extra mandatory, such as final cleaning. 0 for “maximum” means no limit. The default is already filled in on the forms and in a new booking in the back end. |
 | Units | Which units the extra is offered for. |
 | Show in housekeeping report | Whether the extra appears as a column in the housekeeping report, with the quantity or just an “X”. |
 
@@ -181,6 +181,7 @@ An enquiry is a non-binding message from a guest sent through the enquiry form o
 
 - Subtitle, list of extras and description text (top, bottom or not at all).
 - Salutation, message field and lead source, each “not shown”, “optional” or “required”; label and height of the message field.
+- On the **Contact details and extras** tab: phone, street, postcode, town and country, each “not shown”, “optional” or “required”, plus the number of people and whether the guest selects the extras in the form.
 - Whether the guest receives a copy of the enquiry by email: never, on request or always.
 - The privacy policy as a text template or as a link.
 - Spam protection: classic captcha (words or sums), Google reCAPTCHA or hCaptcha.
@@ -195,7 +196,7 @@ The list shows in its own column whether an enquiry has been actioned. Clicking 
 
 ### Converting to a booking
 
-**Convert To Booking** creates a booking from the enquiry and copies unit, period, guests, contact details, extras and message. The booking then opens for checking: set the status, check prices and payment schedule, and save.
+**Convert To Booking** creates a booking from the enquiry and copies unit, period, name, email and message. Contact details, people and extras are copied as well if the form asks for them. If it does not ask for extras, their defaults apply. German mobile numbers go to the “Mobile phone” field, all others to “Home phone”. The booking then opens for checking: set the status, check prices and payment schedule, and save.
 
 When saving, Rentalot Plus checks the phone numbers (chapter “Bookings”). If a phone field contains something that is not a number, it must be corrected before saving.
 
@@ -600,7 +601,7 @@ All periods are given in days; 0 means nothing is deleted. The notifier applies 
 | Anonymise completed bookings after | Applies to completed and inactive bookings, counted from the departure date. First and last name are shortened to the initial; street, postcode, email and phone numbers are cleared. Period, town and amounts stay for reports. |
 | Delete completed bookings after | Completed and inactive bookings are deleted entirely, counted from the departure date. |
 | Delete booking documents after | Files from “My Booking” are deleted. |
-| Anonymise enquiries after, delete enquiries after | The same for enquiries. |
+| Anonymise enquiries after, delete enquiries after | The same for enquiries, counted from the day of the enquiry. Anonymising also clears the message and the user defined text fields, because they often contain addresses. |
 | Delete past prices after | Old price periods are removed. |
 | Delete log entries after | Old system log entries, which also contain email texts, are deleted. |
 

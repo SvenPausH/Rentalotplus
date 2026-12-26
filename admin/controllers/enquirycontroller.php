@@ -65,6 +65,7 @@ function edit()
 	$view->unit_list = $unit_list;
 	$view->leadsource_list = $leadsource_list;
     $view->config_data = $config_data;
+	$view->extras_text = $this->getModel('extra')->describeEnquiryQuantities($data->extras ?? '');
 	$view->edit();
 }
 

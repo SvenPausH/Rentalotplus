@@ -238,6 +238,77 @@ static function draw_extras($extras_list, $currency_format, $currency_symbol, $c
 }
 
 //-----------------------------------------------------------------------------------
+// Draw the extras with quantity fields, for the booking and the enquiry form
+//
+static function draw_extras_form($extras_list, $qty_array, $errors, $config_data, $currency_format, $currency_symbol)
+{
+	$html = '';
+	$images_column = false;
+	foreach ($extras_list as $id => $value)
+		if ($extras_list[$id]['icon'] != '')
+			$images_column = true;			// we have at least one image
+	
+	$extra_price_types = LARP_Util::extra_price_types();
+	if ($config_data->extra_icon_border)
+		$class = ' class="rp_extra_icon rp_extra_border"';
+	else
+		$class = ' class="rp_extra_icon"';
+	if (empty($config_data->extra_icon_size))
+		$width = '';
+	else
+		$width = ' width="'.$config_data->extra_icon_size.'"';
+	
+	$html .= '<h3>'.$config_data->front_extras_name.'</h3>';
+	$html .= '<table class="rp_extras_table">';
+
+	foreach ($extras_list as $id => $value)
+		{
+		$extra = $extras_list[$id];
+		$price_type_text = $extra_price_types[$extra['price_type']];
+		$price = $extra['extra_price'];
+		if (isset($qty_array[$id]))
+			$qty = $qty_array[$id];
+		else
+			$qty = $extra['default_num'];
+		switch ($extra['max_available'])
+			{
+			case 0:  $row_class = 'rpe_max_z'; break;
+			case 1:  $row_class = 'rpe_max_1'; break;
+			default: $row_class = 'rpe_max_m'; break;
+			}
+		if ($extra['min_allowed'] == 0)
+			$row_class .= ' rpe_min_z';
+		else
+			$row_class .= ' rpe_min_nz';
+			
+		$html .= '<tr id="rpe_'.$id.'" class="'.$row_class.'" >';
+		if ($images_column)
+			{
+			if (empty($extra['icon']))
+				$icon = '';
+			else
+				$icon = '<img src="'.Uri::root(true).'/'.$extra['icon'].'"'.$width.$class.' alt="">';
+			$html .= '<td class="rpe_icon">'.$icon.'</td>';
+			}
+		$name = $extra['extra_name'];
+		if ($extra['description'] != '')
+			$name .= '<br><span class="rp_extra_desc2">'.$extra['description'].'</span>';
+		$html .= '<td class="rpe_name">'.$name.'</td>';
+		$html .= '<td class="rpe_price">'.LARP_Util::format_money($price, $currency_format, $currency_symbol).'</td>';
+		$html .= '<td class="rpe_type">'.$price_type_text.'</td>';
+		$html .= '<td class="rpe_nr">';
+		$max = 999;
+		if ($extra['max_available'] > 0)
+			$max = $extra['max_available'];
+		$html .= self::make_number_field('extra_qty['.$id.']', $qty, $extra['min_allowed'], $max);
+		$html .= '<div class="rp_error">'.($errors['x_'.$id] ?? '').'</div>';
+		$html .= '</td></tr>';
+		}
+	$html .= '</table>';
+	return $html;
+}
+
+//-----------------------------------------------------------------------------------
 // Constructs html for the unit and currency selectors
 //
 static function draw_selectors($unit_list, $currency_list, $front_unit_name)

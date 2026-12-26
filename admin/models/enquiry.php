@@ -15,15 +15,18 @@ use Joomla\CMS\Http\HttpFactory;
 use Joomla\CMS\Session\Session;
 use Joomla\Utilities\ArrayHelper;
 
+require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/extra.php';
+
 class RentalotplusModelEnquiry extends LARP_model
 {
 var $_data;
 var $_pagination = null;
+static $contact_fields = array('phone', 'address1', 'postcode', 'city', 'country');
 	
 // -------------------------------------------------------------------------------
 // Get the post data from the front-end component, copy it to $this->_data, and return it
 //
-function getPostData($config_data)
+function getPostData($config_data, $extras_list = array())
 {
 	$this->_data = new stdClass();
 	$jinput = Factory::getApplication()->input;
@@ -44,6 +47,29 @@ function getPostData($config_data)
 	$this->_data->udf4 = $jinput->get('udf4', '', 'STRING');
 	$this->_data->udf5 = $jinput->get('udf5', '', 'STRING');
 $this->_data->udl1 = $jinput->get('udl1', 0, 'int');
+
+// contact details, people and extras are only accepted if the form asks for them
+
+	foreach (self::$contact_fields as $field)
+		{
+		$this->_data->$field = '';
+		if (!empty($config_data->{'enq_'.$field.'_opt'}))
+			$this->_data->$field = $jinput->get($field, '', 'STRING');
+		}
+	if ($this->_data->country === '0')						// "please select" in the list of countries
+		$this->_data->country = '';
+	$enq_people = $config_data->enq_people ?? 0;
+	$this->_data->num_adults = ($enq_people >= 1) ? $jinput->get('num_adults', 1, 'int') : 0;		// 0 = not asked
+	$this->_data->num_children = ($enq_people >= 2) ? $jinput->get('num_children', 0, 'int') : 0;
+	$this->_data->num_babies = ($enq_people >= 3) ? $jinput->get('num_babies', 0, 'int') : 0;
+	$this->_data->_extra_qty = array();
+	if (!empty($config_data->enq_select_extras))
+		{
+		$posted_qty = $jinput->get('extra_qty', array(), 'ARRAY');
+		foreach ($extras_list as $id => $extra)
+			$this->_data->_extra_qty[$id] = $posted_qty[$id] ?? $extra['default_num'];
+		}
+
 	LARP_Util::clean_contact_fields($this->_data);			// invisible characters, odd blanks, blanks at the ends
 
 	$list_list = str_replace(array("\r","\n"),'',$config_data->udf_list_list);
@@ -107,7 +133,7 @@ function check_spam(&$errorMessages)
 }
 
 //-------------------------------------------------------------------------------
-function check_data(&$errorMessages, $leadsource_list, $config_data, $unit_data)
+function check_data(&$errorMessages, $leadsource_list, $config_data, $unit_data, $extras_list = array())
 {
 // we can't use Session::checkToken() because the view uses POST and the plugin uses GET
 // Session::checkToken() gets from POST by default, or Session::checkToken('get') gets from GET
@@ -155,6 +181,54 @@ function check_data(&$errorMessages, $leadsource_list, $config_data, $unit_data)
 
 	if (!LARP_Util::is_email($this->_data->email, false))
 		$errorMessages['email'] = Text::_('COM_RENTALOTPLUS_INVALID_EMAIL_ADDRESS');
+
+// check the contact details: the address with the same rules as the booking form
+
+	if (!empty($config_data->enq_phone_opt))
+		{
+		if (!LARP_Util::check_phone_field($this->_data->phone))		// cleans the number and converts it to +49...
+			$errorMessages['phone'] = Text::_('COM_RENTALOTPLUS_PHONE_INVALID');
+		if (($this->_data->phone == '') && ($config_data->enq_phone_opt == LARP_FIELD_ENQ_MANDATORY))
+			$errorMessages['phone'] = Text::_('COM_RENTALOTPLUS_REQUIRED');
+		}
+
+	$address_options = new stdClass();
+	$address_data = new stdClass();
+	foreach (array('address1','address2','city','county','postcode','country') as $field)
+		{
+		$option = $config_data->{'enq_'.$field.'_opt'} ?? LARP_FIELD_DISABLED;
+		$address_options->{'sb_'.$field.'_opt'} = ($option == LARP_FIELD_ENQ_MANDATORY) ? LARP_FIELD_BOOK_MANDATORY : LARP_FIELD_BOOK_OPTIONAL;
+		$address_data->$field = $this->_data->$field ?? '';
+		}
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/address_helper.php';
+	foreach (LARP_address::check_address($address_data, $address_options) as $error)
+		$errorMessages[$error['field']] = $error['error'];
+
+// check the number of people
+
+	$enq_people = $config_data->enq_people ?? 0;
+	if ($enq_people > 0)
+		{
+		if (!LARP_Util::is_posint($this->_data->num_adults, false, 1, 999))
+			$errorMessages['num_adults'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		if (!LARP_Util::is_posint($this->_data->num_children, true, 0, 999))
+			$errorMessages['num_children'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		if (!LARP_Util::is_posint($this->_data->num_babies, true, 0, 999))
+			$errorMessages['num_babies'] = Text::_('COM_RENTALOTPLUS_INVALID');
+		$total_people = $this->_data->num_adults + $this->_data->num_children;
+		if (!empty($config_data->sb_inc_babies))
+			$total_people += $this->_data->num_babies;
+		if (!empty($unit_data->max_people) && ($total_people > $unit_data->max_people))
+			$errorMessages['num_adults'] = Text::_('COM_RENTALOTPLUS_MAX_PEOPLE').': '.$unit_data->max_people;
+		}
+
+// check the extras, and store the quantities as JSON
+
+	if (!empty($config_data->enq_select_extras))
+		{
+		RentalotplusModelExtra::checkQuantities($this->_data->_extra_qty, $extras_list, ($enq_people >= 3) ? $this->_data->num_babies : null, $errorMessages);
+		$this->_data->extras = json_encode(array_map('intval', $this->_data->_extra_qty), JSON_FORCE_OBJECT);
+		}
 
 // check the dates
 

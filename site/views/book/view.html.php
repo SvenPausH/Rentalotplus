@@ -338,69 +338,8 @@ function show_extras()
 {
 	if (empty($this->extras_list))
 		return;
-	$images_column = false;
-	foreach ($this->extras_list as $id => $value)
-		if ($this->extras_list[$id]['icon'] != '')
-			$images_column = true;			// we have at least one image
-	
-	$extra_price_types = LARP_Util::extra_price_types();
-	if ($this->config_data->extra_icon_border)
-		$class = ' class="rp_extra_icon rp_extra_border"';
-	else
-		$class = ' class="rp_extra_icon"';
-	if (empty($this->config_data->extra_icon_size))
-		$width = '';
-	else
-		$width = ' width="'.$this->config_data->extra_icon_size.'"';
-	
-	echo '<h3>'.$this->config_data->front_extras_name.'</h3>';
-	echo '<table class="rp_extras_table">';
-	$i = 0;
-
-	foreach ($this->extras_list as $id => $value)
-		{
-		$extra = $this->extras_list[$id];
-		$price_type_text = $extra_price_types[$extra['price_type']];
-		$price = $extra['extra_price'];
-		if (isset($this->post_data->extra_qty_array[$id]))
-			$qty = $this->post_data->extra_qty_array[$id];
-		else
-			$qty = $extra['default_num'];
-		switch ($extra['max_available'])
-			{
-			case 0:  $row_class = 'rpe_max_z'; break;
-			case 1:  $row_class = 'rpe_max_1'; break;
-			default: $row_class = 'rpe_max_m'; break;
-			}
-		if ($extra['min_allowed'] == 0)
-			$row_class .= ' rpe_min_z';
-		else
-			$row_class .= ' rpe_min_nz';
-			
-		echo '<tr id="rpe_'.$id.'" class="'.$row_class.'" >';
-		if ($images_column)
-			{
-			if (empty($extra['icon']))
-				$icon = '';
-			else
-				$icon = '<img src="'.Uri::root(true).'/'.$extra['icon'].'"'.$width.$class.' alt="">';
-			echo '<td class="rpe_icon">'.$icon.'</td>';
-			}
-		$name = $extra['extra_name'];
-		if ($extra['description'] != '')
-			$name .= '<br><span class="rp_extra_desc2">'.$extra['description'].'</span>';
-		echo '<td class="rpe_name">'.$name.'</td>';
-		echo '<td class="rpe_price">'.LARP_Util::format_money($price, $this->currency_format,$this->currency_symbol).'</td>';
-		echo '<td class="rpe_type">'.$price_type_text.'</td>';
-		echo '<td class="rpe_nr">';
-		$max = 999;
-		if ($extra['max_available'] > 0)
-			$max = $extra['max_available'];
-		echo LARP_view::make_number_field('extra_qty['.$id.']', $qty, $extra['min_allowed'], $max);
-		echo $this->get_error('x_'.$id, 'rp_error');
-		echo '</td></tr>';
-		}
-	echo '</table>';
+	echo LARP_view::draw_extras_form($this->extras_list, $this->post_data->extra_qty_array ?? array(), $this->errormessages ?? array(),
+		$this->config_data, $this->currency_format, $this->currency_symbol);
 }
 
 //---------------------------------------------------------------------------------------------------------

@@ -57,6 +57,53 @@
 
    	</fieldset>       
 
+   	<fieldset name="guest_data" label="COM_RENTALOTPLUS_ENQ_GUEST_DATA" class="lad-fieldset-tab">
+
+        <field name="enq_phone_opt" type="list" default="0" label="COM_RENTALOTPLUS_ENQ_PHONE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+
+        <field name="enq_address1_opt" type="list" default="0" label="COM_RENTALOTPLUS_ENQ_STREET" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+
+        <field name="enq_postcode_opt" type="list" default="0" label="COM_RENTALOTPLUS_POSTCODE" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+
+        <field name="enq_city_opt" type="list" default="0" label="COM_RENTALOTPLUS_CITY" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+
+        <field name="enq_country_opt" type="list" default="0" label="COM_RENTALOTPLUS_COUNTRY" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="2">COM_RENTALOTPLUS_P_OPTIONAL</option>
+            <option value="3">COM_RENTALOTPLUS_P_MANDATORY</option>
+        </field>
+
+        <field name="enq_people" type="list" default="0" label="COM_RENTALOTPLUS_SB_INCLUDE_PEOPLE_LABEL" >
+            <option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
+            <option value="1">COM_RENTALOTPLUS_SB_NUM_PEOPLE</option>
+            <option value="2">COM_RENTALOTPLUS_SB_NUM_ADULTS_CHILDREN</option>
+            <option value="3">COM_RENTALOTPLUS_SB_NUM_ADULTS_CHILDREN_BABIES</option>
+        </field>
+
+        <field name="enq_select_extras" type="radio" default="0" label="COM_RENTALOTPLUS_ENQ_SELECT_EXTRAS" layout="joomla.form.field.radio.switcher"
+            description="COM_RENTALOTPLUS_ENQ_SELECT_EXTRAS_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+   	</fieldset>
+
    	<fieldset name="SecureImage" label="COM_RENTALOTPLUS_TRADITIONAL_CAPTCHA" class="lad-fieldset-tab">
 
         <field name="enq_captcha" type="list" default="0" label="COM_RENTALOTPLUS_THEME" >

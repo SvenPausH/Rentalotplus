@@ -11,6 +11,8 @@ defined('_JEXEC') or die('Restricted Access');
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 
+require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/extra.php';
+
 class RentalotplusModelFront_Booking extends LARP_model
 {
 var $_data;
@@ -256,55 +258,8 @@ function check_data(&$errorMessages, $leadsource_list, $extras_list, $config_dat
         
 // extras
 
-	foreach ($this->_data->extra_qty_array as $extra_id => &$qty)
-		{
-		if (!LARP_Util::is_posint($extra_id) || !isset($extras_list[$extra_id]))
-			{
-			LARP_trace::trace("Invalid extra_id $extra_id");	
-			$errorMessages['top'] = '.';	// make the form invalid ('top' gets overwritten below)		
-			continue;						// and then ignore it
-			}
-		if (!LARP_Util::is_posint($qty, true, 0, 999))
-			{
-			$errorMessages['x_'.$extra_id] = Text::_('COM_RENTALOTPLUS_INVALID');
-			continue;
-			}
+	RentalotplusModelExtra::checkQuantities($this->_data->extra_qty_array, $extras_list, (int) $this->_data->num_babies, $errorMessages);
 
-// if an extra price is per baby, the booking form must show number of babies, and the number of babies must be > 0
-
-		switch ($extras_list[$extra_id]['price_type'])
-			{
-			case EXTRA_PRICE_BABY_WEEKLY:
-			case EXTRA_PRICE_BABY_PER_NIGHT:
-			case EXTRA_PRICE_BABY_BOOKING:
-				if (empty($this->_data->num_babies))
-					{
-					$qty = 0;
-					$min_allowed = 0;
-					}
-				else
-					$min_allowed = $extras_list[$extra_id]['min_allowed'];
-				break;
-			default:
-				$min_allowed = $extras_list[$extra_id]['min_allowed'];
-			}
-			
-		if (empty($min_allowed) && empty($qty))							// handle case of no extras AND no minimum
-			continue;
-		
-		if ($qty < $min_allowed)
-			{
-			$errorMessages['x_'.$extra_id] = Text::_('COM_RENTALOTPLUS_EXTRA_MANDATORY').': '.$min_allowed.' ';
-			$qty = $min_allowed;
-			}
-		
-		$max_available = $extras_list[$extra_id]['max_available'];
-		if (empty($max_available))
-			continue;				// unlimited
-		if ($qty > $max_available)
-			$errorMessages['x_'.$extra_id] = Text::_('COM_RENTALOTPLUS_MAX').' '.$max_available;
-		}
-		
     if (empty($errorMessages))
     	return true;
 

@@ -67,11 +67,14 @@ function add()
 	$filter_unit = LARP_admin::getPersistentFilterState('booking_filter_unit',0,'int');
 	$booking_data->unit_id = $filter_unit;	
 	$extra_model = $this->getModel('extra');
+	$booked_extras = $extra_model->getOneBookingExtras();
+	$extra_model->setDefaultQuantities($booked_extras, $booking_data->unit_id);
 	$voucher_model = $this->getModel('voucher');
 	$view = $this->getView('booking', 'html');
 	$view->booking_data = $booking_data;
 	$view->currency_symbol = $this->currency_model->_data->symbol;
-	$view->booked_extras = $extra_model->getOneBookingExtras();
+	$view->booked_extras = $booked_extras;
+	$view->new_defaults = true;							// see rp_default_extras() in com_rentalotplus.js
 	$view->voucher_count = $voucher_model->getActiveVoucherCount();
 	$view->config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL.','.CONFIG_CATEGORY_SELFBOOK);
 	$view->edit();
@@ -111,6 +114,19 @@ $enq_data = $enq_model->getOne($enq_id);
 	$booking_data->language = $enq_data->language;
 	$booking_data->leadsource_id = $enq_data->leadsource_id;
 	$booking_data->comments = strip_tags($enq_data->comments);
+	$booking_data->address1 = $enq_data->address1;
+	$booking_data->postcode = $enq_data->postcode;
+	$booking_data->city = $enq_data->city;
+	$booking_data->country = $enq_data->country;
+	LARP_Util::set_booking_phone($booking_data, $enq_data->phone);
+	if ($enq_data->num_adults > 0)							// 0 = the guest was not asked
+		{
+		$booking_data->num_adults = $enq_data->num_adults;
+		$booking_data->num_children = $enq_data->num_children;
+		$booking_data->num_babies = $enq_data->num_babies;
+		}
+	if (!$extra_model->setEnquiryQuantities($booked_extras, $enq_data->extras))
+		$extra_model->setDefaultQuantities($booked_extras, $booking_data->unit_id);
 	$booking_data->_enq_id = $enq_id;
 	$booking_data->udf1 = $enq_data->udf1;
 	$booking_data->udf2 = $enq_data->udf2;
@@ -125,10 +141,10 @@ $enq_data = $enq_model->getOne($enq_id);
 		$price_rows = array();
 		$unit_model = $this->getModel('unit');
     	$unit_data = $unit_model->getOne($booking_data->unit_id);
+		$this->booking_model->_data->extras_price = $extra_model->priceExtras($booked_extras, $booking_data->date_from, $booking_data->date_to,
+			$booking_data->num_adults, $booking_data->num_children, $booking_data->num_babies);
 		if ($this->booking_model->calculateBookingPrices($config_data, $unit_data, $message, $price_rows, $currency_data))
 			{
-			$this->booking_model->_data->extras_price = $extra_model->priceExtras($booked_extras, $booking_data->date_from, $booking_data->date_to,
-                $booking_data->num_adults, $booking_data->num_children, $booking_data->num_babies);
 			$this->booking_model->calculatePaymentSchedule($config_data, $this->booking_model->_data->currency_rate);
 			$this->booking_model->base_price_detail($price_rows, 1, $this->booking_model->_data->currency_rate, $currency_symbol, CURRENCY_FORMAT_UK);
 			}
@@ -176,11 +192,14 @@ function addFromBooking()
 	$this->app->enqueueMessage(sprintf(LARP_Util::text('COM_RENTALOTPLUS_COPY_BOOKING_MSG',
 		'Guest details copied from booking %d. Please enter the arrival and departure dates.'), $source_id), 'notice');
 	$extra_model = $this->getModel('extra');
+	$booked_extras = $extra_model->getOneBookingExtras();
+	$extra_model->setDefaultQuantities($booked_extras, $booking_data->unit_id);
 	$voucher_model = $this->getModel('voucher');
 	$view = $this->getView('booking', 'html');
 	$view->booking_data = $booking_data;
 	$view->currency_symbol = $this->currency_model->_data->symbol;
-	$view->booked_extras = $extra_model->getOneBookingExtras();
+	$view->booked_extras = $booked_extras;
+	$view->new_defaults = true;
 	$view->voucher_count = $voucher_model->getActiveVoucherCount();
 	$view->config_data = $this->config_model->getData(CONFIG_CATEGORY_GENERAL.','.CONFIG_CATEGORY_SELFBOOK);
 	$view->edit();
@@ -291,6 +310,8 @@ function save() // or apply
 	$extra_model = $this->getModel('extra');
 	$booking_id = $this->booking_model->_data->id;
 	$booked_extras = $extra_model->getOneBookingExtras($this->booking_model->_data->id, $this->booking_model->_data->currency_rate); // reload extra details with names
+	if (!$stored)
+		$this->booking_model->getExtraPostData($booked_extras);		// keep what was entered
 	$voucher_model = $this->getModel('voucher');
 	$voucher_count = $voucher_model->getActiveVoucherCount();
 	$view = $this->getView('booking','html');
@@ -477,14 +498,14 @@ function get_schedule()
 	$extra_model = $this->getModel('extra');
 	if ($this->booking_model->check(true, $config_data))				// may enqueue multiple error messages
 		$this->booking_model->calculatePaymentSchedule($config_data, $this->booking_model->_data->currency_rate);
-	$extra_model = $this->getModel('extra');
- 	$this->booking_model->getExtraPostData($booked_extras);
+	$booked_extras = $extra_model->getOneBookingExtras($booking_data->id, $booking_data->currency_rate);
+ 	$this->booking_model->getExtraPostData($booked_extras);			// keep what was entered
 	$currency_data = $this->currency_model->getCurrencyByCode($this->booking_model->_data->currency);
 	$voucher_model = $this->getModel('voucher');
 	$view = $this->getView('booking', 'html');
 	$view->booking_data = $booking_data;
 	$view->currency_symbol = $currency_data->symbol;
-	$view->booked_extras = $extra_model->getOneBookingExtras($booking_data->id, $booking_data->currency_rate);
+	$view->booked_extras = $booked_extras;
 	$view->voucher_count = $voucher_model->getActiveVoucherCount();
 	$view->config_data = $config_data;
 	$view->edit();

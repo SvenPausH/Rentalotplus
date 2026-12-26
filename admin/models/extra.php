@@ -148,7 +148,7 @@ function getOne($id)
 function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 {
 	if ($booking_id > 0)
-		$query = "SELECT E.id, E.price_type, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
+		$query = "SELECT E.id, E.published, E.price_type, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
 					B.total_price, E.Price as extra_price, B.quantity, E.max_available, E.min_allowed, E.default_num, E.translations
 					FROM `#__rentalot_plus_extras` as E
 					LEFT OUTER JOIN (select * from `#__rentalot_plus_bookingextras`
@@ -156,7 +156,7 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
                         ON E.`id` = B.`extra_id`";
 	else
 		{
-		$query = 'SELECT E.id, E.price_type, E.icon, E.extra_name, E.ordering, E.unit_list,
+		$query = 'SELECT E.id, E.published, E.price_type, E.icon, E.extra_name, E.ordering, E.unit_list,
 					E.Price as extra_price, 0 as quantity, E.max_available, E.description, E.min_allowed, E.default_num, E.translations
 					FROM `#__rentalot_plus_extras` AS E';
 		if ($published == 1)
@@ -196,6 +196,8 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 		LARP_Util::translate_row($row, $active_language);
 
 		$booked_extras[$row->id]['extra_name'] = $row->extra_name;
+		$booked_extras[$row->id]['unit_list'] = $unit_list;
+		$booked_extras[$row->id]['published'] = $row->published;
 		if (!isset($row->quantity))
 			$booked_extras[$row->id]['equantity'] = 0;
 		else
@@ -242,6 +244,106 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 		}
 
  	return $booked_extras;
+}
+
+//-------------------------------------------------------------------------------
+// Check the quantities of a front end form: booking or enquiry
+// $num_babies is null if the form does not ask for the number of babies
+//
+static function checkQuantities(&$qty_array, $extras_list, $num_babies, &$errorMessages)
+{
+	foreach ($qty_array as $extra_id => &$qty)
+		{
+		if (!LARP_Util::is_posint($extra_id) || !isset($extras_list[$extra_id]))
+			{
+			LARP_trace::trace("Invalid extra_id $extra_id");	
+			$errorMessages['top'] = '.';	// make the form invalid ('top' gets overwritten below)		
+			continue;						// and then ignore it
+			}
+		if (!LARP_Util::is_posint($qty, true, 0, 999))
+			{
+			$errorMessages['x_'.$extra_id] = Text::_('COM_RENTALOTPLUS_INVALID');
+			continue;
+			}
+
+// if an extra price is per baby, the booking form must show number of babies, and the number of babies must be > 0
+
+		switch ($extras_list[$extra_id]['price_type'])
+			{
+			case EXTRA_PRICE_BABY_WEEKLY:
+			case EXTRA_PRICE_BABY_PER_NIGHT:
+			case EXTRA_PRICE_BABY_BOOKING:
+				if (($num_babies === 0))
+					{
+					$qty = 0;
+					$min_allowed = 0;
+					}
+				else
+					$min_allowed = $extras_list[$extra_id]['min_allowed'];
+				break;
+			default:
+				$min_allowed = $extras_list[$extra_id]['min_allowed'];
+			}
+			
+		if (empty($min_allowed) && empty($qty))							// handle case of no extras AND no minimum
+			continue;
+		
+		if ($qty < $min_allowed)
+			{
+			$errorMessages['x_'.$extra_id] = Text::_('COM_RENTALOTPLUS_EXTRA_MANDATORY').': '.$min_allowed.' ';
+			$qty = $min_allowed;
+			}
+		
+		$max_available = $extras_list[$extra_id]['max_available'];
+		if (empty($max_available))
+			continue;				// unlimited
+		if ($qty > $max_available)
+			$errorMessages['x_'.$extra_id] = Text::_('COM_RENTALOTPLUS_MAX').' '.$max_available;
+		}
+}
+
+//-------------------------------------------------------------------------------
+// Set the default quantities for a new booking on the back end (the front end booking form does this itself)
+// - only published extras. Extras for some units only are set if the unit is known.
+//   If it is not, or changes later, rp_default_extras() in com_rentalotplus.js does it
+//
+function setDefaultQuantities(&$booked_extras, $unit_id)
+{
+	if (empty($booked_extras))
+		return;
+	foreach ($booked_extras as $id => $extra)
+		if ($extra['published'] && (($extra['unit_list'] == '') || in_array((string) $unit_id, explode(',', $extra['unit_list']))))
+			$booked_extras[$id]['equantity'] = $extra['default_num'];
+}
+
+//-------------------------------------------------------------------------------
+// Set the quantities from an enquiry. $json is the extras column, see getPostData() in the enquiry model
+// Returns false if the guest was not asked for extras
+//
+function setEnquiryQuantities(&$booked_extras, $json)
+{
+	$quantities = json_decode((string) $json, true);
+	if (!is_array($quantities) || empty($booked_extras))
+		return false;
+	foreach ($quantities as $id => $quantity)
+		if (isset($booked_extras[$id]))
+			$booked_extras[$id]['equantity'] = max(0, (int) $quantity);
+	return true;
+}
+
+//-------------------------------------------------------------------------------
+// Describe the extras of an enquiry, e.g. "1 x Final cleaning, 2 x Towels"
+//
+function describeEnquiryQuantities($json, $language='')
+{
+	$quantities = json_decode((string) $json, true);
+	if (!is_array($quantities))
+		return '';
+	$list = array();
+	foreach ($quantities as $id => $quantity)
+		if ($quantity > 0)
+			$list[] = ((int) $quantity).' x '.LARP_Util::h($this->getExtraName((int) $id, $language));
+	return implode(', ', $list);
 }
 
 //-------------------------------------------------------------------------------
@@ -575,7 +677,10 @@ function priceExtras(&$extras_list, $datefrom, $dateto, $adults, $children, $bab
 		{
 		$quantity = $extras_list[$id]['equantity'];
 		if ($quantity == 0)
+			{
+			$extras_list[$id]['total_price'] = 0;	// it can still have a price if the quantity was just changed to 0
 			continue;
+			}
 		$price = $extras_list[$id]['extra_price'];
 		$price = round($price,2);					// match to client view of currency price
 		$price_type = $extras_list[$id]['price_type'];

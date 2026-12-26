@@ -1037,7 +1037,7 @@ static function clean_email($value)
 //
 static function clean_contact_fields($data)
 {
-	foreach (array('salutation','forenames','surname','address1','address2','city','county','postcode','phone_home','phone_mobile',
+	foreach (array('salutation','forenames','surname','address1','address2','city','county','postcode','phone','phone_home','phone_mobile',
 		'status_details','booking_ref','voucher_code','udf1','udf2','udf3','udf4','udf5') as $field)
 		if (isset($data->$field))
 			$data->$field = self::clean_text($data->$field);
@@ -1047,6 +1047,17 @@ static function clean_contact_fields($data)
 		if (isset($data->$field))
 			$data->$field = self::clean_text($data->$field, true);
 	return $data;
+}
+
+//-------------------------------------------------------------------------------
+// Enquiries have one phone number, bookings have two: German mobile numbers go to phone_mobile, all others to phone_home
+//
+static function set_booking_phone($booking_data, $phone)
+{
+	if (preg_match('/^\+491[567]/', (string) $phone))
+		$booking_data->phone_mobile = $phone;
+	else
+		$booking_data->phone_home = (string) $phone;
 }
 
 //-------------------------------------------------------------------------------

@@ -208,6 +208,30 @@ function edit($tpl = null)
         echo '<td>'.HTMLHelper::link($link, Text::_('COM_RENTALOTPLUS_BOOKING').' '.$this->enquiry_data->booking_id).'</td></tr>';
         }
     
+// contact details, people and extras, if the guest was asked for them
+
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/address_helper.php';
+	$country = $this->enquiry_data->country;
+	if (strlen($country) == 2)
+		$country = LARP_address::get_country_name($country);
+	$details = array(
+		'COM_RENTALOTPLUS_ENQ_PHONE' => $this->enquiry_data->phone,
+		'COM_RENTALOTPLUS_ENQ_STREET' => $this->enquiry_data->address1,
+		'COM_RENTALOTPLUS_POSTCODE' => $this->enquiry_data->postcode,
+		'COM_RENTALOTPLUS_CITY' => $this->enquiry_data->city,
+		'COM_RENTALOTPLUS_COUNTRY' => $country);
+	if ($this->enquiry_data->num_adults > 0)
+		{
+		$details['COM_RENTALOTPLUS_NUMBER_OF_ADULTS'] = $this->enquiry_data->num_adults;
+		$details['COM_RENTALOTPLUS_NUMBER_OF_CHILDREN'] = $this->enquiry_data->num_children;
+		$details['COM_RENTALOTPLUS_NUMBER_OF_BABIES'] = $this->enquiry_data->num_babies;
+		}
+	foreach ($details as $label => $value)
+		if ((string) $value !== '')
+			echo '<tr><td class="lad-bold">'.LARP_Util::text_or_english($label).'</td><td class="lad-break-word">'.LARP_Util::h($value).'</td></tr>';
+	if ($this->extras_text != '')
+		echo '<tr><td class="lad-bold">'.Text::_('COM_RENTALOTPLUS_EXTRAS').'</td><td class="lad-break-word">'.$this->extras_text.'</td></tr>';
+
 // user defined list
 
 	if (in_array($this->config_data->udf_list_opt, array(LARP_FIELD_ENQ_OPTIONAL, LARP_FIELD_ENQ_MANDATORY, LARP_FIELD_BOTH_OPTIONAL, LARP_FIELD_BOTH_MANDATORY))

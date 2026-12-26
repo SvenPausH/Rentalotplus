@@ -41,7 +41,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Seit
 - Import und Export als CSV
 
 **Anfragen und Buchungen**
-- Verfügbarkeitsprüfung, Anfrageformular mit Spam-Schutz und Online-Buchung
+- Verfügbarkeitsprüfung, Anfrageformular mit Spam-Schutz (auf Wunsch mit Adresse, Telefon, Personen und Extras) und Online-Buchung
 - Buchungsstatus Provisorisch, Gebucht, Abgeschlossen, Storniert und Geblockt
 - Anfragen in Buchungen umwandeln, Buchungen kopieren
 - Extras (pro Buchung, pro Nacht, pro Person …), Gutscheine und Kurtaxe

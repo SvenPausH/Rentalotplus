@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.31-beta1 – 26.12.2026 (Testversion)
+
+**Anfrageformular: Kontaktdaten, Personen und Extras**
+- Neuer Reiter **Konfiguration → Anfrageoptionen → Kontaktdaten und Extras**: Telefon, Straße, PLZ, Ort und Land lassen sich einzeln als „nicht angezeigt“, „optional“ oder „erforderlich“ einstellen, dazu die Zahl der Personen und die Auswahl der Extras. Nach dem Update ist alles ausgeschaltet, das Formular bleibt also zunächst unverändert.
+- Telefonnummern und Adressen werden wie bei der Online-Buchung geprüft, ebenso die Höchstzahl der Personen und die Mindest- und Höchstmengen der Extras.
+- Die Angaben stehen in der Anfrage-Mail (`%T_B_DETAILS%`) und in der Anfrage im Backend. Beim Umwandeln in eine Buchung landen sie in den richtigen Feldern.
+
+**Extras in Buchungen**
+- Bei einer neuen Buchung im Backend und beim Umwandeln einer Anfrage ist der Standardwert der Extras jetzt eingetragen, zum Beispiel 1 bei der Endreinigung. Bisher stand dort immer 0. Extras, die nur für bestimmte Objekte gelten, richten sich nach dem gewählten Objekt.
+- Schlägt das Speichern einer neuen Buchung fehl oder wird der Zahlungsplan neu berechnet, bleiben die eingetragenen Extras erhalten.
+- Wird die Menge eines Extras auf 0 gesetzt, entfernt „Preise anzeigen“ auch seinen Preis.
+- Beim Umwandeln werden die Extras auch dann berechnet, wenn es für den Zeitraum noch keinen Mietpreis gibt.
+
+**Datenschutz**
+- Beim Anonymisieren alter Anfragen werden jetzt auch Nachricht, benutzerdefinierte Textfelder, Telefon, Straße und PLZ geleert. Bisher blieben Adressen in diesen Texten stehen. Das gilt auch für schon anonymisierte Anfragen, sofern die Frist eingeschaltet ist.
+
 ## 22.30 – 25.12.2026
 
 **Neue Datumsauswahl ohne jQuery UI**

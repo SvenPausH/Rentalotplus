@@ -289,7 +289,7 @@ if (!empty($this->config_data->sb_document_dir) && !empty($this->booking_data->i
 	echo HTMLHelper::_('uitab.addTab', 'myTab', 'tab3', Text::_('COM_RENTALOTPLUS_EXTRAS'));
 	if ($num_bookedextras > 0)
 		{
-		echo "\n".'<table class="table table-bordered table-striped width-auto"><thead><tr>';
+		echo "\n".'<table class="table table-bordered table-striped width-auto rpj-booking-extras"'.(empty($this->new_defaults) ? '' : ' data-new="1"').'><thead><tr>';
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_EXTRAS').'</th>';
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_QUANTITY').'</th>';
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_MAX').'</th>';
@@ -304,7 +304,10 @@ if (!empty($this->config_data->sb_document_dir) && !empty($this->booking_data->i
 			else
 				$max_avail = $extra['max_available'];
 			$price_type = $extra_price_types[$extra['price_type']];
-			echo "\n<tr><td>".$extra['extra_name'];
+			$unit_default = '';									// see rp_default_extras() in com_rentalotplus.js
+			if (empty($this->booking_data->id) && !empty($extra['unit_list']) && !empty($extra['published']))
+				$unit_default = ' data-units="'.LARP_Util::h($extra['unit_list']).'" data-default="'.((int) $extra['default_num']).'"';
+			echo "\n<tr".$unit_default."><td>".$extra['extra_name'];
 			echo '<input type="hidden" name="extra_id[]" value="'.$extra_id.'"></td>';
 			$field_name = 'extra_quantity_'.$extra_id;
 			$form->setFieldAttribute('_extra_quantity_xx', 'name', $field_name);            
