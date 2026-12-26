@@ -2,36 +2,26 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
-## 22.31-beta4 – 26.12.2026 (Testversion)
-
-**Extras im Anfrageformular: für jedes Extra einstellbar**
-- Neue Einstellung **Im Anfrageformular** bei jedem Extra (Konfiguration → Extras): „Auswählbar“, „Nur anzeigen“ oder „nicht angezeigt“. Bei „Nur anzeigen“ sieht der Gast Name, Beschreibung und Preis mit dem Hinweis „wird von uns berechnet“, kann aber keine Menge eingeben. Nach dem Update sind alle Extras „Auswählbar“.
-- Extras, die der Gast nicht auswählen konnte, bekommen beim Umwandeln in eine Buchung ihren Standardwert.
-
-## 22.31-beta3 – 26.12.2026 (Testversion)
-
-**Umlaute an der Längengrenze**
-- Beschriftungen von benutzerdefinierten Feldern, Nachrichtenfeld und Captcha dürfen jetzt 150 statt 60 Zeichen lang sein.
-- Längere Texte wurden nach Bytes statt nach Zeichen gekürzt. Fiel die Grenze in einen Umlaut, meldete die Datenbank „Incorrect string value: '\xC3'“ und speicherte nicht. Das ist überall behoben, wo Rentalot Plus Texte kürzt, auch bei Namen und Buchungsreferenz.
-- iCal-Export mit Initialen: Namen, die mit einem Umlaut beginnen, ergaben ein ungültiges Zeichen im Kalender.
-- Texte ohne lateinische Buchstaben, zum Beispiel eine Nachricht auf Ukrainisch oder Griechisch, werden nicht mehr als „Ungültig“ abgelehnt.
-
-## 22.31-beta2 – 26.12.2026 (Testversion)
-
-- Benutzerdefinierte Felder: Eine Liste, die nur aus Zahlen besteht (zum Beispiel `0,1,2,3`), lässt sich jetzt speichern. Bisher erschien „Ungültig: Listenelemente“, weil mindestens ein Buchstabe verlangt wurde.
-
-## 22.31-beta1 – 26.12.2026 (Testversion)
+## 22.31 – 26.12.2026
 
 **Anfrageformular: Kontaktdaten, Personen und Extras**
 - Neuer Reiter **Konfiguration → Anfrageoptionen → Kontaktdaten und Extras**: Telefon, Straße, PLZ, Ort und Land lassen sich einzeln als „nicht angezeigt“, „optional“ oder „erforderlich“ einstellen, dazu die Zahl der Personen und die Auswahl der Extras. Nach dem Update ist alles ausgeschaltet, das Formular bleibt also zunächst unverändert.
+- Neue Einstellung **Im Anfrageformular** bei jedem Extra (Konfiguration → Extras): „Auswählbar“, „Nur anzeigen“ oder „nicht angezeigt“. Bei „Nur anzeigen“ sieht der Gast Name, Beschreibung und Preis mit dem Hinweis „wird von uns berechnet“, kann aber keine Menge eingeben. Nach dem Update sind alle Extras „Auswählbar“.
 - Telefonnummern und Adressen werden wie bei der Online-Buchung geprüft, ebenso die Höchstzahl der Personen und die Mindest- und Höchstmengen der Extras.
-- Die Angaben stehen in der Anfrage-Mail (`%T_B_DETAILS%`) und in der Anfrage im Backend. Beim Umwandeln in eine Buchung landen sie in den richtigen Feldern.
+- Die Angaben stehen in der Anfrage-Mail (`%T_B_DETAILS%`) und in der Anfrage im Backend. Beim Umwandeln in eine Buchung landen sie in den richtigen Feldern. Extras, die der Gast nicht auswählen konnte, bekommen dabei ihren Standardwert.
 
 **Extras in Buchungen**
 - Bei einer neuen Buchung im Backend und beim Umwandeln einer Anfrage ist der Standardwert der Extras jetzt eingetragen, zum Beispiel 1 bei der Endreinigung. Bisher stand dort immer 0. Extras, die nur für bestimmte Objekte gelten, richten sich nach dem gewählten Objekt.
 - Schlägt das Speichern einer neuen Buchung fehl oder wird der Zahlungsplan neu berechnet, bleiben die eingetragenen Extras erhalten.
 - Wird die Menge eines Extras auf 0 gesetzt, entfernt „Preise anzeigen“ auch seinen Preis.
 - Beim Umwandeln werden die Extras auch dann berechnet, wenn es für den Zeitraum noch keinen Mietpreis gibt.
+
+**Benutzerdefinierte Felder und Umlaute**
+- Eine Liste, die nur aus Zahlen besteht (zum Beispiel `0,1,2,3`), lässt sich jetzt speichern. Bisher erschien „Ungültig: Listenelemente“.
+- Beschriftungen von benutzerdefinierten Feldern, Nachrichtenfeld und Captcha dürfen jetzt 150 statt 60 Zeichen lang sein.
+- Längere Texte wurden nach Bytes statt nach Zeichen gekürzt. Fiel die Grenze in einen Umlaut, meldete die Datenbank „Incorrect string value: '\xC3'“ und speicherte nicht. Das ist überall behoben, wo Rentalot Plus Texte kürzt, auch bei Namen und Buchungsreferenz.
+- iCal-Export mit Initialen: Namen, die mit einem Umlaut beginnen, ergaben ein ungültiges Zeichen im Kalender.
+- Texte ohne lateinische Buchstaben, zum Beispiel eine Nachricht auf Ukrainisch oder Griechisch, werden nicht mehr als „Ungültig“ abgelehnt.
 
 **Datenschutz**
 - Beim Anonymisieren alter Anfragen werden jetzt auch Nachricht, benutzerdefinierte Textfelder, Telefon, Straße und PLZ geleert. Bisher blieben Adressen in diesen Texten stehen. Das gilt auch für schon anonymisierte Anfragen, sofern die Frist eingeschaltet ist.
