@@ -147,7 +147,8 @@ Extras are bookable additional services such as final cleaning, bed linen, towel
 | Field | Meaning |
 | --- | --- |
 | Name, icon, description | Display in the form and in the extras overview. |
-| Price type and price | How the price is calculated: per booking, per night, per week or per item, each also per person or only for adults, children or babies. |
+| Price type and price | How the price is calculated: per booking, per night, per week or per item, each also per person or only for adults, children or babies. The price is multiplied by the quantity entered. Only with “One-off” it stays the same for any quantity, for example for an additional cleaning charge for any number of dogs. |
+| Text after the price | Shown after the price instead of the price type, for example “per dog” or “per set”. Empty: the price type. The text does not affect the calculation. |
 | Minimum, maximum available, default | Allowed quantity; a minimum of 1 makes an extra mandatory, such as final cleaning. 0 for “maximum” means no limit. The default is already filled in on the forms and in a new booking in the back end. |
 | Units | Which units the extra is offered for. |
 | Show in housekeeping report | Whether the extra appears as a column in the housekeeping report, with the quantity or just an “X”. |

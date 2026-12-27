@@ -93,7 +93,9 @@ function display($tpl = null)
 		$link = LARP_COMPONENT_LINK.'&task=edit&controller=extra&cid[]='.$row->id;
 		$checked = HTMLHelper::_('grid.id', $i, $row->id);
 		$published = LARP_admin::published($row, $i);
-		$price_type = $extra_price_types[$row->price_type];
+		$price_type = $extra_price_types[$row->price_type] ?? '';
+		if (!empty($row->price_text))
+			$price_type .= '<br>'.LARP_Util::h($row->price_text);
 		if (empty($row->icon))
 			$icon = '';
 		else

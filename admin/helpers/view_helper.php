@@ -196,7 +196,6 @@ static function draw_extras($extras_list, $currency_format, $currency_symbol, $c
 			$description_column = true;					// we have at least one description
 		}
 
-	$extra_price_types = LARP_Util::extra_price_types();
 	$i = 0;
     if ($config_data->extra_icon_border)
         $class = ' class="rp_extra_icon rp_extra_border"';
@@ -209,7 +208,7 @@ static function draw_extras($extras_list, $currency_format, $currency_symbol, $c
 	foreach ($extras_list as $id => $value)
 		{
 		$extra = $extras_list[$id];
-		$price_type_text = $extra_price_types[$extra['price_type']];
+		$price_type_text = LARP_Util::extra_price_text($extra);
 		$price = $extra['extra_price'];
 		switch ($extra['max_available'])
 			{
@@ -258,7 +257,6 @@ static function draw_extras_form($extras_list, $qty_array, $errors, $config_data
 		if ($extras_list[$id]['icon'] != '')
 			$images_column = true;			// we have at least one image
 	
-	$extra_price_types = LARP_Util::extra_price_types();
 	if ($config_data->extra_icon_border)
 		$class = ' class="rp_extra_icon rp_extra_border"';
 	else
@@ -274,7 +272,7 @@ static function draw_extras_form($extras_list, $qty_array, $errors, $config_data
 	foreach ($extras_list as $id => $value)
 		{
 		$extra = $extras_list[$id];
-		$price_type_text = $extra_price_types[$extra['price_type']];
+		$price_type_text = LARP_Util::extra_price_text($extra);
 		$price = $extra['extra_price'];
 		if (isset($qty_array[$id]))
 			$qty = $qty_array[$id];

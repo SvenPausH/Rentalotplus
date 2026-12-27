@@ -42,6 +42,7 @@ $this->_data->unit_list = '';
 		$this->_data->show_in_report = 0;
 	$this->_data->show_in_enquiry = 1;
 	$this->_data->guest_label = '';
+	$this->_data->price_text = '';
 	return $this->_data;
 }
 	
@@ -150,7 +151,7 @@ function getOne($id)
 function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 {
 	if ($booking_id > 0)
-		$query = "SELECT E.id, E.published, E.show_in_enquiry, E.price_type, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
+		$query = "SELECT E.id, E.published, E.show_in_enquiry, E.price_type, E.price_text, E.icon, E.extra_name, E.ordering, E.description, E.unit_list,
 					B.total_price, E.Price as extra_price, B.quantity, E.max_available, E.min_allowed, E.default_num, E.translations
 					FROM `#__rentalot_plus_extras` as E
 					LEFT OUTER JOIN (select * from `#__rentalot_plus_bookingextras`
@@ -158,7 +159,7 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
                         ON E.`id` = B.`extra_id`";
 	else
 		{
-		$query = 'SELECT E.id, E.published, E.show_in_enquiry, E.price_type, E.icon, E.extra_name, E.ordering, E.unit_list,
+		$query = 'SELECT E.id, E.published, E.show_in_enquiry, E.price_type, E.price_text, E.icon, E.extra_name, E.ordering, E.unit_list,
 					E.Price as extra_price, 0 as quantity, E.max_available, E.description, E.min_allowed, E.default_num, E.translations
 					FROM `#__rentalot_plus_extras` AS E';
 		if ($published == 1)
@@ -201,6 +202,7 @@ function getOneBookingExtras($booking_id=0, $rate=1, $published=0, $unit_id='')
 		$booked_extras[$row->id]['unit_list'] = $unit_list;
 		$booked_extras[$row->id]['published'] = $row->published;
 		$booked_extras[$row->id]['show_in_enquiry'] = $row->show_in_enquiry;
+		$booked_extras[$row->id]['price_text'] = $row->price_text;
 		if (!isset($row->quantity))
 			$booked_extras[$row->id]['equantity'] = 0;
 		else
@@ -447,6 +449,7 @@ function getPostData()
 $this->_data->unit_list = $jinput->get('unit_list', '', 'STRING');
 	$this->_data->show_in_enquiry = min(2, max(0, $jinput->get('show_in_enquiry', 1, 'int')));
 	$this->_data->guest_label = mb_substr(LARP_Util::clean_text($jinput->get('guest_label', '', 'STRING')), 0, 100, 'UTF-8');
+	$this->_data->price_text = mb_substr(LARP_Util::clean_text($jinput->get('price_text', '', 'STRING')), 0, 60, 'UTF-8');
 	if (isset($this->_data->show_in_report))
 		$this->_data->show_in_report = min(2, max(0, $jinput->get('show_in_report', 0, 'int')));
 
@@ -454,6 +457,7 @@ $this->_data->unit_list = $jinput->get('unit_list', '', 'STRING');
 	foreach ($languages as $tag => $title)
         {
         $this->_data->_translations[$tag]['extra_name'] = $jinput->get($tag.'_extra_name', '', 'STRING');
+        $this->_data->_translations[$tag]['price_text'] = mb_substr(LARP_Util::clean_text($jinput->get($tag.'_price_text', '', 'STRING')), 0, 60, 'UTF-8');
         $this->_data->_translations[$tag]['description'] = $jinput->get($tag.'_description', '', 'STRING');
         }
 
@@ -705,6 +709,10 @@ function priceExtras(&$extras_list, $datefrom, $dateto, $adults, $children, $bab
 		$price_type = $extras_list[$id]['price_type'];
 		switch ($price_type)
 			{
+			case EXTRA_PRICE_ONCE:							// the quantity is information only, e.g. a cleaning charge for any number of dogs
+				$extras_list[$id]['total_price'] = $price;
+				break;
+
 			case EXTRA_PRICE_EACH:
 			case EXTRA_PRICE_BOOKING:
 				$extras_list[$id]['total_price'] = $price * $quantity;

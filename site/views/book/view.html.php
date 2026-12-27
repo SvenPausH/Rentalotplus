@@ -524,7 +524,6 @@ function book2()
 		$total_extras += $extra['equantity'];
 	if ($total_extras > 0)
 		{
-		$extra_price_types = LARP_Util::extra_price_types();
 		echo '<div class="rp_extra_details">';
 		echo '<h3>'.$this->config_data->front_extras_name.'</h3>';
 		echo '<table class="rp_border_table">';
@@ -533,7 +532,7 @@ function book2()
 				{
 				$formatted_extra_price = LARP_Util::format_money($extra['extra_price'], $this->currency_format,$this->currency_symbol);
 				$formatted_extra_total = LARP_Util::format_money($extra['total_price'], $this->currency_format,$this->currency_symbol);
-				$price_type_text = $extra_price_types[$extra['price_type']];
+				$price_type_text = LARP_Util::extra_price_text($extra);
 				echo '<tr><td class="rp_left">'.$extra['extra_name'].'</td>';
 				echo '<td class="rp_left">'.$extra['equantity'].' '.Text::_('COM_RENTALOTPLUS_AT').' '.$formatted_extra_price.' '.$price_type_text.'</td>';
 				echo '<td class="rp_right">'.$formatted_extra_total.'</td></tr>';

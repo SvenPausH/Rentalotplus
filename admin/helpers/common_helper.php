@@ -164,6 +164,7 @@ define("EXTRA_PRICE_HEAD_BOOKING",21);
 define("EXTRA_PRICE_HEAD_PER_NIGHT",22);
 define("EXTRA_PRICE_HEAD_WEEKLY",23);
 define("EXTRA_PRICE_HEAD_PER_DAY",24);
+define("EXTRA_PRICE_ONCE",25);
 
 define("DISCOUNT_PERCENT", 0);
 define("DISCOUNT_FIXED",   1);
@@ -277,6 +278,7 @@ static function extra_price_types()
 	return array(
 		EXTRA_PRICE_EACH             => Text::_("COM_RENTALOTPLUS_EXTRA_PRICE_EACH"),
 		EXTRA_PRICE_BOOKING          => Text::_("COM_RENTALOTPLUS_EXTRA_PRICE_BOOKING"),
+		EXTRA_PRICE_ONCE             => Text::_("COM_RENTALOTPLUS_EXTRA_PRICE_ONCE"),
 		EXTRA_PRICE_BABY_BOOKING     => Text::_('COM_RENTALOTPLUS_EXTRA_PRICE_BABY_BOOKING'),
 		EXTRA_PRICE_CHILD_BOOKING    => Text::_('COM_RENTALOTPLUS_EXTRA_PRICE_CHILD_BOOKING'),
 		EXTRA_PRICE_ADULT_BOOKING    => Text::_('COM_RENTALOTPLUS_EXTRA_PRICE_ADULT_BOOKING'),
@@ -300,6 +302,15 @@ static function extra_price_types()
 		EXTRA_PRICE_ADULT_PER_DAY    => Text::_('COM_RENTALOTPLUS_EXTRA_PRICE_ADULT_DAILY'),
 		EXTRA_PRICE_PERSON_PER_DAY   => Text::_('COM_RENTALOTPLUS_EXTRA_PRICE_PERSON_DAILY'),
 		EXTRA_PRICE_HEAD_PER_DAY     => Text::_('COM_RENTALOTPLUS_PER_HEAD_PER_DAY'));
+}
+
+//-------------------------------------------------------------------------------
+// Return the text to show after the price of an extra: its own text or the price type
+//
+static function extra_price_text($extra)
+{
+	$text = trim((string) ($extra['price_text'] ?? ''));
+	return ($text === '') ? (self::extra_price_types()[$extra['price_type']] ?? '') : self::h($text);
 }
 
 //-------------------------------------------------------------------------------

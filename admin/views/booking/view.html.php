@@ -206,7 +206,6 @@ function edit()
         ToolbarHelper::custom('addFromBooking', 'copy.png', 'copy.png', LARP_Util::text('COM_RENTALOTPLUS_COPY_BOOKING', 'Copy as new booking'), false);
 	ToolbarHelper::cancel();
 		
-	$extra_price_types = LARP_Util::extra_price_types();
 		
 	if (isset($this->booked_extras))
 		$num_bookedextras = count($this->booked_extras);	
@@ -305,7 +304,7 @@ function edit()
 				$max_avail = '-';
 			else
 				$max_avail = $extra['max_available'];
-			$price_type = $extra_price_types[$extra['price_type']];
+			$price_type = LARP_Util::extra_price_text($extra);
 			$unit_default = '';									// see rp_default_extras() in com_rentalotplus.js
 			if (empty($this->booking_data->id) && !empty($extra['unit_list']) && !empty($extra['published']))
 				$unit_default = ' data-units="'.LARP_Util::h($extra['unit_list']).'" data-default="'.((int) $extra['default_num']).'"';

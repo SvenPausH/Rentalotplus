@@ -147,7 +147,8 @@ Extras sind buchbare Zusatzleistungen wie Endreinigung, Bettwäsche, Handtücher
 | Feld | Bedeutung |
 | --- | --- |
 | Name, Icon, Beschreibung | Anzeige im Formular und in der Extras-Übersicht. |
-| Preis-Typ und Preis | Wie der Preis berechnet wird: pro Buchung, pro Nacht, pro Woche oder pro Stück, jeweils auch pro Person oder nur für Erwachsene, Kinder oder Babys. |
+| Preis-Typ und Preis | Wie der Preis berechnet wird: pro Buchung, pro Nacht, pro Woche oder pro Stück, jeweils auch pro Person oder nur für Erwachsene, Kinder oder Babys. Der Preis gilt mal der eingegebenen Menge. Nur bei „einmalig“ bleibt er gleich, egal wie groß die Menge ist, zum Beispiel für eine Zusatzreinigung bei beliebig vielen Hunden. |
+| Text zum Preis | Steht statt des Preis-Typs hinter dem Preis, zum Beispiel „pro Hund“ oder „pro Garnitur“. Leer: der Preis-Typ. Auf die Berechnung hat der Text keinen Einfluss. |
 | Mindestens, Maximal verfügbar, Standardwert | Erlaubte Menge; ein Mindestwert von 1 macht ein Extra zur Pflicht, etwa die Endreinigung. 0 bei „Maximal“ bedeutet ohne Grenze. Der Standardwert ist in den Formularen und bei einer neuen Buchung im Backend schon eingetragen. |
 | Objekte | Für welche Objekte das Extra angeboten wird. |
 | Im Reinigungsbericht anzeigen | Ob das Extra als Spalte im Reinigungsbericht erscheint, mit der Menge oder nur als „X“. |

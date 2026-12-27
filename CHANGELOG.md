@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta3 – 27.12.2026 (Testversion)
+
+**Extras**
+- Neues Feld **Text zum Preis**, zum Beispiel „pro Hund“ oder „pro Garnitur“. Der Text steht statt des Preis-Typs hinter dem Preis und ist übersetzbar. Ohne Text bleibt die Anzeige wie bisher. Auf die Berechnung hat er keinen Einfluss.
+- Neuer Preis-Typ **einmalig**: Der Preis bleibt gleich, egal wie groß die Menge ist. Damit lässt sich zum Beispiel eine Zusatzreinigung mit Hund pauschal abrechnen und trotzdem die Zahl der Hunde angeben.
+
 ## 22.32-beta2 – 27.12.2026 (Testversion)
 
 **Mietvertrag und Buchungsbestätigung aus eigenen ODT-Vorlagen**
