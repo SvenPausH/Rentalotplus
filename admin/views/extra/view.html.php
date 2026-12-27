@@ -74,7 +74,7 @@ function display($tpl = null)
 	echo '<th style="text-align:center">'.Text::_('COM_RENTALOTPLUS_ICON').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_NAME').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_UNITS').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_TYPE').'</th>';
 	echo '<th style="text-align:center">'.Text::_('COM_RENTALOTPLUS_MIN_MAX_DEFAULT').'</th>';
 	echo '<th>'.Text::_('JGLOBAL_DESCRIPTION').'</th>';
@@ -110,7 +110,7 @@ function display($tpl = null)
 		echo '<td>'.$icon.'</td>';
 		echo '<td>'.HTMLHelper::link($link, $row->extra_name).'</td>';
 		echo '<td>'.$this->makeUnitList($this->unit_list, $row->unit_list).'</td>';
-		echo '<td>'.$row->price.'</td>';
+		echo '<td class="lad-num">'.$row->price.'</td>';
 		echo '<td>'.$price_type.'</td>';
 		echo '<td style="text-align:center">'.$min_max_default.'</td>';
 		echo '<td>'.$row->description.'</td>';

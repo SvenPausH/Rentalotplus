@@ -246,7 +246,7 @@ function financial_report()
 	<tr>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_ARRIVAL');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_DEPARTURE');?></th>
-		<th><?php echo ucfirst(Text::_('COM_RENTALOTPLUS_NIGHTS'));?></th>
+		<th class="lad-num"><?php echo ucfirst(Text::_('COM_RENTALOTPLUS_NIGHTS'));?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_STATE');?></th>
 		<?php
 		if ($this->multiple_units)
@@ -254,17 +254,17 @@ function financial_report()
 		?>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_NAME');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_CUR_RATE');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_BASE');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_DISCOUNT');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_EXTRAS');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_TOURIST_TAX');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_DEPOSIT');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_TOTAL');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_RECEIVED');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_RETURNED');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_DUE_IN');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_DUE_OUT');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_PROFIT');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_BASE');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_DISCOUNT');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_EXTRAS');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_TOURIST_TAX');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_DEPOSIT');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_TOTAL');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_RECEIVED');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_RETURNED');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_DUE_IN');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_DUE_OUT');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_PROFIT');?></th>
 	</tr>
 	</thead>
 	<?php
@@ -284,7 +284,7 @@ function financial_report()
 		echo "<tr>";
 		echo '<td>'.$row->date_from.'</td>';
 		echo '<td>'.$row->date_to.'</td>';
-		echo '<td>'.$nights.'</td>';
+		echo '<td class="lad-num">'.$nights.'</td>';
 		echo '<td>'.$state.'</td>';
 		if ($this->multiple_units)
 			echo '<td>'.$row->unit_name.'</td>';
@@ -292,18 +292,18 @@ function financial_report()
 		echo '<td>'.$name.'</td>';
 		echo '<td>'.$currency.'</td>';
 		foreach (RentalotplusModelReport::financial_amounts($row) as $amount)
-			echo '<td>'.LARP_Util::format_money($amount, $format).'</td>';
+			echo '<td class="lad-num">'.LARP_Util::format_money($amount, $format).'</td>';
 		echo "</tr>";
 		}
 	echo '</tbody>';
 	echo '<tfoot>';
-	echo '<tr class="lad-totals"><td>'.Text::_('COM_RENTALOTPLUS_TOTALS').'</td><td></td><td>'.$this->total_data['nights'].'</td><td></td>';
+	echo '<tr class="lad-totals"><td>'.Text::_('COM_RENTALOTPLUS_TOTALS').'</td><td></td><td class="lad-num">'.$this->total_data['nights'].'</td><td></td>';
 	if ($this->multiple_units)
 		echo '<td></td>';
 	echo '<td></td><td></td>';
 	foreach ($this->total_data as $key => $amount)
 		if ($key != 'nights')
-			echo '<td>'.LARP_Util::format_money($amount, $format).'</td>';
+			echo '<td class="lad-num">'.LARP_Util::format_money($amount, $format).'</td>';
     echo '</tr>';
 	echo '<tr><td colspan="20" style="text-align:right">'.Text::sprintf('COM_RENTALOTPLUS_REPORT_FINANCE_COMMENT',$this->base_currency_row->code).'</td></tr>';
     echo '<tr><td colspan="20">'.$this->pagination->getListFooter().'</td></tr>';
@@ -352,7 +352,7 @@ function payments_due()
 	<thead>
 	<tr>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_DUE_DATE');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_PAYMENT_DUE');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_PAYMENT_DUE');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_CUR_RATE');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_NAME');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_ARRIVAL');?></th>
@@ -385,7 +385,7 @@ function payments_due()
 			$payment_due_date = $row->payment_due;
 		echo '<tr>';
         echo '<td>'.$payment_due_date.'</td>';
-        echo '<td>'.$amount.'</td>';
+        echo '<td class="lad-num">'.$amount.'</td>';
         echo '<td>'.$currency.'</td>';
         $name = LARP_Util::full_name($row->salutation, $row->forenames, $row->surname);
         echo '<td>'.$name.'</td>';
@@ -401,7 +401,7 @@ function payments_due()
     if ($this->total_data > 0)
         {
         echo '<td></td>';
-        echo '<td>'.LARP_Util::format_money($this->total_data, $this->base_currency_row->currency_format).'</td>';
+        echo '<td class="lad-num">'.LARP_Util::format_money($this->total_data, $this->base_currency_row->currency_format).'</td>';
         echo '<td colspan="6">'.Text::sprintf('COM_RENTALOTPLUS_REPORT_FINANCE_COMMENT',$this->base_currency_row->code).'</td>';
         echo '</tr>';
         }
@@ -521,16 +521,16 @@ self::make_filters('leadsource_pie','date, unit, basis, enq');
 	echo '<table class="table table-striped table-bordered table-condensed width-auto">';
 	echo '<thead><tr>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_LEADSOURCE').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_NUMBER').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_AMOUNT').'</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_NUMBER').'</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_AMOUNT').'</th>';
 	echo '</tr></thead>';
     echo '<tbody>';
     foreach ($this->list_data as $row)
         {
         echo '<tr>';
         echo '<td>'.$row->leadsource_name.'</td>';
-        echo '<td>'.$row->number.'</td>';
-		echo '<td>'.LARP_Util::format_money($row->amount, $this->base_currency_row->currency_format, $this->base_currency_row->symbol).'</td>';
+        echo '<td class="lad-num">'.$row->number.'</td>';
+		echo '<td class="lad-num">'.LARP_Util::format_money($row->amount, $this->base_currency_row->currency_format, $this->base_currency_row->symbol).'</td>';
         echo '</tr>';
         }
 	echo '</tbody></table></div>';
@@ -571,10 +571,10 @@ self::make_filters('leadsource_report', 'date, unit, enq');
 		<th><?php echo Text::_('COM_RENTALOTPLUS_DATE_BOOKED');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_ARRIVAL');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_DEPARTURE');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_PERIODS');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_PERIODS');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_STATE');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_NAME');?></th>
-		<th><?php echo Text::_('COM_RENTALOTPLUS_BASE_PRICE');?></th>
+		<th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_BASE_PRICE');?></th>
 	</tr>
 	</thead>	
 	<?php
@@ -592,22 +592,22 @@ self::make_filters('leadsource_report', 'date, unit, enq');
 		echo "<td>$row->date_booked</td>
 			<td>$row->date_from</td>
 			<td>$row->date_to</td>
-			<td>$row->num_periods</td>
+			<td class='lad-num'>$row->num_periods</td>
 			<td>$state</td>
 		    <td>".$name."</td>
-		    <td>".LARP_Util::format_money($row->base_currency_amount, $base_currency_format, $base_currency_symbol)."</td>
+		    <td class='lad-num'>".LARP_Util::format_money($row->base_currency_amount, $base_currency_format, $base_currency_symbol)."</td>
 			</tr>";
 		}
 	echo '</tbody>';
 
 // Summary totals for each lead source
 	
+	$gap = $this->multiple_units ? 4 : 3;							// the number and the amount are in the columns for the nights and the price
 	echo '<tfoot>';
 	echo '<tr style="font-weight:bold;" >';
-	echo '<td>'.Text::_('COM_RENTALOTPLUS_TOTALS').'</td>';
-	echo '<td>'.Text::_('COM_RENTALOTPLUS_NUMBER').'</td>';
-	echo '<td>'.Text::_('COM_RENTALOTPLUS_AMOUNT').'</td>';
-	echo '<td colspan="6"></td>';
+	echo '<td>'.Text::_('COM_RENTALOTPLUS_TOTALS').'</td><td colspan="'.$gap.'"></td>';
+	echo '<td class="lad-num">'.Text::_('COM_RENTALOTPLUS_NUMBER').'</td><td colspan="2"></td>';
+	echo '<td class="lad-num">'.Text::_('COM_RENTALOTPLUS_AMOUNT').'</td>';
 	echo '</tr>';
 	$n = count($this->total_data);
 	$total_number = 0;
@@ -616,10 +616,9 @@ self::make_filters('leadsource_report', 'date, unit, enq');
 		{
 		$total = $this->total_data[$i];
 		echo '<tr>';
-		echo '<td>'.$total->lead_source.'</td>';
-		echo '<td>'.number_format($total->count).'</td>';
-		echo '<td>'.LARP_Util::format_money($total->amount, $base_currency_format, $base_currency_symbol).'</td>';
-		echo '<td colspan="6"></td>';
+		echo '<td>'.$total->lead_source.'</td><td colspan="'.$gap.'"></td>';
+		echo '<td class="lad-num">'.number_format($total->count).'</td><td colspan="2"></td>';
+		echo '<td class="lad-num">'.LARP_Util::format_money($total->amount, $base_currency_format, $base_currency_symbol).'</td>';
 		echo '</tr>';
 		$total_number += $total->count;
 		$total_amount += $total->amount;
@@ -628,10 +627,9 @@ self::make_filters('leadsource_report', 'date, unit, enq');
 // The total totals row
 
 	echo '<tr class="lad-totals">';
-	echo '<td>'.Text::_('COM_RENTALOTPLUS_TOTAL').'</td>';
-	echo '<td>'.number_format($total_number).'</td>';
-	echo '<td>'.LARP_Util::format_money($total_amount, $base_currency_format, $base_currency_symbol).'</td>';
-	echo '<td colspan="6"></td>';
+	echo '<td>'.Text::_('COM_RENTALOTPLUS_TOTAL').'</td><td colspan="'.$gap.'"></td>';
+	echo '<td class="lad-num">'.number_format($total_number).'</td><td colspan="2"></td>';
+	echo '<td class="lad-num">'.LARP_Util::format_money($total_amount, $base_currency_format, $base_currency_symbol).'</td>';
 	echo '</tr>';
 
 // Pagination footer

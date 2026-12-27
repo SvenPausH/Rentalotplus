@@ -107,15 +107,15 @@ ToolbarHelper::editList();
     <th></th>
     <th><?php echo HTMLHelper::_('grid.sort', 'COM_RENTALOTPLUS_ARRIVAL', 'DATE_FROM', $filter_order_Dir, $filter_order); ?></th>
     <th><?php echo  Text::_('COM_RENTALOTPLUS_DEPARTURE'); ?></th>
-    <th style="text-align:center"><?php echo LARP_admin::str_split('COM_RENTALOTPLUS_PERIODS'); ?></th>
+    <th class="lad-num"><?php echo LARP_admin::str_split('COM_RENTALOTPLUS_PERIODS'); ?></th>
     <th><?php echo  Text::_('COM_RENTALOTPLUS_STATE'); ?></th>
     <?php
 	if ($multiple_units && ($filter_unit == 0))
         echo '<th>'.Text::_('COM_RENTALOTPLUS_UNIT').'</th>';
     ?>
     <th><?php echo HTMLHelper::_('grid.sort', 'COM_RENTALOTPLUS_NAME', 'NAME', $filter_order_Dir, $filter_order); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_TOTAL_COST'); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_PAID'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_TOTAL_COST'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_PAID'); ?></th>
 	</tr></thead>
     
 	<tbody>
@@ -164,18 +164,18 @@ ToolbarHelper::editList();
         echo '<td>'.$today_icon.'</td>';
    		echo '<td>'.HTMLHelper::link($link, $row->date_from).'</td>';
 		echo '<td>'.HTMLHelper::link($link, $row->date_to).'</td>';
-		echo '<td style="text-align:center">'.$row->num_periods.'</td>';
+		echo '<td class="lad-num">'.$row->num_periods.'</td>';
 		echo '<td>'.$state.'</td>';
 		if ($multiple_units && ($filter_unit == 0))
 			echo "<td>".LARP_Util::h($row->unit_name)."</td>";
 		echo "<td>".LARP_Util::h($full_name)."</td>
-			<td>$d_total</td>
-			<td>$p_total</td>
+			<td class='lad-num'>$d_total</td>
+			<td class='lad-num'>$p_total</td>
 			</tr>\n";
 		}
         
     echo '</tbody>';
-	echo "\n".'<tfoot><tr><td colspan="10">'.$this->pagination->getListFooter().'</td></tr></tfoot>';
+	echo "\n".'<tfoot><tr><td colspan="11">'.$this->pagination->getListFooter().'</td></tr></tfoot>';
 	echo "\n".'</table></form>';
 	LARP_admin::viewEnd();
 }
@@ -292,10 +292,10 @@ function edit()
 		{
 		echo "\n".'<table class="table table-bordered table-striped width-auto rpj-booking-extras"'.(empty($this->new_defaults) ? '' : ' data-new="1"').'><thead><tr>';
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_EXTRAS').'</th>';
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_QUANTITY').'</th>';
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_MAX').'</th>';
+		echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_QUANTITY').'</th>';
+		echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_MAX').'</th>';
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_TOTAL').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
+		echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_TOTAL').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
 		echo '</tr></thead><tbody>';
 		foreach ($this->booked_extras as $extra_id => $value)
 			{
@@ -315,7 +315,7 @@ function edit()
 			$form->setValue($field_name, null, $extra['equantity']);
 			echo '<td>'.$form->getInput($field_name).'</td>';
 	       	$form->setFieldAttribute($field_name, 'name', '_extra_quantity_xx');            
-			echo '<td style="text-align:center">'.$max_avail.'</td>';
+			echo '<td class="lad-num">'.$max_avail.'</td>';
 			echo '<td>'.LARP_Util::format_money($extra['extra_price']).' '.$price_type.'</td>';
 			$field_name = 'extra_total_price_'.$extra_id;
 			$form->setFieldAttribute('_extra_total_price_xx', 'name', $field_name);            

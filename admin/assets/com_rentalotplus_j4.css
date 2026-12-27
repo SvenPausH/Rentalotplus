@@ -9,6 +9,8 @@ table.table-bordered th, table.table-bordered td {border:1px solid #dee2e6 !impo
 table.table-condensed th, table.table-condensed td {padding:4px 6px!important}
 table.table tr.lad-totals {font-weight:bold;border-top:2px solid black;border-bottom:2px solid black}
 .tooltip {opacity:1!important}
+.lad-num {text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:14px!important}
+table.rpj-booking-extras td input.form-control {text-align:right!important;font-variant-numeric:tabular-nums}
 .width-auto {width:auto!important}
 select.width-auto {max-width:none}
 .alert {padding:8px 35px 8px 14px;margin-bottom:18px;background-color:#fcf8e3;border-radius:3px}
@@ -53,7 +55,9 @@ select.width-auto {max-width:none}
 .lad-key:hover {color:blue;text-decoration:underline}
 span.lad_info {display:inline-block;vertical-align:top;padding-top:3px;margin-left:3px}
 .lad-scroll-container {width:100%;overflow-x:scroll}
-table.lad-report-table td {padding:6px!important}
+table.lad-report-table th, table.lad-report-table td {padding:6px!important}
+table.lad-report-table th.lad-num, table.lad-report-table td.lad-num {padding-right:12px!important}
+table.lad-report-table tbody td:nth-child(-n+2) {white-space:nowrap}
 .lad-filterform select {width:auto;appearance:auto}
 .lad-filterform label {display:inline-block;vertical-align:middle;margin-bottom:0}
 .lad-filterform input[type=checkbox] {margin:0 5px;vertical-align:middle}

@@ -105,9 +105,9 @@ $tariffs = LARP_Util::tariffs_in_use();				// columns for the tariff prices only
     echo '<th>'.Text::_('COM_RENTALOTPLUS_DEPARTURE').'</th>';
 	if ($multiple_units && ($filter_unit == 0))
     	echo '<th>'.Text::_('COM_RENTALOTPLUS_UNIT').'</th>';
-echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
 	if ($tariffs)
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
+		echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
 	if ($comment_column)
 	    echo '<th>'.LARP_admin::str_split('COM_RENTALOTPLUS_COMMENT').'</th>';
     echo '<th style="text-align:center">'.LARP_admin::str_split('COM_RENTALOTPLUS_DISCOUNTABLE').'</th>';
@@ -128,9 +128,9 @@ echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
 		echo '<td>'.HTMLHelper::link($link, $row->date_to).'</td>';
 		if ($multiple_units && ($filter_unit == 0))
 			echo '<td>'.$row->unit_name.'</td>';
-echo '<td>'.$row->advertised_price.'</td>';
+echo '<td class="lad-num">'.$row->advertised_price.'</td>';
 		if ($tariffs)
-			echo '<td>'.$row->advertised_price_1.'</td><td>'.$row->advertised_price_2.'</td>';
+			echo '<td class="lad-num">'.$row->advertised_price_1.'</td><td class="lad-num">'.$row->advertised_price_2.'</td>';
 		if ($comment_column)
 			echo '<td>'.LARP_admin::str_truncate($row->comment, 15).'</td>';
 		echo '<td style="text-align:center">'.$discounted.'</td>';
@@ -258,9 +258,9 @@ function show_preview_prices()
 	echo '<table class="table table-bordered table-condensed table-striped width-auto">';
 	echo '<tr><th colspan="7">'.Text::sprintf('COM_RENTALOTPLUS_PRICES_X_OF_X',$num_shown,$count).'</th></tr>';
 	echo '<tr><th>'.Text::_('COM_RENTALOTPLUS_ARRIVAL').'<th>'.Text::_('COM_RENTALOTPLUS_DEPARTURE').'</th>';
-	echo '<th>'.ucfirst(Text::_('COM_RENTALOTPLUS_NIGHTS')).'<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+	echo '<th class="lad-num">'.ucfirst(Text::_('COM_RENTALOTPLUS_NIGHTS')).'</th><th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
 	if ($tariffs)
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
+		echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
 	if ($comments)
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_COMMENT').'</th>';
 	echo '<th></th></tr>';
@@ -271,9 +271,9 @@ function show_preview_prices()
 		$date_to = LARP_Util::format_date($price_period['date_to'], 9);
 		$published 	= LARP_admin::published($price_period['published'], 0, false);
    		$discounted = self::discounted($price_period['discountable'], 0, false);
-		echo '<tr><td>'.$date_from.'</td><td>'.$date_to.'</td><td>'.$price_period['nights'].'</td><td>'.$price_period['price'].'</td>';
+		echo '<tr><td>'.$date_from.'</td><td>'.$date_to.'</td><td class="lad-num">'.$price_period['nights'].'</td><td class="lad-num">'.$price_period['price'].'</td>';
 		if ($tariffs)
-			echo '<td>'.($price_period['tariff_1'] ?? '').'</td><td>'.($price_period['tariff_2'] ?? '').'</td>';
+			echo '<td class="lad-num">'.($price_period['tariff_1'] ?? '').'</td><td class="lad-num">'.($price_period['tariff_2'] ?? '').'</td>';
 		if ($comments)
 			echo '<td>'.$price_period['comment'].'</td>';
 		echo '<td>'.$published.' '.$discounted.'</td></tr>';
@@ -537,10 +537,10 @@ function importconfirm()
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_ARRIVAL').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_DEPARTURE').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_UNIT').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE').'</th>';
 	$with_tariffs = !empty($this->file_data->with_tariffs);
 	if ($with_tariffs)
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th>'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
+		echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_1').'</th><th class="lad-num">'.Text::_('COM_RENTALOTPLUS_PRICE_LIST_2').'</th>';
 	echo '<th style="text-align:center">'.Text::_('COM_RENTALOTPLUS_DISCOUNTABLE').'</th>';
 	$comment_column = $this->file_data->comment_column ?? false;
 	if ($comment_column !== false)
@@ -561,9 +561,9 @@ function importconfirm()
 		echo '<td>'.LARP_Util::format_date($row[IMPORT_COLUMN_DATE_FROM], 15).'</td>';
 		echo '<td>'.LARP_Util::format_date($row[IMPORT_COLUMN_DATE_TO], 15).'</td>';
 		echo '<td>'.$this->unit_list[$row[IMPORT_COLUMN_UNIT]].'</td>';
-		echo '<td>'.$row[IMPORT_COLUMN_PRICE].'</td>';
+		echo '<td class="lad-num">'.$row[IMPORT_COLUMN_PRICE].'</td>';
 		if ($with_tariffs)
-			echo '<td>'.$row[IMPORT_COLUMN_PRICE_1].'</td><td>'.$row[IMPORT_COLUMN_PRICE_2].'</td>';
+			echo '<td class="lad-num">'.$row[IMPORT_COLUMN_PRICE_1].'</td><td class="lad-num">'.$row[IMPORT_COLUMN_PRICE_2].'</td>';
 		echo '<td style="text-align:center">'.$discountable.'</td>';
 		if ($comment_column !== false)
 			echo '<td>'.htmlspecialchars($row[$comment_column]).'</td>';

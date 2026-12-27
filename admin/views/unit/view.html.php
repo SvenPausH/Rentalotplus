@@ -78,10 +78,10 @@ function display($tpl = null)
 	echo '<th style="text-align:center">'.Text::_('JFIELD_ORDERING_LABEL').'</th>';
 	echo '<th style="text-align:center" >'.$order_heading.'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_NAME').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_MAX_PEOPLE').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_MIN_NIGHTS').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_MAX_NIGHTS').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_SECURITY_DEPOSIT').'</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_MAX_PEOPLE').'</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_MIN_NIGHTS').'</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_MAX_NIGHTS').'</th>';
+	echo '<th class="lad-num">'.Text::_('COM_RENTALOTPLUS_SECURITY_DEPOSIT').'</th>';
 	echo '<th>'.LARP_admin::str_split('COM_RENTALOTPLUS_ATTRIBUTES').'</th>';
     if ($account_group_column)
     	echo '<th>'.Text::_('COM_RENTALOTPLUS_ACCOUNT_GROUP').'</th>';
@@ -114,10 +114,10 @@ function display($tpl = null)
 		echo '<td style="text-align:center;white-space:nowrap">'.$this->pagination->orderUpIcon($i).' '.$this->pagination->orderDownIcon($i,$numrows).'</td>';
 		echo '<td style="text-align:center"><input type="text" name="order[]" value="'.$row->ordering.'" class="lad-order-input"></td>';
 		echo '<td>'.HTMLHelper::link($link, $row->unit_name).'</td>';
-		echo '<td>'.$max_people.'</td>';
-		echo '<td>'.$min_nights.'</td>';
-		echo '<td>'.$max_nights.'</td>';
-		echo '<td>'.$row->security_deposit.'</td>';
+		echo '<td class="lad-num">'.$max_people.'</td>';
+		echo '<td class="lad-num">'.$min_nights.'</td>';
+		echo '<td class="lad-num">'.$max_nights.'</td>';
+		echo '<td class="lad-num">'.$row->security_deposit.'</td>';
 		echo '<td>'.$attributes.'</td>';
         if ($account_group_column)
     		echo '<td>'.$row->account_group.'</td>';

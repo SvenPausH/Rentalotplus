@@ -70,9 +70,9 @@ function display($tpl = null)
     <th style="text-align:center"><?php echo LARP_admin::str_split('COM_RENTALOTPLUS_SYMBOL'); ?></th>
     <th><?php echo Text::_('COM_RENTALOTPLUS_FORMAT'); ?></th>
     <th><?php echo Text::_('COM_RENTALOTPLUS_LATEST_UPDATE'); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_LATEST_RATE'); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_ADJUSTMENT_FACTOR'); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_CUSTOMER_RATE'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_LATEST_RATE'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_ADJUSTMENT_FACTOR'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_CUSTOMER_RATE'); ?></th>
 	</tr></thead>
 	<tbody>
 	<?php
@@ -103,9 +103,9 @@ function display($tpl = null)
 		echo '<td style="text-align:center">'.$row->symbol.'</td>';
 		echo '<td>'.$currency_format.'</td>';
 		echo '<td>'.$row->latest_update.'</td>';
-		echo '<td>'.$row->latest_rate.'</td>';
-		echo '<td>'.$row->adjust_factor.'</td>';
-		echo '<td>'.$customer_rate.'</td>';
+		echo '<td class="lad-num">'.$row->latest_rate.'</td>';
+		echo '<td class="lad-num">'.$row->adjust_factor.'</td>';
+		echo '<td class="lad-num">'.$customer_rate.'</td>';
 		echo "</tr>";
 		}
 	echo '</tbody></table></form>';

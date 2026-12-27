@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta8 – 27.12.2026 (Testversion)
+
+**Zahlen in den Listen**
+- Beträge und Stückzahlen stehen im Backend jetzt rechtsbündig untereinander, auch die Spaltenköpfe: in der Buchungsliste, im Finanz- und Quellenbericht, bei den Zahlungs-Fälligkeiten und in den Listen für Preise, Extras, Gutscheine, Objekte und Währungen. In der Buchung gilt das auch für die Extras.
+- Im Quellenbericht stehen Anzahl und Summe je Quelle unter den Spalten für Nächte und Preis.
+
 ## 22.32-beta7 – 27.12.2026 (Testversion)
 
 **Filter in den Berichten**

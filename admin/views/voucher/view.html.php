@@ -73,9 +73,9 @@ function display($tpl = null)
     <th><?php echo Text::_('JGLOBAL_DESCRIPTION'); ?></th>
     <th><?php echo Text::_('COM_RENTALOTPLUS_START_DATE'); ?></th>
     <th><?php echo Text::_('COM_RENTALOTPLUS_END_DATE'); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_AMOUNT'); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_VOUCHER_MAX_USES'); ?></th>
-    <th><?php echo Text::_('COM_RENTALOTPLUS_VOUCHER_TIMES_USED'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_AMOUNT'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_VOUCHER_MAX_USES'); ?></th>
+    <th class="lad-num"><?php echo Text::_('COM_RENTALOTPLUS_VOUCHER_TIMES_USED'); ?></th>
 	</tr></thead>
     
 	<tbody>
@@ -98,9 +98,9 @@ function display($tpl = null)
             <td>$row->description</td>
             <td>$row->date_from</td>
             <td>$row->date_to</td>
-            <td>$amount</td>
-            <td>$row->max_uses</td>
-            <td>$row->times_used</td>
+            <td class='lad-num'>$amount</td>
+            <td class='lad-num'>$row->max_uses</td>
+            <td class='lad-num'>$row->times_used</td>
             </tr>\n";
         }	
 	echo '</tbody>';
