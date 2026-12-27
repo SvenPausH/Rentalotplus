@@ -294,8 +294,8 @@ function edit()
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_EXTRAS').'</th>';
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_QUANTITY').'</th>';
 		echo '<th>'.Text::_('COM_RENTALOTPLUS_MAX').'</th>';
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').' ('.$this->currency_symbol.')</th>';
-		echo '<th>'.Text::_('COM_RENTALOTPLUS_TOTAL').' ('.$this->currency_symbol.')</th>';
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
+		echo '<th>'.Text::_('COM_RENTALOTPLUS_TOTAL').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
 		echo '</tr></thead><tbody>';
 		foreach ($this->booked_extras as $extra_id => $value)
 			{

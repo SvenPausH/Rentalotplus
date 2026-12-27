@@ -294,7 +294,7 @@ Letters with your own letterhead, font and signature are designed as a template 
 3. Open **Documents** in the saved booking, select the template and click **Create and download**.
 4. Open the file in LibreOffice, check it and export it as a PDF.
 
-The finished documents are not stored on the server. No document folder is needed.
+The finished documents are not stored on the server. No document folder is needed. The templates themselves are stored in the database, so every database backup includes them.
 
 **Items:** A table row with `%T_ITEM_NAME%` and `%T_ITEM_PRICE%` is repeated for each extra and for the tourist tax. If there are no items, it is left out. The tourist tax is shown in detail, with one row for each season and group of people, or combined in one row. If the total of the extras in the booking differs from the individual extras, the row “Adjustment of extras” makes up for it.
 
@@ -553,7 +553,7 @@ Units can be shown on a Google or Mapbox map. Settings are the API key, size, zo
 
 ### Currencies
 
-Each currency has a code, name, symbol, number format and rounding. The base currency is the one prices are stored in. Other currencies are converted with a rate that can be updated automatically with an Open Exchange Rates app ID. An adjustment factor optionally adds a margin to the daily rate.
+Each currency has a code, name, symbol, number format and rounding. An underscore in the symbol stands for a space: “\_€” gives “1.234,56 €”. The base currency is the one prices are stored in. Other currencies are converted with a rate that can be updated automatically with an Open Exchange Rates app ID. An adjustment factor optionally adds a margin to the daily rate.
 
 ### Lead Sources and Countries
 

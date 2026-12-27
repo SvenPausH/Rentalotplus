@@ -340,16 +340,16 @@ function financial_export($base_currency_code, $base_currency_format)
 			$refunded = $bc_deposit_return_amount;
 		else
 			$refund_due = $bc_deposit_return_amount;
-		$base_price 	= LARP_Util::format_money(number_format($bc_base_price,2), $base_currency_format);
-		$discount 	    = LARP_Util::format_money(number_format($bc_discount,2), $base_currency_format);
-		$extras 		= LARP_Util::format_money(number_format($bc_extras_price,2), $base_currency_format);
-		$deposit 		= LARP_Util::format_money(number_format($bc_security_price,2), $base_currency_format);
-		$profit 		= LARP_Util::format_money(number_format($profit,2), $base_currency_format);
-		$total_cost 	= LARP_Util::format_money(number_format($total_cost,2), $base_currency_format);
-		$paid_total 	= LARP_Util::format_money(number_format($paid_total,2), $base_currency_format);
-		$due_total 		= LARP_Util::format_money(number_format($due_total,2), $base_currency_format);
-		$refund_due 	= LARP_Util::format_money(number_format($refund_due,2), $base_currency_format);
-		$refunded 		= LARP_Util::format_money(number_format($refunded,2), $base_currency_format);
+		$base_price 	= LARP_Util::format_money($bc_base_price, $base_currency_format);
+		$discount 	    = LARP_Util::format_money($bc_discount, $base_currency_format);
+		$extras 		= LARP_Util::format_money($bc_extras_price, $base_currency_format);
+		$deposit 		= LARP_Util::format_money($bc_security_price, $base_currency_format);
+		$profit 		= LARP_Util::format_money($profit, $base_currency_format);
+		$total_cost 	= LARP_Util::format_money($total_cost, $base_currency_format);
+		$paid_total 	= LARP_Util::format_money($paid_total, $base_currency_format);
+		$due_total 		= LARP_Util::format_money($due_total, $base_currency_format);
+		$refund_due 	= LARP_Util::format_money($refund_due, $base_currency_format);
+		$refunded 		= LARP_Util::format_money($refunded, $base_currency_format);
 		$output .= '"'.$row->date_from.'"'.$delim;
 		$output .= '"'.$row->date_to.'"'.$delim;
 		$output .= '"'.$state.'"'.$delim;
@@ -585,12 +585,6 @@ function schedule_report($units='')
         return false;
         }
 	
-// get the total row count
-
-	$count = count($extra_list);
-	if ($count == 0)					// No extras
-		return true;
-
 // Re-arrange the extras array indexed by booking ID
 
 	$extra_array = array();
@@ -654,7 +648,7 @@ function schedule_export()
 	
 // Loop through the data
 
-	$booking_state = LARP_admin::bookingState();
+	$bookingState = LARP_admin::bookingState();
 	foreach ($this->list_data as $row)
 		{
 		$state = $bookingState[$row->state];

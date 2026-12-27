@@ -5,7 +5,7 @@
         <field name="_currency_code_link" type="ladheading" desc="COM_RENTALOTPLUS_ISO_CURRENCY_CODES" 
             link="https://en.wikipedia.org/wiki/ISO_4217" />
 		<field name="name" type="text" label="COM_RENTALOTPLUS_NAME" default="" />
-		<field name="symbol" type="text" label="COM_RENTALOTPLUS_SYMBOL" default="" />
+		<field name="symbol" type="text" label="COM_RENTALOTPLUS_SYMBOL" description="COM_RENTALOTPLUS_SYMBOL_DESC" default="" />
         <field name="currency_format" type="list" label="COM_RENTALOTPLUS_FORMAT" default="1" >
             <option value="1">$1,234.56</option>
             <option value="2">$1.234,56</option>

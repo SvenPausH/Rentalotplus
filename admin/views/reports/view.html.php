@@ -339,16 +339,10 @@ function financial_report()
 		$sum_due_total		+= $due_total;
 		$sum_refund			+= $refund_due;
 		$sum_refunded		+= $refunded;
-		$base_price 	= number_format($bc_base_price,2);
-		$discount 	    = number_format($bc_discount,2);
-		$extras 		= number_format($bc_extras_price,2);
-		$deposit 		= number_format($bc_security_price,2);
-		$profit 		= number_format($profit,2);
-		$total_cost 	= number_format($total_cost,2);
-		$paid_total 	= number_format($paid_total,2);
-		$due_total 		= number_format($due_total,2);
-		$refund_due 	= number_format($refund_due,2);
-		$refunded 		= number_format($refunded,2);
+		$base_price 	= $bc_base_price;
+		$discount 	    = $bc_discount;
+		$extras 		= $bc_extras_price;
+		$deposit 		= $bc_security_price;
 		echo "<tr>";
 		echo '<td>'.$row->date_from.'</td>';
 		echo '<td>'.$row->date_to.'</td>';
@@ -372,16 +366,6 @@ function financial_report()
 		echo "</tr>";
 		}
 	echo '</tbody>';
-	$sum_base_price = number_format($sum_base_price,2);
-	$sum_discount   = number_format($sum_discount,2);
-	$sum_extras     = number_format($sum_extras,2);
-	$sum_deposit    = number_format($sum_deposit,2);
-	$sum_total_cost = number_format($sum_total_cost,2);
-	$sum_paid_total = number_format($sum_paid_total,2);
-	$sum_due_total  = number_format($sum_due_total,2);
-	$sum_refund     = number_format($sum_refund,2);
-	$sum_profit     = number_format($sum_profit,2);
-	$sum_refunded   = number_format($sum_refunded,2);
 	echo '<tfoot>';
 	echo '<tr class="lad-totals"><td></td><td></td><td>'.$sum_total_nights.'</td><td></td>';
 	if ($this->multiple_units)
@@ -471,7 +455,7 @@ function payments_due()
 		else
 			$currency = $row->currency.'/'.$row->currency_rate;	
 		$amount = $row->amount / $rate;
-		$amount = number_format($amount,2);
+		$amount = LARP_Util::format_money($amount, $this->base_currency_row->currency_format);
 		if ($row->payment_due < $date_today)
 			$payment_due_date = '<span style="color:red">'.$payment_due_date = $row->payment_due.'</span>';
 		else
@@ -623,7 +607,7 @@ self::make_filters('leadsource_pie','date, unit, basis, enq');
         echo '<tr>';
         echo '<td>'.$row->leadsource_name.'</td>';
         echo '<td>'.$row->number.'</td>';
-		echo '<td>'.$this->base_currency_row->symbol.' '.number_format($row->amount,2).'</td>';
+		echo '<td>'.LARP_Util::format_money($row->amount, $this->base_currency_row->currency_format, $this->base_currency_row->symbol).'</td>';
         echo '</tr>';
         }
 	echo '</tbody></table></div>';
@@ -650,6 +634,7 @@ self::make_filters('leadsource_report', 'date, unit, enq');
         return;
         }
 	$base_currency_symbol = $this->base_currency_row->symbol;
+	$base_currency_format = $this->base_currency_row->currency_format;
     ?>	
 	<div class="lad-scroll-container">
 	<table class="table table-striped lad-report-table">
@@ -687,7 +672,7 @@ self::make_filters('leadsource_report', 'date, unit, enq');
 			<td>$row->num_periods</td>
 			<td>$state</td>
 		    <td>".$name."</td>
-		    <td>".$base_currency_symbol.' '.number_format($row->base_currency_amount,2)."</td>
+		    <td>".LARP_Util::format_money($row->base_currency_amount, $base_currency_format, $base_currency_symbol)."</td>
 			</tr>";
 		}
 	echo '</tbody>';
@@ -710,7 +695,7 @@ self::make_filters('leadsource_report', 'date, unit, enq');
 		echo '<tr>';
 		echo '<td>'.$total->lead_source.'</td>';
 		echo '<td>'.number_format($total->count).'</td>';
-		echo '<td>'.$base_currency_symbol.' '.number_format($total->amount,2).'</td>';
+		echo '<td>'.LARP_Util::format_money($total->amount, $base_currency_format, $base_currency_symbol).'</td>';
 		echo '<td colspan="6"></td>';
 		echo '</tr>';
 		$total_number += $total->count;
@@ -722,7 +707,7 @@ self::make_filters('leadsource_report', 'date, unit, enq');
 	echo '<tr class="lad-totals">';
 	echo '<td>'.Text::_('COM_RENTALOTPLUS_TOTAL').'</td>';
 	echo '<td>'.number_format($total_number).'</td>';
-	echo '<td>'.$base_currency_symbol.' '.number_format($total_amount,2).'</td>';
+	echo '<td>'.LARP_Util::format_money($total_amount, $base_currency_format, $base_currency_symbol).'</td>';
 	echo '<td colspan="6"></td>';
 	echo '</tr>';
 

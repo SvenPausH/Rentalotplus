@@ -74,7 +74,7 @@ function display($tpl = null)
 	echo '<th style="text-align:center">'.Text::_('COM_RENTALOTPLUS_ICON').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_NAME').'</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_UNITS').'</th>';
-	echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').' ('.$this->currency_symbol.')</th>';
+	echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE').' ('.trim(str_replace('_', ' ', $this->currency_symbol)).')</th>';
 	echo '<th>'.Text::_('COM_RENTALOTPLUS_PRICE_TYPE').'</th>';
 	echo '<th style="text-align:center">'.Text::_('COM_RENTALOTPLUS_MIN_MAX_DEFAULT').'</th>';
 	echo '<th>'.Text::_('JGLOBAL_DESCRIPTION').'</th>';

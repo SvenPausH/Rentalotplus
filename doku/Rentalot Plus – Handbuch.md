@@ -294,7 +294,7 @@ Schreiben mit eigenem Briefkopf, eigener Schrift und Unterschrift gestaltet man 
 3. In der gespeicherten Buchung **Dokumente** öffnen, die Vorlage wählen und **Erstellen und herunterladen** klicken.
 4. Die Datei in LibreOffice öffnen, prüfen und als PDF exportieren.
 
-Ausgefüllte Dokumente werden nicht auf dem Server gespeichert. Ein Dokumentenordner ist dafür nicht nötig.
+Ausgefüllte Dokumente werden nicht auf dem Server gespeichert. Ein Dokumentenordner ist dafür nicht nötig. Die Vorlagen selbst liegen in der Datenbank und sind damit in jeder Datenbank-Sicherung enthalten.
 
 **Positionen:** Eine Tabellenzeile mit `%T_ITEM_NAME%` und `%T_ITEM_PRICE%` wiederholt sich für jedes Extra und für die Kurtaxe. Gibt es keine Position, entfällt sie. Die Kurtaxe erscheint ausführlich mit einer Zeile je Saison und Personengruppe oder zusammengefasst in einer Zeile. Weicht die Summe der Extras in der Buchung von den einzelnen Extras ab, gleicht die Zeile „Anpassung Extras“ das aus.
 
@@ -553,7 +553,7 @@ Objekte lassen sich auf einer Karte von Google oder Mapbox zeigen. Einzustellen 
 
 ### Währungen
 
-Jede Währung hat Code, Namen, Symbol, Zahlenformat und Rundung. Die Basiswährung ist die, in der Preise gespeichert sind. Weitere Währungen werden mit einem Kurs umgerechnet, der sich mit einer App-ID von Open Exchange Rates automatisch aktualisieren lässt. Ein Anpassungsfaktor schlägt auf Wunsch einen Aufschlag auf den Tageskurs.
+Jede Währung hat Code, Namen, Symbol, Zahlenformat und Rundung. Ein Unterstrich im Symbol steht für ein Leerzeichen: „\_€“ ergibt „1.234,56 €“. Die Basiswährung ist die, in der Preise gespeichert sind. Weitere Währungen werden mit einem Kurs umgerechnet, der sich mit einer App-ID von Open Exchange Rates automatisch aktualisieren lässt. Ein Anpassungsfaktor schlägt auf Wunsch einen Aufschlag auf den Tageskurs.
 
 ### Quellen und Länder
 

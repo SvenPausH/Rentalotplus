@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta5 – 27.12.2026 (Testversion)
+
+**Berichte**
+- Quellenbericht und Quellen-Tortendiagramm zeigten Beträge immer in englischer Schreibweise und einen Unterstrich im Währungszeichen als „_“. Jetzt gilt das eingestellte Währungsformat, und der Unterstrich wird zum Leerzeichen.
+- Im Finanzbericht und seinem Export standen Beträge ab 1.000 in englischer Schreibweise, kleinere im eingestellten Format. Jetzt haben alle dasselbe Format. Das gilt auch für die Zahlungs-Fälligkeiten.
+- Im Export des Zeitplan-Berichts fehlte der Buchungsstatus. Im Bericht fehlte die Markierung für An- und Abreise am selben Tag, wenn keine Buchung Extras hatte. Beides ist behoben.
+
+**Währungszeichen**
+- In der Buchung und bei den Extras: In den Spaltenköpfen für Preis und Summe steht das Währungszeichen ohne Unterstrich.
+- Bei der Währung steht jetzt am Feld **Symbol**, dass ein Unterstrich ein Leerzeichen ergibt.
+
 ## 22.32-beta4 – 27.12.2026 (Testversion)
 
 **Reinigungsbericht**
