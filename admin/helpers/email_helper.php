@@ -77,6 +77,9 @@ define("T_COUNTRY",          "%T_COUNTRY%");            // 14.01
 define("T_NUM_ADULTS",       "%T_NUM_ADULTS%");         // 14.04
 define("T_NUM_CHILDREN",     "%T_NUM_CHILDREN%");       // 14.04
 define("T_NUM_REDUCED",      "%T_NUM_REDUCED%");        // 22.32
+define("T_INITIAL",          "%T_INITIAL%");            // 22.32
+define("T_GUESTS",           "%T_GUESTS%");             // 22.32
+define("T_NIGHT_PRICE",      "%T_NIGHT_PRICE%");        // 22.32
 define("T_NUM_BABIES",       "%T_NUM_BABIES%");         // 14.04
 define("T_NUM_PEOPLE",       "%T_NUM_PEOPLE%");         // 14.05
 define("T_NIGHTS",           "%T_NIGHTS%");             // 14.05
@@ -153,6 +156,14 @@ static function email_resolve(&$booking_data, $variable, $date_format)
 		return '***';
         }
         
+// a date variable can have its own format, e.g. %T_START_DATE:Y.m.d%
+
+	if (preg_match('/^(%T_[A-Z0-9_]*DATE[A-Z0-9_]*):([^;%]+)(.*)$/', $variable, $matches))
+		{
+		$variable = $matches[1].$matches[3];
+		$date_format = trim($matches[2]);
+		}
+
 // if the variable has a default value, extract it
 // e.g %T_PAYMENT_AMOUNT_1;Already Paid%
 
@@ -194,6 +205,11 @@ static function email_resolve(&$booking_data, $variable, $date_format)
     			$value = $words[0];
             break;
             
+		case T_INITIAL:
+			$initial = mb_substr(trim((string) $booking_data->forenames), 0, 1, 'UTF-8');
+			$value = ($initial === '') ? '' : $initial.'.';
+            break;
+
 		case T_FORENAMES:
 			$value = $booking_data->forenames;
             break;
@@ -349,6 +365,11 @@ static function email_resolve(&$booking_data, $variable, $date_format)
 			$value = LARP_Util::format_money($parts['tax'], $booking_data->currency_format, $booking_data->currency_symbol);
             break;
             
+		case T_NIGHT_PRICE:
+			$nights = max(1, LARP_Util::number_of_nights($booking_data->date_from, $booking_data->date_to));
+			$value = LARP_Util::format_money($booking_data->base_price / $nights, $booking_data->currency_format, $booking_data->currency_symbol);
+            break;
+
 		case T_BASE_PRICE:
 			$value = LARP_Util::format_money($booking_data->base_price, $booking_data->currency_format, $booking_data->currency_symbol);
             break;
@@ -529,6 +550,10 @@ static function email_resolve(&$booking_data, $variable, $date_format)
             $value = $booking_data->num_adults + $booking_data->num_children + $booking_data->num_babies;
             break;
             
+        case T_GUESTS:
+            $value = self::getGuestsText($booking_data);
+            break;
+
         case T_SITE_URL:
             $value = Uri::root();
             break;
@@ -608,6 +633,29 @@ static function getConfigItem($name)
     require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/config_base.php';
     $config_model = new RentalotplusModelConfig_Base;
     return $config_model->getData($name);
+}
+
+//-------------------------------------------------------------------------------
+// Get the number of guests as text, e.g. "4 people and 2 dogs"
+// An extra is counted if it has a guest label. This is the singular and the plural: "dog|dogs"
+//
+static function getGuestsText($booking_data)
+{
+	$num_people = (int) $booking_data->num_adults + (int) $booking_data->num_children + (int) $booking_data->num_babies;
+	$parts = array($num_people.' '.Text::plural('COM_RENTALOTPLUS_GUESTS', $num_people));
+	if (!empty($booking_data->id))
+		{
+		require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/extra.php';
+		$extra_model = new RentalotplusModelExtra;
+		foreach ($extra_model->getBookedExtras($booking_data->id) as $extra)
+			{
+			$labels = array_map('trim', explode('|', $extra->guest_label));
+			if ($labels[0] !== '')
+				$parts[] = ((int) $extra->quantity).' '.(($extra->quantity == 1) ? $labels[0] : ($labels[1] ?? $labels[0]));
+			}
+		}
+	$last = array_pop($parts);
+	return empty($parts) ? $last : implode(', ', $parts).' '.Text::_('COM_RENTALOTPLUS_AND').' '.$last;
 }
 
 //-------------------------------------------------------------------------------

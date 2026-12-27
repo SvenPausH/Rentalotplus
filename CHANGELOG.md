@@ -2,6 +2,21 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta2 – 27.12.2026 (Testversion)
+
+**Mietvertrag und Buchungsbestätigung aus eigenen ODT-Vorlagen**
+- Neue Seite **Konfiguration → Dokumentvorlagen (ODT)**: Vorlagen aus LibreOffice Writer (ODT oder OTT) hochladen, mit eigenem Briefkopf, eigener Schrift und Unterschrift. Ein Muster lässt sich dort herunterladen.
+- In der Buchung füllt **Dokumente → Dokument aus Vorlage** die gewählte Vorlage aus und lädt sie herunter. In LibreOffice wird daraus ein PDF.
+- Die Vorlagen verwenden dieselben Variablen wie die E-Mails, auch `{ … }` für Text, der nur bei Bedarf erscheint.
+- Eine Tabellenzeile mit `%T_ITEM_NAME%` und `%T_ITEM_PRICE%` wiederholt sich für jedes Extra und für die Kurtaxe. Die Kurtaxe erscheint ausführlich oder in einer Zeile.
+- Der Dateiname ist je Vorlage einstellbar, mit Text und Variablen.
+- Die Schaltfläche **Dokumente** gibt es in der Buchung jetzt auch ohne Dokumentenordner.
+
+**Variablen**
+- Neu: `%T_GUESTS%` („4 Personen und 2 Hunde“), `%T_NIGHT_PRICE%` (Preis pro Nacht) und `%T_INITIAL%` („S.“). Welche Extras bei den Gästen mitzählen, steht im neuen Feld **Bei den Gästen mitzählen** beim Extra.
+- Datumsvariablen können ein eigenes Format haben, zum Beispiel `%T_START_DATE:d.m.Y%`. Das gilt auch in E-Mails.
+- Text in `{ … }` blieb bei einem Betrag von 0 stehen, wenn das Währungszeichen mit einem Unterstrich für das Leerzeichen eingetragen ist („_€“). Das ist behoben.
+
 ## 22.32-beta1 – 26.12.2026 (Testversion)
 
 **Kurtaxe nach Saison und Objekt**

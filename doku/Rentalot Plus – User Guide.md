@@ -152,6 +152,7 @@ Extras are bookable additional services such as final cleaning, bed linen, towel
 | Units | Which units the extra is offered for. |
 | Show in housekeeping report | Whether the extra appears as a column in the housekeeping report, with the quantity or just an “X”. |
 | In the enquiry form | “Selectable”: the guest enters the number. “Show only”: the guest sees name, description and price, for example for an energy charge that you calculate yourself. “Not shown”: the extra does not appear on the enquiry page. |
+| Count with the guests | Singular and plural, separated by a vertical bar, for example “dog\|dogs”. The variable %T\_GUESTS% then gives “4 people and 2 dogs”. Empty: do not count. |
 
 ### Discounts
 
@@ -283,6 +284,25 @@ The storage location is the **Document Folder** under Configuration → Booking 
 
 **nginx web server:** nginx ignores `.htaccess` files, and Rentalot Plus cannot detect this. There, the document folder belongs in a directory outside the website that PHP is allowed to access. The booking options then contain the full path, for example `/var/www/rentalot-documents`. Move existing documents to the new folder by hand. The `.htaccess` file in the Joomla root directory needs no changes for the documents.
 
+### Rental agreement and booking confirmation as ODT
+
+Letters with your own letterhead, font and signature are designed as a template in LibreOffice Writer. Rentalot Plus fills them with the data of the booking:
+
+1. Create a template in ODT or OTT format and type the variables as normal text, for example `%T_SURNAME%`. They are the same as in the email templates.
+2. Upload it with **New** under **Configuration → Document templates (ODT)**. You can also download a sample there.
+3. Open **Documents** in the saved booking, select the template and click **Create and download**.
+4. Open the file in LibreOffice, check it and export it as a PDF.
+
+The finished documents are not stored on the server. No document folder is needed.
+
+**Items:** A table row with `%T_ITEM_NAME%` and `%T_ITEM_PRICE%` is repeated for each extra and for the tourist tax. If there are no items, it is left out. The tourist tax is shown in detail, with one row for each season and group of people, or combined in one row. If the total of the extras in the booking differs from the individual extras, the row “Adjustment of extras” makes up for it.
+
+**Optional text:** Text in curly brackets is left out if a variable in it is empty or 0. Example: `{The balance of %T_PAYMENT_AMOUNT_2% is due later.}` The text must be in one paragraph.
+
+**Dates:** Each date variable can have its own format, with d for day, m for month and Y for year. For example `%T_START_DATE:d/m/Y%` gives 01/05/2027.
+
+**File name:** It consists of text and variables. For example `%T_START_DATE:Y.m.d%-%T_END_DATE:Y.m.d% %T_INITIAL%%T_SURNAME% %T_BOOKING_DATE:d.m.Y%` gives `2027.05.01-2027.05.08 J.Smith 12.01.2027.odt`. Characters that are not allowed in file names are left out, and a slash becomes a hyphen.
+
 ### More list functions
 
 - Filter by status, unit, period and search term.
@@ -390,7 +410,7 @@ When editing a template with variables, Rentalot Plus shows the list of all plac
 | Group | Placeholders |
 | --- | --- |
 | Guest | `%T_ANREDE%`, `%T_SALUTATION%`, `%T_FORENAMES%`, `%T_SURNAME%`, `%T_NAME%`, `%T_EMAIL%`, `%T_HOME_PHONE%`, `%T_MOBILE_PHONE%`, `%T_ADDRESS%`, `%T_CITY%`, `%T_POSTCODE%`, `%T_COUNTRY%` |
-| Stay | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_REDUCED%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
+| Stay | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_REDUCED%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_GUESTS%`, `%T_NIGHT_PRICE%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
 | Prices | `%T_BASE_PRICE%`, `%T_EXTRAS%`, `%T_EXTRAS_PRICE%`, `%T_DISCOUNT%`, `%T_TOURIST_TAX%`, `%T_DEPOSIT%`, `%T_TOTAL_PRICE%`, `%T_TOTAL_COST%`, net and tax amounts (`%T_TOTAL_NET%`, `%T_TOTAL_TAX%` …) |
 | Payments | `%T_PAYMENT_DATE_1%` to `_4%`, `%T_PAYMENT_AMOUNT_1%` to `_4%`, `%T_AMOUNT_PAID%`, `%T_AMOUNT_DUE%`, `%T_TOTAL_DUE%`, `%T_TOTAL_DUE_NOW%`, `%T_DATE_DUE%`, `%T_PAYMENT_LINK%` |
 | Other | `%T_MYBOOKING_LINK%`, `%T_SITE_NAME%`, `%T_SITE_URL%`, `%T_DATE_TODAY%`, `%T_LEAD_SOURCE%`, `%T_VOUCHER_CODE%`, `%T_UDF1%` to `%T_UDF5%`, `%T_UDL1%`, `%T_B_NOTES%` |

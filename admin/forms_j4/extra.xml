@@ -20,6 +20,7 @@
 			<option value="2">COM_RENTALOTPLUS_SHOW_IN_ENQUIRY_INFO</option>
 			<option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
 		</field>
+		<field name="guest_label" type="text" maxlength="100" label="COM_RENTALOTPLUS_GUEST_LABEL" description="COM_RENTALOTPLUS_GUEST_LABEL_DESC" />
    	</fieldset>
 
    	<fieldset name="translatables" label="" class="">

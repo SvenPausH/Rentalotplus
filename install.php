@@ -128,7 +128,7 @@ public function uninstall($parent)
 		}
 
 	$text = "You uninstalled the Rentalot Plus component. If you want to remove the Rentalot Plus data, execute this query in phpMyAdmin:
-	         <br><br>DROP TABLE `#__rentalot_plus_attributes`, `#__rentalot_plus_bookingextras`, `#__rentalot_plus_bookings`, `#__rentalot_plus_config`, `#__rentalot_plus_countries`, `#__rentalot_plus_currencies`, `#__rentalot_plus_enquiries`, `#__rentalot_plus_extras`, `#__rentalot_plus_leadsources`, `#__rentalot_plus_log`, `#__rentalot_plus_prices`, `#__rentalot_plus_stats`, `#__rentalot_plus_sync`, `#__rentalot_plus_ttax`, `#__rentalot_plus_unitattributes`, `#__rentalot_plus_units`, `#__rentalot_plus_vouchers`;
+	         <br><br>DROP TABLE `#__rentalot_plus_attributes`, `#__rentalot_plus_bookingextras`, `#__rentalot_plus_bookings`, `#__rentalot_plus_config`, `#__rentalot_plus_countries`, `#__rentalot_plus_currencies`, `#__rentalot_plus_enquiries`, `#__rentalot_plus_extras`, `#__rentalot_plus_leadsources`, `#__rentalot_plus_log`, `#__rentalot_plus_odt`, `#__rentalot_plus_prices`, `#__rentalot_plus_stats`, `#__rentalot_plus_sync`, `#__rentalot_plus_ttax`, `#__rentalot_plus_unitattributes`, `#__rentalot_plus_units`, `#__rentalot_plus_vouchers`;
              <br><br>If you DO NOT execute the query, you can install Rentalot Plus again without losing your data.
              <br>Please note that you don't have to uninstall Rentalot Plus to install a new version. Simply install the new version without uninstalling the current version.";
     $app = Factory::getApplication();
@@ -264,7 +264,7 @@ public function postflight($type, $parent)
 	$tables = ['#__rentalot_plus_bookings','#__rentalot_plus_bookingextras','#__rentalot_plus_config','#__rentalot_plus_currencies',
 				'#__rentalot_plus_enquiries','#__rentalot_plus_extras','#__rentalot_plus_leadsources','#__rentalot_plus_prices',
 				'#__rentalot_plus_units','#__rentalot_plus_attributes','#__rentalot_plus_unitattributes','#__rentalot_plus_stats',
-				'#__rentalot_plus_vouchers','#__rentalot_plus_countries','#__rentalot_plus_log','#__rentalot_plus_sync','#__rentalot_plus_ttax'];
+				'#__rentalot_plus_vouchers','#__rentalot_plus_countries','#__rentalot_plus_log','#__rentalot_plus_sync','#__rentalot_plus_ttax','#__rentalot_plus_odt'];
 	foreach ($tables as $table)
 		$this->ladb_execute_ignore("ALTER TABLE `$table` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;");
 
@@ -360,6 +360,7 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	$this->add_column('#__rentalot_plus_prices', 'advertised_price_2', "decimal(10,2) NOT NULL DEFAULT 0");		// 22.03
 	$this->add_column('#__rentalot_plus_extras', 'show_in_report',"tinyint(1) NOT NULL DEFAULT 0");			// 22.02 housekeeping report
 	$this->add_column('#__rentalot_plus_extras', 'show_in_enquiry',"tinyint(1) NOT NULL DEFAULT 1");		// 22.31 0 = no, 1 = guests can select it, 2 = information only
+	$this->add_column('#__rentalot_plus_extras', 'guest_label',"varchar(100) NOT NULL DEFAULT ''");			// 22.32 e.g. Dog|Dogs, for %T_GUESTS%
 	$this->add_column('#__rentalot_plus_sync', 'desc_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02 iCal export options
 	$this->add_column('#__rentalot_plus_sync', 'desc_template_id', "int(11) NOT NULL DEFAULT 0");			// 22.02
 	$this->add_column('#__rentalot_plus_sync', 'date_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02
@@ -849,6 +850,7 @@ function create_tables()
 `translations` text NOT NULL,
 		  `show_in_report` tinyint(1) NOT NULL DEFAULT 0,
 		  `show_in_enquiry` tinyint(1) NOT NULL DEFAULT 1,
+		  `guest_label` varchar(100) NOT NULL DEFAULT '',
 		  PRIMARY KEY  (`id`)
 		) DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
 
@@ -941,6 +943,18 @@ function create_tables()
 		  PRIMARY KEY (`id`),
 		  KEY `date_to` (`date_to`)
 		)  DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");
+
+	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_odt` (
+		  `id` int(11) NOT NULL AUTO_INCREMENT,
+		  `template_name` varchar(60) NOT NULL DEFAULT '',
+		  `file_pattern` varchar(255) NOT NULL DEFAULT '',
+		  `language` varchar(10) NOT NULL DEFAULT '',
+		  `ttax_details` tinyint(1) NOT NULL DEFAULT 1,
+		  `original_name` varchar(255) NOT NULL DEFAULT '',
+		  `date_modified` datetime NULL,
+		  `file_data` mediumtext NOT NULL,
+		  PRIMARY KEY (`id`)
+		) DEFAULT CHARSET=utf8mb4;");
 
 	$this->ladb_execute("CREATE TABLE IF NOT EXISTS `#__rentalot_plus_ttax` (
 		  `id` int(11) NOT NULL AUTO_INCREMENT,

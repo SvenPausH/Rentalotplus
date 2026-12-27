@@ -682,6 +682,7 @@ function documents()
     $view->doc_list = $doc_list;
     $view->sb_document_dir = $sb_document_dir;
     $view->template_list = $template_list;
+    $view->odt_list = $this->getModel('odt')->getList();
 	$view->my_booking_link = LARP_email::makeMyBookingLink($booking_data);
 	$view->document_management();
 }
@@ -791,6 +792,7 @@ function document_edit()
     $view->doc_list = $doc_list;
     $view->sb_document_dir = $sb_document_dir;
     $view->template_list = $template_list;
+    $view->odt_list = $this->getModel('odt')->getList();
     $view->edit_file = $doc_list[$doc_index]['filename'];             // puts the view into edit mode
     $view->file_contents = $file_contents;
 	$view->my_booking_link = LARP_email::makeMyBookingLink($booking_data);
@@ -888,6 +890,7 @@ function document_create()
     $view->doc_list = $doc_list;
     $view->sb_document_dir = $sb_document_dir;
     $view->template_list = $template_list;
+    $view->odt_list = $this->getModel('odt')->getList();
     $view->edit_file = 'B'.$booking_id.'_'.$template->name.'.html';             // puts the view into edit mode
     $view->file_contents = $merged_text;
 	$view->my_booking_link = LARP_email::makeMyBookingLink($booking_data);

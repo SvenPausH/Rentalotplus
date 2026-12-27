@@ -448,7 +448,10 @@ static function file_download($data, $file_name, $mime_type)
 		@apache_setenv('no-gzip', 1);
 	@ini_set('zlib.output_compression', 0);
 	header("Content-Description: File Transfer");
-	header('Content-Disposition: attachment; filename="'.$file_name.'"');
+	$disposition = 'attachment; filename="'.str_replace(array('"', "\r", "\n"), '', preg_replace('/[^\x00-\x7F]+/', '_', $file_name)).'"';
+	if (preg_match('/[^\x00-\x7F]/', $file_name))									// the name with umlauts etc. for all current browsers
+		$disposition .= "; filename*=UTF-8''".rawurlencode($file_name);
+	header('Content-Disposition: '.$disposition);
 	header("Content-Type: ".$mime_type);
 	header("Cache-Control: public");
 	header('Pragma: public');

@@ -200,7 +200,7 @@ function edit()
 	ToolbarHelper::custom('get_schedule', 'star.png', 'star_f2.png', 'COM_RENTALOTPLUS_GET_SCHEDULE_BUTTON',false);
     if (LARP_Util::is_email($this->booking_data->email, false) && !empty($this->booking_data->id))
         ToolbarHelper::custom('email', 'mail.png', 'mail_f2.png', 'COM_RENTALOTPLUS_EMAIL', false);
-if (!empty($this->config_data->sb_document_dir) && !empty($this->booking_data->id))
+    if (!empty($this->booking_data->id))
         ToolbarHelper::custom('documents', 'folder.png', 'folder_f2.png', 'COM_RENTALOTPLUS_DOCUMENTS', false);
     if (!empty($this->booking_data->id))
         ToolbarHelper::custom('addFromBooking', 'copy.png', 'copy.png', LARP_Util::text('COM_RENTALOTPLUS_COPY_BOOKING', 'Copy as new booking'), false);
@@ -426,7 +426,27 @@ function document_management()
 	
 	HTMLHelper::_('bootstrap.tooltip', 'span.hasTooltip', ['trigger' => 'hover focus']);
     
-// we use one form for everything
+// if we have any ODT templates, show a form to make a document. The user downloads it, we do not store it
+
+	if (!empty($this->odt_list))
+		{
+		$odt_list = array();
+		foreach ($this->odt_list as $odt)
+			$odt_list[$odt->id] = LARP_Util::h($odt->template_name);
+		echo '<form method="post" action="index.php">';
+		echo HTMLHelper::_('form.token');
+		echo '<input type="hidden" name="option" value="com_rentalotplus">';
+		echo '<input type="hidden" name="controller" value="odt">';
+		echo '<input type="hidden" name="task" value="create">';
+		echo '<input type="hidden" name="id" value="'.(int) $this->id.'">';
+		echo '<fieldset class="lad-fieldset lad-border width-auto">';
+		echo '<legend>'.Text::_('COM_RENTALOTPLUS_ODT_CREATE').'</legend>';
+		echo LARP_admin::make_list('odt_id', 0, $odt_list, 'width-auto');
+		echo ' <button type="submit" class="btn btn-primary"><span class="icon-download" aria-hidden="true"></span> '.Text::_('COM_RENTALOTPLUS_ODT_DOWNLOAD').'</button>';
+		echo '</fieldset></form>';
+		}
+
+// we use one form for everything else
 
 	echo '<form method="post" name="adminForm" id="adminForm" enctype="multipart/form-data">';
 	echo HTMLHelper::_('form.token');
@@ -438,6 +458,17 @@ function document_management()
     if (isset($this->edit_file))
     	echo '<input type="hidden" name="edit_file" value="'.$this->edit_file.'">';
     
+// without a document directory there is nothing else on this page
+
+	if (empty($this->sb_document_dir))
+		{
+		echo '</form>';
+		if (empty($this->odt_list))
+			echo '<p>'.Text::_('COM_RENTALOTPLUS_ODT_NOTHING_YET').'</p>';
+		LARP_admin::viewEnd();
+		return;
+		}
+
 // show the list of documents for the current booking
 
 	echo '<fieldset class="lad-fieldset lad-border width-auto" style="float:left">';

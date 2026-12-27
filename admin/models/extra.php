@@ -41,6 +41,7 @@ $this->_data->unit_list = '';
 	if (LARP_Util::ensure_extra_report_column())
 		$this->_data->show_in_report = 0;
 	$this->_data->show_in_enquiry = 1;
+	$this->_data->guest_label = '';
 	return $this->_data;
 }
 	
@@ -388,6 +389,20 @@ function getExtraDetails($booking_id, $language='')
 }
 
 //-------------------------------------------------------------------------------
+// Get the extras of a booking with their names in the specified language
+//
+function getBookedExtras($booking_id, $language='')
+{
+	$rows = $this->ladb_loadObjectList('SELECT E.`extra_id`, E.`quantity`, E.`total_price`, X.`guest_label` FROM `#__rentalot_plus_bookingextras` AS E, `#__rentalot_plus_extras` AS X
+		WHERE E.`booking_id` = '.((int) $booking_id).' AND E.`extra_id` = X.`id` AND E.`quantity` > 0 ORDER BY X.`ordering`');
+	if (empty($rows))
+		return array();
+	foreach ($rows as $row)
+		$row->extra_name = $this->getExtraName($row->extra_id, $language);
+	return $rows;
+}
+
+//-------------------------------------------------------------------------------
 // get an extra name in a specific language
 //
 function getExtraName($id, $language)
@@ -431,6 +446,7 @@ function getPostData()
 	$this->_data->ordering = $jinput->get('ordering', 0, 'int');
 $this->_data->unit_list = $jinput->get('unit_list', '', 'STRING');
 	$this->_data->show_in_enquiry = min(2, max(0, $jinput->get('show_in_enquiry', 1, 'int')));
+	$this->_data->guest_label = mb_substr(LARP_Util::clean_text($jinput->get('guest_label', '', 'STRING')), 0, 100, 'UTF-8');
 	if (isset($this->_data->show_in_report))
 		$this->_data->show_in_report = min(2, max(0, $jinput->get('show_in_report', 0, 'int')));
 

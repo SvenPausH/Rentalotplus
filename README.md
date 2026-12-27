@@ -50,6 +50,7 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Seit
 
 **E-Mails und Vorlagen**
 - Vorlagen für E-Mails und Seitentexte mit Variablen (Gastdaten, Zeitraum, Extras, Beträge …)
+- Mietvertrag und Buchungsbestätigung aus eigenen LibreOffice-Vorlagen (ODT) ausfüllen
 - Mehrsprachige Anrede
 
 **Kalender-Abgleich (iCal)**

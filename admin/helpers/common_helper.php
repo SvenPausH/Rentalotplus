@@ -349,6 +349,8 @@ static function format_date($date, $date_format = 1)
 	if (empty($date) || ($date == 'NULL') || ($date == '0000-00-00') || ($date == '1970-01-01'))
 		return '';
 	$timestamp = strtotime($date);
+	if (!is_numeric($date_format))								// e.g. d.m.Y, see LARP_email::email_resolve()
+		return date($date_format, $timestamp);
 	$date_format_string = constant("LARP_DATE_FORMAT_".$date_format);
 	$date_format_string = str_replace('%a', self::day2string(date('w', $timestamp), true), $date_format_string);
 	$date_format_string = str_replace('%W', self::day2string(date('w', $timestamp)), $date_format_string);
@@ -463,6 +465,7 @@ static function is_money_zero($string, $symbol)
 {
 	if (empty($string))
 		return true;
+	$symbol = str_replace('_',' ',$symbol);			// as in format_money()
 	$string = str_replace(array($symbol,',','.'),'',$string);
 	if (!is_numeric($string))			// in PHP < 8.0 ("foobar" == 0) is true
 		return false;

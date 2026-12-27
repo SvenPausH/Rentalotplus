@@ -383,7 +383,7 @@ function get_template_details($template_data)
 // make the variable list
 // For the enquiry acknowledgement text, there are a lot less variables
 //
-function variable_key()
+function variable_key($more_keys = array())
 {
 	HTMLHelper::_('bootstrap.tooltip', 'span.hasTooltip', ['trigger' => 'hover focus']);
 	Text::script('COM_RENTALOTPLUS_COPY');	
@@ -397,6 +397,7 @@ function variable_key()
         T_SALUTATION  => Text::_('COM_RENTALOTPLUS_SALUTATION'),
         T_TITLE       => Text::_('COM_RENTALOTPLUS_TITLE'),
         T_FORENAME    => Text::_('COM_RENTALOTPLUS_FORENAME'),
+        T_INITIAL     => Text::_('COM_RENTALOTPLUS_INITIAL'),
         T_FORENAMES   => Text::_('COM_RENTALOTPLUS_FORENAMES'),
         T_SURNAME     => Text::_('COM_RENTALOTPLUS_SURNAME'),
         T_EMAIL       => Text::_('JGLOBAL_EMAIL'),
@@ -439,6 +440,7 @@ function variable_key()
 		T_FULL_PRICE       => Text::_('COM_RENTALOTPLUS_FULL_PRICE'),
         T_FULL_NET         => Text::_('COM_RENTALOTPLUS_FULL_PRICE').' '.Text::_('COM_RENTALOTPLUS_NET'),
         T_FULL_TAX         => Text::_('COM_RENTALOTPLUS_FULL_PRICE').' '.Text::_('COM_RENTALOTPLUS_TAX'),
+		T_NIGHT_PRICE      => Text::_('COM_RENTALOTPLUS_NIGHT_PRICE'),
 		T_BASE_PRICE       => Text::_('COM_RENTALOTPLUS_BASE_PRICE'),
         T_BASE_NET         => Text::_('COM_RENTALOTPLUS_BASE_PRICE').' '.Text::_('COM_RENTALOTPLUS_NET'),
         T_BASE_TAX         => Text::_('COM_RENTALOTPLUS_BASE_PRICE').' '.Text::_('COM_RENTALOTPLUS_TAX'),
@@ -471,12 +473,13 @@ function variable_key()
 		T_NUM_CHILDREN     => Text::_('COM_RENTALOTPLUS_NUMBER_OF_CHILDREN'),
 		T_NUM_BABIES       => Text::_('COM_RENTALOTPLUS_NUMBER_OF_BABIES'),
 		T_NUM_PEOPLE       => Text::_('COM_RENTALOTPLUS_NUMBER_OF_PEOPLE'),
+		T_GUESTS           => Text::_('COM_RENTALOTPLUS_GUESTS_TEXT'),
         T_BOOKING_DATE     => Text::_('COM_RENTALOTPLUS_DATE_BOOKED'));
     
     if (in_array($this->template_data->name, array('TEMPLATE_ENQ_ACKNOWLEDGE_TEXT', 'TEMPLATE_ENQUIRY_ADMIN', 'TEMPLATE_ENQUIRY_USER')))
         $keys = $keys_1;
     else
-        $keys = array_merge($keys_1, $keys_2);
+        $keys = array_merge($more_keys, $keys_1, $keys_2);
 
     $num_keys = count($keys);
     $max = ceil($num_keys / 3);     // split them into 3 panels

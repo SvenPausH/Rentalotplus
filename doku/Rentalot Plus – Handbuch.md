@@ -152,6 +152,7 @@ Extras sind buchbare Zusatzleistungen wie Endreinigung, Bettwäsche, Handtücher
 | Objekte | Für welche Objekte das Extra angeboten wird. |
 | Im Reinigungsbericht anzeigen | Ob das Extra als Spalte im Reinigungsbericht erscheint, mit der Menge oder nur als „X“. |
 | Im Anfrageformular | „Auswählbar“: Der Gast gibt die Menge an. „Nur anzeigen“: Er sieht Name, Beschreibung und Preis, zum Beispiel bei einer Energiepauschale, die du selbst berechnest. „Nicht angezeigt“: Das Extra erscheint nicht auf der Anfrageseite. |
+| Bei den Gästen mitzählen | Einzahl und Mehrzahl, getrennt durch einen senkrechten Strich, zum Beispiel „Hund\|Hunde“. Die Variable %T\_GUESTS% ergibt dann „4 Personen und 2 Hunde“. Leer: nicht mitzählen. |
 
 ### Rabatte
 
@@ -283,6 +284,25 @@ Der Speicherort ist der **Dokumentenordner** unter Konfiguration → Buchungsopt
 
 **Webserver nginx:** nginx wertet `.htaccess`-Dateien nicht aus, und Rentalot Plus kann das nicht erkennen. Dort gehört der Dokumentenordner in ein Verzeichnis außerhalb der Website, auf das PHP zugreifen darf. In den Buchungsoptionen steht dann der vollständige Pfad, zum Beispiel `/var/www/rentalot-dokumente`. Vorhandene Dokumente von Hand in den neuen Ordner verschieben. An der `.htaccess` im Joomla-Hauptverzeichnis ist für die Dokumente nichts zu ändern.
 
+### Mietvertrag und Buchungsbestätigung als ODT
+
+Schreiben mit eigenem Briefkopf, eigener Schrift und Unterschrift gestaltet man als Vorlage in LibreOffice Writer. Rentalot Plus füllt sie mit den Daten der Buchung aus:
+
+1. Vorlage im Format ODT oder OTT anlegen und die Variablen als normalen Text hineinschreiben, zum Beispiel `%T_SURNAME%`. Es sind dieselben wie in den E-Mail-Vorlagen.
+2. Unter **Konfiguration → Dokumentvorlagen (ODT)** mit **Neu** hochladen. Dort gibt es auch ein Muster zum Herunterladen.
+3. In der gespeicherten Buchung **Dokumente** öffnen, die Vorlage wählen und **Erstellen und herunterladen** klicken.
+4. Die Datei in LibreOffice öffnen, prüfen und als PDF exportieren.
+
+Ausgefüllte Dokumente werden nicht auf dem Server gespeichert. Ein Dokumentenordner ist dafür nicht nötig.
+
+**Positionen:** Eine Tabellenzeile mit `%T_ITEM_NAME%` und `%T_ITEM_PRICE%` wiederholt sich für jedes Extra und für die Kurtaxe. Gibt es keine Position, entfällt sie. Die Kurtaxe erscheint ausführlich mit einer Zeile je Saison und Personengruppe oder zusammengefasst in einer Zeile. Weicht die Summe der Extras in der Buchung von den einzelnen Extras ab, gleicht die Zeile „Anpassung Extras“ das aus.
+
+**Text nur bei Bedarf:** Text in geschweiften Klammern entfällt, wenn eine Variable darin leer oder 0 ist. Beispiel: `{Der Restbetrag von %T_PAYMENT_AMOUNT_2% ist später fällig.}` Der Text muss in einem Absatz stehen.
+
+**Datum:** Jede Datumsvariable kann ein eigenes Format haben, mit d für Tag, m für Monat und Y für Jahr. `%T_START_DATE:d.m.Y%` ergibt zum Beispiel 01.05.2027.
+
+**Dateiname:** Er besteht aus Text und Variablen. `%T_START_DATE:Y.m.d%-%T_END_DATE:Y.m.d% %T_INITIAL%%T_SURNAME% %T_BOOKING_DATE:d.m.Y%` ergibt zum Beispiel `2027.05.01-2027.05.08 E.Mustermann 12.01.2027.odt`. Zeichen, die in Dateinamen nicht erlaubt sind, entfallen, ein Schrägstrich wird zum Bindestrich.
+
 ### Weitere Funktionen der Liste
 
 - Filter nach Status, Objekt, Zeitraum und Suchbegriff.
@@ -390,7 +410,7 @@ Beim Bearbeiten einer Vorlage mit Variablen zeigt Rentalot Plus die Liste aller 
 | Gruppe | Platzhalter |
 | --- | --- |
 | Gast | `%T_ANREDE%`, `%T_SALUTATION%`, `%T_FORENAMES%`, `%T_SURNAME%`, `%T_NAME%`, `%T_EMAIL%`, `%T_HOME_PHONE%`, `%T_MOBILE_PHONE%`, `%T_ADDRESS%`, `%T_CITY%`, `%T_POSTCODE%`, `%T_COUNTRY%` |
-| Aufenthalt | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_REDUCED%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
+| Aufenthalt | `%T_UNIT_NAME%`, `%T_START_DATE%`, `%T_START_DAY%`, `%T_END_DATE%`, `%T_END_DAY%`, `%T_NIGHTS%`, `%T_NUM_PEOPLE%`, `%T_NUM_ADULTS%`, `%T_NUM_REDUCED%`, `%T_NUM_CHILDREN%`, `%T_NUM_BABIES%`, `%T_GUESTS%`, `%T_NIGHT_PRICE%`, `%T_B_REF%`, `%T_BOOKING_DATE%` |
 | Preise | `%T_BASE_PRICE%`, `%T_EXTRAS%`, `%T_EXTRAS_PRICE%`, `%T_DISCOUNT%`, `%T_TOURIST_TAX%`, `%T_DEPOSIT%`, `%T_TOTAL_PRICE%`, `%T_TOTAL_COST%`, Netto- und Steuerbeträge (`%T_TOTAL_NET%`, `%T_TOTAL_TAX%` …) |
 | Zahlungen | `%T_PAYMENT_DATE_1%` bis `_4%`, `%T_PAYMENT_AMOUNT_1%` bis `_4%`, `%T_AMOUNT_PAID%`, `%T_AMOUNT_DUE%`, `%T_TOTAL_DUE%`, `%T_TOTAL_DUE_NOW%`, `%T_DATE_DUE%`, `%T_PAYMENT_LINK%` |
 | Sonstiges | `%T_MYBOOKING_LINK%`, `%T_SITE_NAME%`, `%T_SITE_URL%`, `%T_DATE_TODAY%`, `%T_LEAD_SOURCE%`, `%T_VOUCHER_CODE%`, `%T_UDF1%` bis `%T_UDF5%`, `%T_UDL1%`, `%T_B_NOTES%` |
