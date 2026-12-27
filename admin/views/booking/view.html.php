@@ -132,7 +132,7 @@ ToolbarHelper::editList();
 		$currency_symbol = str_replace('_',' ',$row->currency_symbol);
 		$full_name = LARP_Util::full_name($row->salutation, $row->forenames, $row->surname);
 
-		$d_total = $row->base_price + $row->extras_price + $row->security_price;
+		$d_total = $row->base_price + $row->extras_price + $row->tourist_tax + $row->security_price;
 		$d_total = LARP_Util::format_money($d_total, $row->currency_format, $row->currency_symbol);
 		$p_total = 0;
 		if ($row->payment1_paid)

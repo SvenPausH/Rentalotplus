@@ -154,6 +154,7 @@ Extras sind buchbare Zusatzleistungen wie Endreinigung, Bettwäsche, Handtücher
 | Im Reinigungsbericht anzeigen | Ob das Extra als Spalte im Reinigungsbericht erscheint, mit der Menge oder nur als „X“. |
 | Im Anfrageformular | „Auswählbar“: Der Gast gibt die Menge an. „Nur anzeigen“: Er sieht Name, Beschreibung und Preis, zum Beispiel bei einer Energiepauschale, die du selbst berechnest. „Nicht angezeigt“: Das Extra erscheint nicht auf der Anfrageseite. |
 | Bei den Gästen mitzählen | Einzahl und Mehrzahl, getrennt durch einen senkrechten Strich, zum Beispiel „Hund\|Hunde“. Die Variable %T\_GUESTS% ergibt dann „4 Personen und 2 Hunde“. Leer: nicht mitzählen. |
+| Im Finanzbericht als Kurtaxe zählen | Für ein Extra, mit dem Kurtaxe abgerechnet wird oder früher abgerechnet wurde. Die Berichte führen den Betrag dann als Kurtaxe und nicht als Einnahme, auch bei vorhandenen Buchungen. |
 
 ### Rabatte
 
@@ -494,7 +495,7 @@ Das Menü **Berichte** fasst Buchungen, Zahlungen und Zahlen zusammen. Die meist
 | --- | --- |
 | Buchungsübersicht | Kalender aller Objekte mit ihren Buchungen |
 | Zahlungs-Fälligkeits-Bericht | Welche Zahlungen wann fällig sind und welche bezahlt sind |
-| Finanzbericht | Gesamtkosten und Umsatz je Buchung, umgerechnet in die Basiswährung |
+| Finanzbericht | Gesamtkosten und Umsatz je Buchung, umgerechnet in die Basiswährung. Die Kurtaxe hat eine eigene Spalte und zählt nicht zum Gewinn. Die Summenzeile gilt für den ganzen gewählten Zeitraum. |
 | Quellenbericht | Welche Quellen zu welchen Buchungen und Umsätzen geführt haben |
 | Zeitplan-Bericht | Reinigungsplan mit Buchungsdetails, gewünschten Extras und Abreiseinformationen, mit oder ohne Gastdaten |
 | Reinigungsbericht | Buchungen eines Zeitraums mit den Extras als Spalten, die beim Extra für diesen Bericht markiert sind |

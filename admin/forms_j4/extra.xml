@@ -22,6 +22,10 @@
 			<option value="0">COM_RENTALOTPLUS_NOT_SHOWN</option>
 		</field>
 		<field name="guest_label" type="text" maxlength="100" label="COM_RENTALOTPLUS_GUEST_LABEL" description="COM_RENTALOTPLUS_GUEST_LABEL_DESC" />
+		<field name="is_tourist_tax" type="list" default="0" label="COM_RENTALOTPLUS_IS_TOURIST_TAX" description="COM_RENTALOTPLUS_IS_TOURIST_TAX_DESC" >
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
    	</fieldset>
 
    	<fieldset name="translatables" label="" class="">

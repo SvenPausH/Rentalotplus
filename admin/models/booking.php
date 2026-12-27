@@ -980,7 +980,7 @@ function getList($config_data)
 	$query_cols  = "SELECT B.`id`, date_format(B.`date_from`,'%a %d %M %Y') AS `date_from`, date_format(B.`date_to`,'%a %d %M %Y') AS `date_to`,
 		date_format(B.`date_from`,'%Y%m%d') AS `date_from_YMD`, date_format(B.`date_to`,'%Y%m%d') AS `date_to_YMD`,
 		B.`num_periods`, B.`state`, B.`status_details`, B.`salutation`, B.`forenames`, B.`surname`, B.`currency`, B.`base_price`, B.`extras_price`,
-		B.`security_price`, B.`payment1_paid`, B.`payment1_amount`, B.`payment2_paid`, B.`payment2_amount`,
+		B.`security_price`, B.`tourist_tax`, B.`payment1_paid`, B.`payment1_amount`, B.`payment2_paid`, B.`payment2_amount`,
 		B.`payment3_paid`, B.`payment3_amount`, B.`payment4_paid`, B.`payment4_amount`,
 		U.`unit_name`, C.`currency_format`, C.`symbol` AS `currency_symbol` ";
 	$query_from  = "\n  FROM `#__rentalot_plus_bookings` AS B, `#__rentalot_plus_units` AS U, `#__rentalot_plus_currencies` AS C ";

@@ -43,6 +43,7 @@ $this->_data->unit_list = '';
 	$this->_data->show_in_enquiry = 1;
 	$this->_data->guest_label = '';
 	$this->_data->price_text = '';
+	$this->_data->is_tourist_tax = 0;
 	return $this->_data;
 }
 	
@@ -449,6 +450,7 @@ function getPostData()
 $this->_data->unit_list = $jinput->get('unit_list', '', 'STRING');
 	$this->_data->show_in_enquiry = min(2, max(0, $jinput->get('show_in_enquiry', 1, 'int')));
 	$this->_data->guest_label = mb_substr(LARP_Util::clean_text($jinput->get('guest_label', '', 'STRING')), 0, 100, 'UTF-8');
+	$this->_data->is_tourist_tax = ($jinput->get('is_tourist_tax', 0, 'int') == 1) ? 1 : 0;
 	$this->_data->price_text = mb_substr(LARP_Util::clean_text($jinput->get('price_text', '', 'STRING')), 0, 60, 'UTF-8');
 	if (isset($this->_data->show_in_report))
 		$this->_data->show_in_report = min(2, max(0, $jinput->get('show_in_report', 0, 'int')));

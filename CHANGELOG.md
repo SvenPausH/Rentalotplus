@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta6 – 27.12.2026 (Testversion)
+
+**Kurtaxe in den Berichten**
+- Finanzbericht und Export haben eine eigene Spalte **Kurtaxe**. Sie zählt zum Gesamtbetrag, aber nicht zum Gewinn, weil sie an die Gemeinde abgeführt wird. Bisher fehlte die Kurtaxe aus der Buchung im Bericht ganz.
+- Neues Feld beim Extra: **Im Finanzbericht als Kurtaxe zählen**. Wer die Kurtaxe bisher über ein Extra abgerechnet hat, stellt es dort auf Ja. Dann stimmen auch die Berichte über frühere Buchungen.
+- Das Extras-Balkendiagramm zeigt bei der Auswertung nach Beträgen auch die Kurtaxe. Das Finanz-Balkendiagramm rechnet sie nicht mehr zum Umsatz.
+
+**Summen**
+- Die Summenzeile im Finanzbericht galt nur für die angezeigte Seite. Jetzt gilt sie für den ganzen gewählten Zeitraum.
+- In der Buchungsliste fehlte die Kurtaxe im Gesamtbetrag.
+
 ## 22.32-beta5 – 27.12.2026 (Testversion)
 
 **Berichte**

@@ -361,6 +361,7 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 	$this->add_column('#__rentalot_plus_extras', 'show_in_report',"tinyint(1) NOT NULL DEFAULT 0");			// 22.02 housekeeping report
 	$this->add_column('#__rentalot_plus_extras', 'show_in_enquiry',"tinyint(1) NOT NULL DEFAULT 1");		// 22.31 0 = no, 1 = guests can select it, 2 = information only
 	$this->add_column('#__rentalot_plus_extras', 'guest_label',"varchar(100) NOT NULL DEFAULT ''");			// 22.32 e.g. Dog|Dogs, for %T_GUESTS%
+	$this->add_column('#__rentalot_plus_extras', 'is_tourist_tax',"tinyint(1) NOT NULL DEFAULT 0");			// 22.32 the reports count this extra as tourist tax, not as revenue
 	$this->add_column('#__rentalot_plus_extras', 'price_text',"varchar(60) NOT NULL DEFAULT ''");				// 22.32 shown after the price instead of the price type
 	$this->add_column('#__rentalot_plus_sync', 'desc_option', "tinyint(2) NOT NULL DEFAULT 0");				// 22.02 iCal export options
 	$this->add_column('#__rentalot_plus_sync', 'desc_template_id', "int(11) NOT NULL DEFAULT 0");			// 22.02
@@ -852,6 +853,7 @@ function create_tables()
 		  `show_in_report` tinyint(1) NOT NULL DEFAULT 0,
 		  `show_in_enquiry` tinyint(1) NOT NULL DEFAULT 1,
 		  `guest_label` varchar(100) NOT NULL DEFAULT '',
+		  `is_tourist_tax` tinyint(1) NOT NULL DEFAULT 0,
 		  `price_text` varchar(60) NOT NULL DEFAULT '',
 		  PRIMARY KEY  (`id`)
 		) DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;");

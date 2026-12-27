@@ -209,6 +209,40 @@ $this->extras_columns = $this->ladb_loadObjectList("SELECT `id`, `extra_name`, `
 	return true;
 }
 
+//--------------------------------------------------------------------
+// Tourist tax is passed on to the local authority, so it is not revenue.
+// Some extras are used to charge it. This is the SQL for their total in booking B.
+//
+static function ttax_extras_sql()
+{
+	return "IFNULL((SELECT SUM(X.`total_price`) FROM `#__rentalot_plus_bookingextras` AS X, `#__rentalot_plus_extras` AS Y
+		WHERE X.`extra_id` = Y.`id` AND Y.`is_tourist_tax` = 1 AND X.`booking_id` = B.`id`), 0)";
+}
+
+//--------------------------------------------------------------------
+// The amounts of one booking for the financial report, in the base currency
+//
+static function financial_amounts($row)
+{
+	$rate = empty($row->currency_rate) ? 1 : $row->currency_rate;		// shouldn't be zero but just in case
+	$a = array();
+	$a['base'] = $row->base_price / $rate;
+	$a['discount'] = $row->discount / $rate;
+	$a['extras'] = ($row->extras_price - $row->ttax_extras) / $rate;
+	$a['tourist_tax'] = ($row->tourist_tax + $row->ttax_extras) / $rate;
+	$a['deposit'] = $row->security_price / $rate;
+	$a['total'] = $a['base'] + $a['extras'] + $a['tourist_tax'] + $a['deposit'];
+	$a['received'] = 0;
+	$a['returned'] = 0;
+	$a['due_in'] = 0;
+	$a['due_out'] = 0;
+	for ($i = 1; $i <= 4; $i++)
+		$a[$row->{'payment'.$i.'_paid'} ? 'received' : 'due_in'] += $row->{'payment'.$i.'_amount'} / $rate;
+	$a[$row->deposit_returned ? 'returned' : 'due_out'] = $row->deposit_return_amount / $rate;
+	$a['profit'] = $a['total'] - $a['tourist_tax'] - $row->deposit_return_amount / $rate;
+	return $a;
+}
+
 //--------------------------------------------------------------------	
 // Get the information for the Financial Report
 //
@@ -222,7 +256,7 @@ function financial_report($paginate=true)
 		B.`currency`, B.`currency_rate`, B.`base_price`, B.`extras_price`, B.`security_price`, B.`payment1_paid`, 
 		B.`payment1_amount`, B.`payment2_paid`, B.`payment2_amount`, B.`payment3_paid`, B.`payment3_amount`, 
 		B.`payment4_paid`, B.`payment4_amount`, B.`deposit_return_amount`, B.`deposit_returned`, B.`discount`,
-		U.`unit_name` ";
+		B.`tourist_tax`, ".self::ttax_extras_sql()." AS `ttax_extras`, U.`unit_name` ";
 	$query_from  = "From `#__rentalot_plus_bookings` as B, `#__rentalot_plus_units` as U ";	
     $query_where = $common_where;
 	$query_where .= " AND B.`unit_id` = U.`id`  and B.state IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.") ";  // nur Reservierte und gebuchte     2 = storniert ;
@@ -254,6 +288,24 @@ function financial_report($paginate=true)
 		$this->app->enqueueMessage($this->ladb_error_text, 'error');
 		return false;
         }
+
+// the totals are for all the bookings in the selection, not only for the page that is shown
+
+	$all_rows = $this->list_data;
+	if ($paginate && ($total > count($this->list_data)))
+		$all_rows = $this->ladb_loadObjectList($main_query);
+	if ($all_rows === false)
+		{
+		$this->app->enqueueMessage($this->ladb_error_text, 'error');
+		return false;
+		}
+	$this->total_data = array('nights' => 0);
+	foreach ($all_rows as $row)
+		{
+		$this->total_data['nights'] += LARP_Util::number_of_nights($row->date_to, $row->date_from);
+		foreach (self::financial_amounts($row) as $key => $amount)
+			$this->total_data[$key] = ($this->total_data[$key] ?? 0) + $amount;
+		}
 	return true;
 }
 
@@ -284,6 +336,7 @@ function financial_export($base_currency_code, $base_currency_format)
 	$output .= Text::_('COM_RENTALOTPLUS_BASE').$delim;
 	$output .= Text::_('COM_RENTALOTPLUS_DISCOUNT').$delim;
 	$output .= Text::_('COM_RENTALOTPLUS_EXTRAS').$delim;
+	$output .= Text::_('COM_RENTALOTPLUS_TOURIST_TAX').$delim;
 	$output .= Text::_('COM_RENTALOTPLUS_DEPOSIT').$delim;
 	$output .= Text::_('COM_RENTALOTPLUS_TOTAL').$delim;
 	$output .= Text::_('COM_RENTALOTPLUS_RECEIVED').$delim;
@@ -297,59 +350,11 @@ function financial_export($base_currency_code, $base_currency_format)
 	$bookingState = LARP_admin::bookingState();
 	foreach ($this->list_data as $row)
 		{
-		$rate = $row->currency_rate;
-		if ($rate == 0)				// shouldn't happen but just in case
-			$rate = 1;
 		$state = $bookingState[$row->state];
 		if (strcmp($row->currency,$base_currency_code) == 0)
 			$currency = $row->currency;
 		else
 			$currency = $row->currency.'/'.$row->currency_rate;
-		$bc_base_price = $row->base_price / $rate;
-		$bc_discount = $row->discount / $rate;
-		$bc_extras_price = $row->extras_price / $rate;
-		$bc_security_price = $row->security_price / $rate;
-		$bc_deposit_return_amount = $row->deposit_return_amount / $rate;
-		$bc_payment1_amount = $row->payment1_amount / $rate;
-		$bc_payment2_amount = $row->payment2_amount / $rate;
-		$bc_payment3_amount = $row->payment3_amount / $rate;
-		$bc_payment4_amount = $row->payment4_amount / $rate;
-		$total_cost = $bc_base_price + $bc_extras_price + $bc_security_price;
-		$profit = $total_cost - $bc_deposit_return_amount;
-		$paid_total = 0;
-		$due_total = 0;
-		if ($row->payment1_paid)
-			$paid_total += $bc_payment1_amount;
-		else
-			$due_total += $bc_payment1_amount;	
-		if ($row->payment2_paid)
-			$paid_total += $bc_payment2_amount;
-		else
-			$due_total += $bc_payment2_amount;
-		if ($row->payment3_paid)
-			$paid_total += $bc_payment3_amount;
-		else
-			$due_total += $bc_payment3_amount;
-		if ($row->payment4_paid)
-			$paid_total += $bc_payment4_amount;
-		else
-			$due_total += $bc_payment4_amount;
-		$refund_due = 0;
-		$refunded = 0;
-		if ($row->deposit_returned)
-			$refunded = $bc_deposit_return_amount;
-		else
-			$refund_due = $bc_deposit_return_amount;
-		$base_price 	= LARP_Util::format_money($bc_base_price, $base_currency_format);
-		$discount 	    = LARP_Util::format_money($bc_discount, $base_currency_format);
-		$extras 		= LARP_Util::format_money($bc_extras_price, $base_currency_format);
-		$deposit 		= LARP_Util::format_money($bc_security_price, $base_currency_format);
-		$profit 		= LARP_Util::format_money($profit, $base_currency_format);
-		$total_cost 	= LARP_Util::format_money($total_cost, $base_currency_format);
-		$paid_total 	= LARP_Util::format_money($paid_total, $base_currency_format);
-		$due_total 		= LARP_Util::format_money($due_total, $base_currency_format);
-		$refund_due 	= LARP_Util::format_money($refund_due, $base_currency_format);
-		$refunded 		= LARP_Util::format_money($refunded, $base_currency_format);
 		$output .= '"'.$row->date_from.'"'.$delim;
 		$output .= '"'.$row->date_to.'"'.$delim;
 		$output .= '"'.$state.'"'.$delim;
@@ -357,16 +362,10 @@ function financial_export($base_currency_code, $base_currency_format)
 		$name = LARP_Util::full_name($row->salutation, $row->forenames, $row->surname);
 		$output .= '"'.$name.'"'.$delim;
 		$output .= '"'.$currency.'"'.$delim;
-		$output .= '"'.$base_price.'"'.$delim;
-		$output .= '"'.$discount.'"'.$delim;
-		$output .= '"'.$extras.'"'.$delim;
-		$output .= '"'.$deposit.'"'.$delim;
-		$output .= '"'.$total_cost.'"'.$delim;
-		$output .= '"'.$paid_total.'"'.$delim;
-		$output .= '"'.$refunded.'"'.$delim;
-		$output .= '"'.$due_total.'"'.$delim;
-		$output .= '"'.$refund_due.'"'.$delim;
-		$output .= '"'.$profit.'"'."\n";
+		$amounts = array();
+		foreach (self::financial_amounts($row) as $amount)
+			$amounts[] = '"'.LARP_Util::format_money($amount, $base_currency_format).'"';
+		$output .= implode($delim, $amounts)."\n";
 		}
 	LARP_admin::file_download($output, $file_name, 'text/plain');
 	exit;
@@ -410,7 +409,7 @@ function financial_bar()
 // Build the main query for Plotalot
 
 	$query_cols  = "Select date_format(B.`date_from`, '%Y') as Yr, 
-					truncate(sum((B.base_price+B.extras_price+B.security_price-B.deposit_return_amount)/B.currency_rate), 2) as Profit";         
+					truncate(sum((B.base_price+B.extras_price-".self::ttax_extras_sql()."+B.security_price-B.deposit_return_amount)/B.currency_rate), 2) as Profit";         
 	$query_from  = " From `#__rentalot_plus_bookings` as B";	
     $query_where = $common_where." AND B.state !=".STATE_INACTIVE." and state != ".STATE_ENQUIRIES." and state != ".STATE_BLOCKED;
     
@@ -870,11 +869,18 @@ $query_where = $this->make_filters(30);
         return false;
 	$query_where .= $this->enquiry_filter_sql();
 
+// the chart of the amounts has one series for all the tourist tax: from the tourist tax field and from the extras that are used for it
+
+   	$filter_basis = LARP_admin::getPersistentFilterState('report_basis',0,'int');
+	$ttax_filter = ($filter_basis == 0) ? '' : ' AND C.`is_tourist_tax` = 0';
+	$ttax_column = "TRUNCATE(SUM((B.`tourist_tax` + ".self::ttax_extras_sql().") / B.`currency_rate`), 2)";
+	$has_ttax = ($filter_basis != 0) && ($this->ladb_loadResult("SELECT ".$ttax_column." FROM `#__rentalot_plus_bookings` AS B ".$query_where) > 0);
+
 // get a list of extras in descending order of number ordered
 
 	$query = "SELECT C.`id`, C.`extra_name`, SUM(E.`quantity`) AS `amount`
 		FROM `#__rentalot_plus_bookingextras` AS E, `#__rentalot_plus_bookings` AS B, `#__rentalot_plus_extras` AS C
-WHERE E.`booking_id` = B.`id` AND C.`id` = E.`extra_id`".$this->enquiry_filter_sql()."
+WHERE E.`booking_id` = B.`id` AND C.`id` = E.`extra_id`".$ttax_filter.$this->enquiry_filter_sql()."
 		GROUP BY  C.`id`
 		ORDER BY `amount` DESC LIMIT 10";	// for now we limit the chart to 10 extras
 	$extra_array = $this->ladb_loadObjectList($query);	
@@ -896,7 +902,6 @@ WHERE E.`booking_id` = B.`id` AND C.`id` = E.`extra_id`".$this->enquiry_filter_s
 		}
 	$this->booking_count = $this->ladb_loadResult("SELECT COUNT(*) FROM `#__rentalot_plus_bookings` AS B ".$query_where);	// the number shown above the chart follows the filter
 	$y_size = 150 + ($number_of_years * 50);	// 50 pixels per year plus 150 for the axis and legend
-   	$filter_basis = LARP_admin::getPersistentFilterState('report_basis',0,'int');
 	if ($filter_basis == 0)
 		$numeric_column = 'SUM(E.`quantity`) AS `amount`';
 	else
@@ -906,7 +911,7 @@ WHERE E.`booking_id` = B.`id` AND C.`id` = E.`extra_id`".$this->enquiry_filter_s
 	$plot_info->id = 1;
 	$plot_info->back_colour = '';
 	$plot_info->chart_type = CHART_TYPE_BAR_H_STACK;
-	$plot_info->num_plots = $num_extras;
+	$plot_info->num_plots = $num_extras + ($has_ttax ? 1 : 0);
 	$plot_info->legend_type = LEGEND_BOTTOM;
 	$plot_info->y_start = 0;
 	$plot_info->y_format = FORMAT_NUM_FR_0;
@@ -934,6 +939,14 @@ WHERE E.`booking_id` = B.`id` AND C.`id` = E.`extra_id`".$this->enquiry_filter_s
 		$query = $query_cols.$query_from.$query_where.$query_where2.$query_group.$query_order;
 		$plot_info->plot_array[$i]['query'] = $query;
 		$i++;
+		}
+	if ($has_ttax)
+		{
+		$plot_info->plot_array[$i]['legend'] = Text::_('COM_RENTALOTPLUS_TOURIST_TAX');
+		$plot_info->plot_array[$i]['enable'] = 1;
+		$plot_info->plot_array[$i]['colour'] = '';
+		$plot_info->plot_array[$i]['query'] = "SELECT YEAR(MIN(B.`date_from`)), ".$ttax_column." AS `amount` FROM `#__rentalot_plus_bookings` AS B".
+			$query_where." GROUP BY YEAR(B.`date_from`) ORDER BY YEAR(B.`date_from`)";
 		}
 	$plotalot = new Plotalot;
 	$this->chart_data = $plotalot->drawChart($plot_info);

@@ -257,6 +257,7 @@ function financial_report()
 		<th><?php echo Text::_('COM_RENTALOTPLUS_BASE');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_DISCOUNT');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_EXTRAS');?></th>
+		<th><?php echo Text::_('COM_RENTALOTPLUS_TOURIST_TAX');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_DEPOSIT');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_TOTAL');?></th>
 		<th><?php echo Text::_('COM_RENTALOTPLUS_RECEIVED');?></th>
@@ -268,81 +269,18 @@ function financial_report()
 	</thead>
 	<?php
 	$n = count($this->list_data);	
-	$sum_total_nights = 0;
-	$sum_base_price = 0;
-	$sum_extras = 0;
-	$sum_deposit = 0;
-	$sum_total_cost = 0;
-	$sum_paid_total = 0;
-	$sum_due_total = 0;
-	$sum_refund = 0;
-	$sum_profit = 0;
-	$sum_refunded = 0;
-	$sum_discount = 0;
+	$format = $this->base_currency_row->currency_format;
 	echo '<tbody>';
 	for ($i=0; $i < $n; $i++) 
 		{
 		$row = $this->list_data[$i];
-		$rate = $row->currency_rate;
-		if (empty($rate))				// shouldn't happen but just in case
-			$rate = 1;
 		$state = $this->bookingState[$row->state];
 		if (strcmp($row->currency,$this->base_currency_row->code) == 0)
 			$currency = $row->currency;
 		else
 			$currency = $row->currency.'/'.$row->currency_rate;
 		
-		$bc_base_price = $row->base_price / $rate;
-		$bc_extras_price = $row->extras_price / $rate;
-		$bc_security_price = $row->security_price / $rate;
-		$bc_deposit_return_amount = $row->deposit_return_amount / $rate;
-		$bc_discount = $row->discount / $rate;
-		$bc_payment1_amount = $row->payment1_amount / $rate;
-		$bc_payment2_amount = $row->payment2_amount / $rate;
-		$bc_payment3_amount = $row->payment3_amount / $rate;
-		$bc_payment4_amount = $row->payment4_amount / $rate;
-		$total_cost = $bc_base_price + $bc_extras_price + $bc_security_price;
-		$profit = $total_cost - $bc_deposit_return_amount;
-		$paid_total = 0;
-		$due_total = 0;
-		if ($row->payment1_paid)
-			$paid_total += $bc_payment1_amount;
-		else
-			$due_total += $bc_payment1_amount;
-		if ($row->payment2_paid)
-			$paid_total += $bc_payment2_amount;
-		else
-			$due_total += $bc_payment2_amount;
-		if ($row->payment3_paid)
-			$paid_total += $bc_payment3_amount;
-		else
-			$due_total += $bc_payment3_amount;
-		if ($row->payment4_paid)
-			$paid_total += $bc_payment4_amount;
-		else
-			$due_total += $bc_payment4_amount;
-		$refund_due = 0;
-		$refunded = 0;
-		if ($row->deposit_returned)
-			$refunded = $bc_deposit_return_amount;
-		else
-			$refund_due = $bc_deposit_return_amount;
 		$nights = LARP_Util::number_of_nights($row->date_to, $row->date_from);
-		$sum_total_nights   += $nights;
-		$sum_base_price		+= $bc_base_price;
-		$sum_discount		+= $bc_discount;
-		$sum_extras			+= $bc_extras_price;
-		$sum_deposit		+= $bc_security_price;
-		$sum_total_cost		+= $total_cost;
-		$sum_profit			+= $profit;
-		$sum_paid_total		+= $paid_total;
-		$sum_due_total		+= $due_total;
-		$sum_refund			+= $refund_due;
-		$sum_refunded		+= $refunded;
-		$base_price 	= $bc_base_price;
-		$discount 	    = $bc_discount;
-		$extras 		= $bc_extras_price;
-		$deposit 		= $bc_security_price;
 		echo "<tr>";
 		echo '<td>'.$row->date_from.'</td>';
 		echo '<td>'.$row->date_to.'</td>';
@@ -353,37 +291,22 @@ function financial_report()
 		$name = LARP_Util::full_name($row->salutation, $row->forenames, $row->surname);
 		echo '<td>'.$name.'</td>';
 		echo '<td>'.$currency.'</td>';
-		echo '<td>'.LARP_Util::format_money($base_price, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($discount, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($extras, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($deposit, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($total_cost, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($paid_total, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($refunded, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($due_total, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($refund_due, $this->base_currency_row->currency_format).'</td>';
-		echo '<td>'.LARP_Util::format_money($profit, $this->base_currency_row->currency_format).'</td>';
+		foreach (RentalotplusModelReport::financial_amounts($row) as $amount)
+			echo '<td>'.LARP_Util::format_money($amount, $format).'</td>';
 		echo "</tr>";
 		}
 	echo '</tbody>';
 	echo '<tfoot>';
-	echo '<tr class="lad-totals"><td></td><td></td><td>'.$sum_total_nights.'</td><td></td>';
+	echo '<tr class="lad-totals"><td>'.Text::_('COM_RENTALOTPLUS_TOTALS').'</td><td></td><td>'.$this->total_data['nights'].'</td><td></td>';
 	if ($this->multiple_units)
 		echo '<td></td>';
 	echo '<td></td><td></td>';
-	echo '<td>'.LARP_Util::format_money($sum_base_price, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_discount, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_extras, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_deposit, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_total_cost, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_paid_total, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_refunded, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_due_total, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_refund, $this->base_currency_row->currency_format).'</td>';
-	echo '<td>'.LARP_Util::format_money($sum_profit, $this->base_currency_row->currency_format).'</td>';
+	foreach ($this->total_data as $key => $amount)
+		if ($key != 'nights')
+			echo '<td>'.LARP_Util::format_money($amount, $format).'</td>';
     echo '</tr>';
 	echo '<tr><td colspan="20" style="text-align:right">'.Text::sprintf('COM_RENTALOTPLUS_REPORT_FINANCE_COMMENT',$this->base_currency_row->code).'</td></tr>';
-    echo '<tr><td colspan="16">'.$this->pagination->getListFooter().'</td></tr>';
+    echo '<tr><td colspan="20">'.$this->pagination->getListFooter().'</td></tr>';
     echo '</tfoot>';
 	echo '</table></div></form>';
 	LARP_admin::viewEnd();

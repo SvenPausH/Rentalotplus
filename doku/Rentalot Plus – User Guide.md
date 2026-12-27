@@ -154,6 +154,7 @@ Extras are bookable additional services such as final cleaning, bed linen, towel
 | Show in housekeeping report | Whether the extra appears as a column in the housekeeping report, with the quantity or just an “X”. |
 | In the enquiry form | “Selectable”: the guest enters the number. “Show only”: the guest sees name, description and price, for example for an energy charge that you calculate yourself. “Not shown”: the extra does not appear on the enquiry page. |
 | Count with the guests | Singular and plural, separated by a vertical bar, for example “dog\|dogs”. The variable %T\_GUESTS% then gives “4 people and 2 dogs”. Empty: do not count. |
+| Count as tourist tax in the financial report | For an extra that is or was used to charge tourist tax. The reports then treat the amount as tourist tax and not as revenue, for existing bookings too. |
 
 ### Discounts
 
@@ -494,7 +495,7 @@ The **Reports** menu summarises bookings, payments and figures. Most reports can
 | --- | --- |
 | Booking Overview | Calendar of all units with their bookings |
 | Payments Due Report | Which payments are due when and which are paid |
-| Financial Report | Total cost and revenue per booking, converted to the base currency |
+| Financial Report | Total cost and revenue per booking, converted to the base currency. Tourist tax has its own column and does not count as profit. The totals row covers the whole selected period. |
 | Lead Source Report | Which lead sources led to which bookings and revenue |
 | Schedule Report | Housekeeping schedule with booking details, requested extras and departure information, with or without guest data |
 | Housekeeping report | Bookings of a period with the extras marked for this report as columns |
