@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta9 – 27.12.2026 (Testversion)
+
+**Finanz-Balkendiagramm**
+- Bei mehreren Objekten zeigt das Diagramm je Jahr einen eigenen Balken für jedes Objekt, mit Legende. So lassen sich die Objekte und die Jahre vergleichen. Mit nur einem Objekt oder einem ausgewählten Objekt sieht es aus wie bisher.
+- Der Zeitraum muss nicht mehr mindestens 365 Tage umfassen. Auch ein einzelnes Jahr oder ein Teil davon ist möglich.
+- Eine Buchung zählt in dem Jahr, in dem sie anfängt. Ein Aufenthalt, der vor dem gewählten Zeitraum begonnen hat, erscheint nicht mehr als zusätzlicher Balken.
+
+**Diagramme**
+- Ein Apostroph im Namen eines Objekts oder Extras verhindert die Anzeige des Diagramms nicht mehr.
+
+**Zeitraum in den Berichten**
+- Bei den Berichten mit einer Mindestdauer zählt der letzte Tag jetzt mit. Bisher wurde zum Beispiel der 1. bis 30. November als 29 Tage abgelehnt.
+
 ## 22.32-beta8 – 27.12.2026 (Testversion)
 
 **Zahlen in den Listen**

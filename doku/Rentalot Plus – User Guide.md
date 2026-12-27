@@ -499,7 +499,7 @@ The **Reports** menu summarises bookings, payments and figures. Most reports can
 | Lead Source Report | Which lead sources led to which bookings and revenue |
 | Schedule Report | Housekeeping schedule with booking details, requested extras and departure information, with or without guest data |
 | Housekeeping report | Bookings of a period with the extras marked for this report as columns |
-| Financial Bar Chart | Revenue per year |
+| Financial Bar Chart | Revenue per year, without tourist tax. With several units, each unit has its own bar in each year. A booking counts in the year in which it starts. |
 | Extras Bar Chart | Booked extras compared |
 | Lead Source Pie Chart | Share of the lead sources in the bookings |
 | Daily Stats Chart | Calendar views per unit, when daily statistics are switched on |

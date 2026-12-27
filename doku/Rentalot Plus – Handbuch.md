@@ -499,7 +499,7 @@ Das Menü **Berichte** fasst Buchungen, Zahlungen und Zahlen zusammen. Die meist
 | Quellenbericht | Welche Quellen zu welchen Buchungen und Umsätzen geführt haben |
 | Zeitplan-Bericht | Reinigungsplan mit Buchungsdetails, gewünschten Extras und Abreiseinformationen, mit oder ohne Gastdaten |
 | Reinigungsbericht | Buchungen eines Zeitraums mit den Extras als Spalten, die beim Extra für diesen Bericht markiert sind |
-| Finanz-Balkendiagramm | Umsatz pro Jahr |
+| Finanz-Balkendiagramm | Umsatz pro Jahr, ohne Kurtaxe. Bei mehreren Objekten hat jedes Objekt je Jahr einen eigenen Balken. Eine Buchung zählt in dem Jahr, in dem sie anfängt. |
 | Extras Balkendiagramm | Gebuchte Extras im Vergleich |
 | Quellen-Tortendiagramm | Anteil der Quellen an den Buchungen |
 | Tagesgrafik | Aufrufe der Kalender je Objekt, wenn die tägliche Statistik eingeschaltet ist |

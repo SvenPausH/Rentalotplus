@@ -1681,7 +1681,7 @@ function _getAllData()
 function _getLegend($plot_number)
 {
 	if (!empty($this->datasets[$plot_number]['legend']))
-		return $this->datasets[$plot_number]['legend'];
+		return $this->_escape_string($this->datasets[$plot_number]['legend']);		// an apostrophe in the name of a unit or an extra must not break the script
 	else
 		return 'Plot '.($plot_number + 1);
 }

@@ -80,8 +80,8 @@ function make_filters($min_days=0, $stats=false)
             {
             $start = strtotime($filter_start_date);
             $end = strtotime($filter_end_date);
-            $this->days_between = ceil(abs($end - $start) / 86400);
-            if ($this->days_between < $min_days)
+            $this->days_between = round(abs($end - $start) / 86400);
+            if ($this->days_between + 1 < $min_days)			// the last day counts, so 1 to 30 November is 30 days
                 {
                 $this->app->enqueueMessage(Text::sprintf('COM_RENTALOTPLUS_DATE_RANGE_AT_LEAST_X_DAYS',$min_days), 'error');
                 return false;
@@ -376,9 +376,31 @@ function financial_export($base_currency_code, $base_currency_format)
 //
 function financial_bar()
 {
-   	$common_where = $this->make_filters(365);
+   	$common_where = $this->make_filters();
     if ($common_where === false)
         return false;
+
+// a booking counts in the year of its arrival, so a stay that began before the selected period is not included
+
+	$start_date = LARP_Util::parse_date(LARP_admin::getPersistentFilterState('report_start_date', '', 'string'), $this->config_data->admin_date_format_input);
+	if (!empty($start_date))
+		$common_where .= ' AND DATE(`date_from`) >= '.$this->_db->Quote($start_date);
+    $common_where .= " AND B.`state` != ".STATE_INACTIVE." AND B.`state` != ".STATE_ENQUIRIES." AND B.`state` != ".STATE_BLOCKED;
+
+// with several units, every unit that has bookings gets its own bar in each year
+
+	$units = $this->ladb_loadObjectList("SELECT U.`id`, U.`unit_name` FROM `#__rentalot_plus_units` AS U
+		WHERE U.`id` IN (SELECT B.`unit_id` FROM `#__rentalot_plus_bookings` AS B ".$common_where.") ORDER BY U.`ordering`, U.`id`");
+	if ($units === false)
+		{
+		$this->app->enqueueMessage($this->ladb_error_text,'error');
+		return false;
+		}
+	if (empty($units))
+		{
+		$this->app->enqueueMessage(Text::_('COM_RENTALOTPLUS_NO_DATA_SELECTION'), 'notice');
+		return false;
+		}
 	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/plotalot.php';
 	$plot_info = new stdclass();
 	$plot_info->id = 1;
@@ -390,13 +412,10 @@ function financial_bar()
 	$plot_info->y_format = FORMAT_NONE;
 	$plot_info->y_labels = 10;
 	$plot_info->extra_parms = ",bar:{groupWidth:'85%'},chartArea:{left:'15%',top:'10%',width:'85%',height:'70%'}";
-	$plot_info->plot_array = array();
-	$plot_info->plot_array[0]['enable'] = 1;
-	$plot_info->plot_array[0]['colour'] = '7C78FF';
 
 // count the years and set the chart size
 
-	$query_count = "SELECT COUNT(DISTINCT(YEAR(date_from))) FROM `#__rentalot_plus_bookings` ".$common_where;
+	$query_count = "SELECT COUNT(DISTINCT(YEAR(date_from))) FROM `#__rentalot_plus_bookings` AS B ".$common_where;
 	$number_of_years = $this->ladb_loadResult($query_count);
 	if ($number_of_years === false)
 		{
@@ -406,17 +425,39 @@ function financial_bar()
 	$plot_info->y_size = 50 + ($number_of_years * 50);	// 50 pixels per year plus 50 for the axis
 	$plot_info->x_size = 0;								// width will be the size of the container
 
-// Build the main query for Plotalot
+// Build the queries for Plotalot, one for each series
 
 	$query_cols  = "Select date_format(B.`date_from`, '%Y') as Yr, 
-					truncate(sum((B.base_price+B.extras_price-".self::ttax_extras_sql()."+B.security_price-B.deposit_return_amount)/B.currency_rate), 2) as Profit";         
-	$query_from  = " From `#__rentalot_plus_bookings` as B";	
-    $query_where = $common_where." AND B.state !=".STATE_INACTIVE." and state != ".STATE_ENQUIRIES." and state != ".STATE_BLOCKED;
-    
+					truncate(sum((B.base_price+B.extras_price-".self::ttax_extras_sql()."+B.security_price-B.deposit_return_amount)/B.currency_rate), 2) as Profit";
+	$query_from  = " From `#__rentalot_plus_bookings` as B";
 	$query_group = " group by date_format(B.date_from, '%Y')";
 	$query_order = " order by date_format(B.date_from, '%Y') asc";
-	$query = $query_cols.$query_from.$query_where.$query_group.$query_order;
-	$plot_info->plot_array[0]['query'] = $query;
+	$plot_info->plot_array = array();
+	$num_units = count($units);
+	if (($num_units > 1) && ($num_units <= CHART_MAX_PLOTS))
+		{
+		$colours = array('7C78FF', 'F28E2B', '3BA272', 'E15759', '4BB5C1', 'B07AA1', 'EDC948', '9C755F');
+		$area_height = $number_of_years * (($num_units * 26) + 24);
+		$plot_info->chart_type = CHART_TYPE_BAR_H_GROUP;
+		$plot_info->chart_option = 1;					// sort the years, because the first unit may not have bookings in every year
+		$plot_info->num_plots = $num_units;
+		$plot_info->legend_type = LEGEND_BOTTOM;
+		$plot_info->y_size = $area_height + 90;			// plus the axis and the legend
+		$plot_info->extra_parms = ",bar:{groupWidth:'85%'},chartArea:{left:'10%',top:10,width:'85%',height:".$area_height."}";
+		foreach ($units as $i => $unit)
+			{
+			$plot_info->plot_array[$i]['enable'] = 1;
+			$plot_info->plot_array[$i]['legend'] = $unit->unit_name;
+			$plot_info->plot_array[$i]['colour'] = $colours[$i] ?? '';
+			$plot_info->plot_array[$i]['query'] = $query_cols.$query_from.$common_where." AND B.`unit_id` = ".((int) $unit->id).$query_group.$query_order;
+			}
+		}
+	else
+		{
+		$plot_info->plot_array[0]['enable'] = 1;
+		$plot_info->plot_array[0]['colour'] = '7C78FF';
+		$plot_info->plot_array[0]['query'] = $query_cols.$query_from.$common_where.$query_group.$query_order;
+		}
 	$plotalot = new Plotalot;
 	$this->chart_data = $plotalot->drawChart($plot_info);
 	if ($this->chart_data == '')
