@@ -97,7 +97,7 @@ function report_menu()
 	LARP_admin::viewEnd();
 }
 //-------------------------------------------------------------------------
-// The housekeeping report: bookings with the quantities of the extras that are marked "show in report",
+// The housekeeping report: bookings with the number of people and the quantities of the extras that are marked "show in report",
 // for example as an overview for the cleaning team. Without guest details it can be passed on as it is.
 //
 // The table is made to be copied into an e-mail or a spreadsheet: it has inline styles only, and a click on a cell
@@ -147,6 +147,7 @@ function housekeeping()
         echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_NAME').'</th>';
         echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_MOBILE_PHONE').'</th>';
         }
+    echo '<th style="'.$head.'">'.Text::_('COM_RENTALOTPLUS_PEOPLE').'</th>';
     foreach ($extras as $extra)
         echo '<th style="'.$head.'">'.LARP_Util::h($extra->extra_name).'</th>';
     if ($show_notes)
@@ -169,6 +170,7 @@ function housekeeping()
             echo '<td data-rp-color="'.$state.'" style="'.$cell.$colour.'">'.LARP_Util::h($row->surname).'</td>';
             echo '<td data-rp-color="'.$state.'" style="'.$cell.$colour.'">'.LARP_Util::h($row->phone_mobile).'</td>';
             }
+        echo $centre.($row->num_people > 0 ? (int) $row->num_people : '').'</td>';
         foreach ($extras as $extra)
             {
             $quantity = isset($row->extra_quantity[(int) $extra->id]) ? (int) $row->extra_quantity[(int) $extra->id] : 0;

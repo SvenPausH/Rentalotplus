@@ -505,7 +505,7 @@ The **Reports** menu summarises bookings, payments and figures. Most reports can
 
 ### Housekeeping report
 
-The housekeeping report is meant as an overview to pass on to the cleaners. Which extras appear as columns is set on the extra under “Show in housekeeping report”: with the quantity or just as an “X”.
+The housekeeping report is meant as an overview to pass on to the cleaners. The “People” column adds up the adults, children and babies of the booking. Which extras appear as columns is set on the extra under “Show in housekeeping report”: with the quantity or just as an “X”.
 
 Clicking the booking reference colours the whole row: first as new or changed, then as cancelled, then without colour again. Clicking another field colours only that field. This marks changes since the last list before it is sent.
 

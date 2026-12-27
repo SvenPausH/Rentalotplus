@@ -505,7 +505,7 @@ Das Menü **Berichte** fasst Buchungen, Zahlungen und Zahlen zusammen. Die meist
 
 ### Reinigungsbericht
 
-Der Reinigungsbericht ist als Übersicht zum Weiterleiten an die Reinigung gedacht. Welche Extras als Spalte erscheinen, steht beim Extra unter „Im Reinigungsbericht anzeigen“: mit Menge oder nur als „X“.
+Der Reinigungsbericht ist als Übersicht zum Weiterleiten an die Reinigung gedacht. Die Spalte „Personen“ zählt Erwachsene, Kinder und Babys aus der Buchung zusammen. Welche Extras als Spalte erscheinen, steht beim Extra unter „Im Reinigungsbericht anzeigen“: mit Menge oder nur als „X“.
 
 Ein Klick auf die Buchungsreferenz färbt die ganze Zeile: zuerst als neu oder geändert, dann als storniert, dann wieder ohne Farbe. Ein Klick auf ein anderes Feld färbt nur dieses Feld. So lassen sich Änderungen seit der letzten Liste markieren, bevor sie verschickt wird.
 

@@ -119,7 +119,7 @@ function make_filters($min_days=0, $stats=false)
 
 //--------------------------------------------------------------------
 // Get the information for the housekeeping report (for example for the cleaning team)
-// - bookings that are provisional or booked, with the quantity of every extra that is marked "show in report"
+// - bookings that are provisional or booked, with the number of people (adults, children and babies) and the quantity of every extra that is marked "show in report"
 // - report filters: report_filter_guest (1 = with name and phone, 0 = without), report_filter_notes (0 = none, 1 = booking notes, 2-6 = text field 1-5)
 //
 var $extras_columns = array();
@@ -138,7 +138,8 @@ function housekeeping($paginate=true)
 	$query_count = "SELECT count(*) ";
 	$query_cols  = "SELECT B.`id`, B.`booking_ref`, B.`state`,
 		CONCAT(DATE_FORMAT(B.`date_from`, '%d.%m.'), '-', DATE_FORMAT(B.`date_to`, '%d.%m.')) AS `dates`,
-		B.`num_periods`, B.`forenames`, B.`surname`, B.`phone_mobile`, ".$notes_sql." AS `notes` ";
+		B.`num_periods`, B.`num_adults` + B.`num_children` + B.`num_babies` AS `num_people`,
+		B.`forenames`, B.`surname`, B.`phone_mobile`, ".$notes_sql." AS `notes` ";
 	$query_from  = "FROM `#__rentalot_plus_bookings` AS B";
 	$query_where = $common_where." AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_INACTIVE.")";	// cancelled bookings are listed too
 	$query_order = " ORDER BY B.`date_from`";

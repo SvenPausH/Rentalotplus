@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta4 – 27.12.2026 (Testversion)
+
+**Reinigungsbericht**
+- Neue Spalte **Personen**: Erwachsene, Kinder und Babys aus der Buchung zusammengezählt. Ein eigenes Extra für die Personenzahl ist dafür nicht mehr nötig.
+
 ## 22.32-beta3 – 27.12.2026 (Testversion)
 
 **Extras**
