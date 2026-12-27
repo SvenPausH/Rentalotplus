@@ -28,7 +28,7 @@ var $limitstart;
 // $stats is true if called by the stats chart
 //
 // SQL for the report filter "bookings / enquiries / all" (alias B for the bookings table):
-// 0 = bookings (reserved, booked, completed), 1 = enquiries, 2 = all (including cancelled, but never blocked days)
+// 0 = bookings (reserved, booked, completed), 1 = enquiries, 2 = bookings and enquiries
 // $filter_name: every report that offers the filter keeps its own selection
 //
 function enquiry_filter_sql($filter_name = 'report_filter_enq', $default = 2)
@@ -38,7 +38,7 @@ function enquiry_filter_sql($filter_name = 'report_filter_enq', $default = 2)
 		return " AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.")";
 	if ($mode == 1)
 		return " AND B.`state` = ".STATE_ENQUIRIES;
-	return " AND B.`state` != ".STATE_BLOCKED;
+	return " AND B.`state` IN (".STATE_PROVISIONAL.", ".STATE_BOOKED.", ".STATE_COMPLETED.", ".STATE_ENQUIRIES.")";		// never cancelled bookings or blocked days
 }
 
 //--------------------------------------------------------------------

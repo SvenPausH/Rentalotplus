@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32-beta7 – 27.12.2026 (Testversion)
+
+**Filter in den Berichten**
+- Die Auswahl „Buchungen und Anfragen“ (bisher „Alle“) enthielt auch stornierte Buchungen. Jetzt zeigt sie nur reservierte, gebuchte und abgeschlossene Buchungen und die Anfragen. Das betrifft das Extras-Balkendiagramm, den Quellenbericht, das Quellen-Tortendiagramm und die Buchungsübersicht.
+
 ## 22.32-beta6 – 27.12.2026 (Testversion)
 
 **Kurtaxe in den Berichten**
