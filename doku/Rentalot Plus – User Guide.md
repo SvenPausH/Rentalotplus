@@ -417,7 +417,16 @@ When editing a template with variables, Rentalot Plus shows the list of all plac
 | Payments | `%T_PAYMENT_DATE_1%` to `_4%`, `%T_PAYMENT_AMOUNT_1%` to `_4%`, `%T_AMOUNT_PAID%`, `%T_AMOUNT_DUE%`, `%T_TOTAL_DUE%`, `%T_TOTAL_DUE_NOW%`, `%T_DATE_DUE%`, `%T_PAYMENT_LINK%` |
 | Other | `%T_MYBOOKING_LINK%`, `%T_SITE_NAME%`, `%T_SITE_URL%`, `%T_DATE_TODAY%`, `%T_LEAD_SOURCE%`, `%T_VOUCHER_CODE%`, `%T_UDF1%` to `%T_UDF5%`, `%T_UDL1%`, `%T_B_NOTES%` |
 
-`%T_ANREDE%` is meant for German letters: it gives “Sehr geehrter” when the salutation is “Herr”, otherwise “Sehr geehrte”. Combined as `%T_ANREDE% %T_SALUTATION% %T_SURNAME%` it produces, for example, “Sehr geehrter Herr Müller”.
+`%T_ANREDE%` is meant for German letters: it gives “Sehr geehrter” when the salutation is “Herr”, otherwise “Sehr geehrte”. Combined as `%T_ANREDE% %T_SALUTATION%` it produces, for example, “Sehr geehrter Herr Müller”.
+
+**List of costs:** A table row with `%T_ITEM_NAME%` and `%T_ITEM_PRICE%` is repeated for each extra and for the tourist tax, as in the ODT templates. If there are no items, it is left out. The rent, the deposit and the totals are separate rows of the same table, so that all amounts are aligned:
+
+| Text | Amount |
+| --- | --- |
+| Rent (`%T_NIGHTS%` nights) | `%T_BASE_PRICE%` |
+| `%T_ITEM_NAME%` | `%T_ITEM_PRICE%` |
+| Deposit | `%T_DEPOSIT%` |
+| Total | `%T_TOTAL_COST%` |
 
 ### Automatic sending
 

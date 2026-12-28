@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32.2 – 28.12.2026
+
+- Eine Kostenaufstellung wie im Mietvertrag ist jetzt auch in E-Mails möglich: In Text-Vorlagen wiederholt sich eine Tabellenzeile mit `%T_ITEM_NAME%` und `%T_ITEM_PRICE%` für jedes Extra und für die Kurtaxe. Vorhandene Vorlagen mit `%T_EXTRAS%` funktionieren weiter.
+- `%T_TOURIST_TAX_DETAIL%` endete mit einem überflüssigen Komma. Das ist behoben.
+- Handbuch: Die Anrede heißt `%T_ANREDE% %T_SALUTATION%`. Mit `%T_SURNAME%` dahinter stand der Nachname doppelt.
+
 ## 22.32.1 – 28.12.2026
 
 - Bei den Auswahllisten auf der Seite **Dokumente** einer Buchung und bei den ODT-Vorlagen fehlte der Pfeil. Es war nicht zu erkennen, dass es mehrere Vorlagen gibt. Jetzt sehen sie aus wie die anderen Auswahllisten.

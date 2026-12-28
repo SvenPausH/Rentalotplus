@@ -149,25 +149,15 @@ function make_document($template_id, $booking_id)
 		return false;
 		}
 	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/booking.php';
-	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/extra.php';
 	$booking_model = new RentalotplusModelBooking;
-	$extra_model = new RentalotplusModelExtra;
 	$booking_data = $booking_model->getOneEmail($booking_id, $template->language);
 	if (!$booking_data)
 		return false;
 
-	$ttax_name = $this->ladb_loadObject("SELECT `value`, `translations` FROM `#__rentalot_plus_config` WHERE `name` = 'ttax_name'");
 	$date_format = LARP_email::getConfigItem('date_format_email');
 	if ($template->language != '')
 		LARP_Util::load_language($template->language);
-	$name = $ttax_name ? trim((string) $ttax_name->value) : '';
-	$translations = ($ttax_name && !empty($ttax_name->translations)) ? @unserialize($ttax_name->translations, ['allowed_classes' => ['stdClass']]) : array();
-	if (($template->language != '') && !empty($translations[$template->language]['value']))
-		$name = $translations[$template->language]['value'];
-	if ($name == '')
-		$name = Text::_('COM_RENTALOTPLUS_TOURIST_TAX');
-
-	$items = LARP_odt::get_items($booking_data, $extra_model->getBookedExtras($booking_id, $template->language), $name, $template->ttax_details);
+	$items = LARP_odt::get_booking_items($booking_data, $template->language, $template->ttax_details);
 	$data = LARP_odt::fill($template->file_data, $booking_data, $items, $date_format);
 	$file_name = LARP_odt::make_file_name(($template->file_pattern === '') ? $template->template_name.' %T_SURNAME%' : $template->file_pattern, $booking_data, $date_format);
 	if ($template->language != '')

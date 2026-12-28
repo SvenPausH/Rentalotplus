@@ -417,7 +417,16 @@ Beim Bearbeiten einer Vorlage mit Variablen zeigt Rentalot Plus die Liste aller 
 | Zahlungen | `%T_PAYMENT_DATE_1%` bis `_4%`, `%T_PAYMENT_AMOUNT_1%` bis `_4%`, `%T_AMOUNT_PAID%`, `%T_AMOUNT_DUE%`, `%T_TOTAL_DUE%`, `%T_TOTAL_DUE_NOW%`, `%T_DATE_DUE%`, `%T_PAYMENT_LINK%` |
 | Sonstiges | `%T_MYBOOKING_LINK%`, `%T_SITE_NAME%`, `%T_SITE_URL%`, `%T_DATE_TODAY%`, `%T_LEAD_SOURCE%`, `%T_VOUCHER_CODE%`, `%T_UDF1%` bis `%T_UDF5%`, `%T_UDL1%`, `%T_B_NOTES%` |
 
-`%T_ANREDE%` liefert „Sehr geehrter“, wenn die Anrede „Herr“ lautet, sonst „Sehr geehrte“. Zusammen mit den anderen Platzhaltern ergibt `%T_ANREDE% %T_SALUTATION% %T_SURNAME%` zum Beispiel „Sehr geehrter Herr Müller“.
+`%T_ANREDE%` liefert „Sehr geehrter“, wenn die Anrede „Herr“ lautet, sonst „Sehr geehrte“. Zusammen mit den anderen Platzhaltern ergibt `%T_ANREDE% %T_SALUTATION%` zum Beispiel „Sehr geehrter Herr Müller“.
+
+**Kostenaufstellung:** Eine Tabellenzeile mit `%T_ITEM_NAME%` und `%T_ITEM_PRICE%` wiederholt sich für jedes Extra und für die Kurtaxe, wie in den ODT-Vorlagen. Gibt es keine Position, entfällt sie. Mietpreis, Kaution und Summen stehen als eigene Zeilen in derselben Tabelle. So stehen alle Beträge untereinander:
+
+| Text | Betrag |
+| --- | --- |
+| Mietpreis (`%T_NIGHTS%` Nächte) | `%T_BASE_PRICE%` |
+| `%T_ITEM_NAME%` | `%T_ITEM_PRICE%` |
+| Kaution | `%T_DEPOSIT%` |
+| Gesamtbetrag | `%T_TOTAL_COST%` |
 
 ### Automatischer Versand
 

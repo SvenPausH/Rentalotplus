@@ -226,6 +226,24 @@ static function replace_tokens($xpath, $paragraph, $regex, $callback)
 }
 
 //-------------------------------------------------------------------------------
+// Get the items of a booking from the database, with the names in the specified language
+//
+static function get_booking_items($booking_data, $language = '', $tourist_tax_details = true)
+{
+	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/extra.php';
+	$extra_model = new RentalotplusModelExtra;
+	$language = (string) $language;
+	$ttax_name = $extra_model->ladb_loadObject("SELECT `value`, `translations` FROM `#__rentalot_plus_config` WHERE `name` = 'ttax_name'");
+	$name = $ttax_name ? trim((string) $ttax_name->value) : '';
+	$translations = ($ttax_name && !empty($ttax_name->translations)) ? @unserialize($ttax_name->translations, ['allowed_classes' => ['stdClass']]) : array();
+	if (($language != '') && !empty($translations[$language]['value']))
+		$name = $translations[$language]['value'];
+	if ($name == '')
+		$name = Text::_('COM_RENTALOTPLUS_TOURIST_TAX');
+	return self::get_items($booking_data, $extra_model->getBookedExtras($booking_data->id, $language), $name, $tourist_tax_details);
+}
+
+//-------------------------------------------------------------------------------
 // Get the items of a booking: the extras and the tourist tax
 // If somebody changed the totals in the booking, the items must still add up to them
 //

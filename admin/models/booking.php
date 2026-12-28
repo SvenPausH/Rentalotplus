@@ -178,6 +178,7 @@ function getOneEmail($id, $language = '')
 
 	if ($language == '')
 		$language = $booking_data->language;
+	$booking_data->_language = $language;			// for the names of the items, see LARP_email::merge_items()
 
 	require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/models/unit.php';
 	$unit_model = new RentalotplusModelUnit;

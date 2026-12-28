@@ -434,7 +434,7 @@ static function email_resolve(&$booking_data, $variable, $date_format)
 			else
 				$value = '';									// just in case
             break;
-        case T_ANREDE:				// the greeting for the guest's title: %T_ANREDE% %T_SALUTATION% %T_SURNAME%
+        case T_ANREDE:				// the greeting for the guest's title: %T_ANREDE% %T_SALUTATION%
             $male_titles = array_filter(array_map('trim', explode(',', mb_strtolower(Text::_('COM_RENTALOTPLUS_SALUTATION_MALE_TITLES'), 'UTF-8'))));
             $title = mb_strtolower(trim((string) $booking_data->salutation), 'UTF-8');
             $value = in_array($title, $male_titles, true) ? Text::_('COM_RENTALOTPLUS_SALUTATION_MALE') : Text::_('COM_RENTALOTPLUS_SALUTATION_FEMALE');
@@ -589,7 +589,7 @@ static function email_resolve(&$booking_data, $variable, $date_format)
             break;
 
 		case T_TOURIST_TAX_DETAIL:
-			$value = str_replace("\n",", ",$booking_data->tourist_tax_detail);
+			$value = str_replace("\n", ", ", trim(str_replace("\r", '', (string) $booking_data->tourist_tax_detail)));
             break;
 
 		case T_UOPA_AMOUNT:
@@ -673,6 +673,11 @@ static function email_merge(&$booking_data, $template_text, $date_format)
 	$curly_regex = "#{(.*?)}#s";            // anything between { and }, case insensitive
 	$variable_regex = "#%T_*(.*?)%#s";      // anything between %T_ and %, case insensitive
 
+// repeat the table rows for the items of the booking
+
+	if (strpos($text, '%T_ITEM_') !== false)
+		$text = self::merge_items($booking_data, $text);
+
 // get a list of all conditional texts, i.e. anything inside { ... }
 
 	preg_match_all($curly_regex, $text, $curly_matches, PREG_SET_ORDER);
@@ -728,6 +733,31 @@ static function email_merge(&$booking_data, $template_text, $date_format)
 
     LARP_trace::trace("Merged text:\n".$text);
 	return $text;
+}
+
+//-------------------------------------------------------------------------------
+// Repeat each table row with %T_ITEM_NAME% or %T_ITEM_PRICE% for each item of the booking, as in the ODT templates
+// The row is removed if there are no items
+//
+static function merge_items($booking_data, $text)
+{
+	$items = array();
+	if (!empty($booking_data->id))					// an enquiry has no items yet
+		{
+		require_once JPATH_ADMINISTRATOR.'/components/com_rentalotplus/helpers/odt_helper.php';
+		$items = LARP_odt::get_booking_items($booking_data, $booking_data->_language ?? $booking_data->language);
+		}
+	$row_regex = '#<tr\b[^>]*+>(?:[^<]++|<(?!/?tr\b))*+</tr\s*>#i';		// a table row without another table inside
+	$new_text = preg_replace_callback($row_regex, function($match) use ($items)
+		{
+		if (!preg_match('/%T_ITEM_(NAME|PRICE)%/', $match[0]))
+			return $match[0];
+		$rows = '';
+		foreach ($items as $item)
+			$rows .= strtr($match[0], array('%T_ITEM_NAME%' => LARP_Util::h($item['name']), '%T_ITEM_PRICE%' => LARP_Util::h($item['price'])));
+		return $rows;
+		}, $text);
+	return ($new_text === null) ? $text : $new_text;
 }
 
 //-------------------------------------------------------------------------------
