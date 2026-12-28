@@ -58,6 +58,7 @@ span.lad_info {display:inline-block;vertical-align:top;padding-top:3px;margin-le
 table.lad-report-table th, table.lad-report-table td {padding:6px!important}
 table.lad-report-table th.lad-num, table.lad-report-table td.lad-num {padding-right:12px!important}
 table.lad-report-table tbody td:nth-child(-n+2) {white-space:nowrap}
+select.lad-input-inline {appearance:auto}
 .lad-filterform select {width:auto;appearance:auto}
 .lad-filterform label {display:inline-block;vertical-align:middle;margin-bottom:0}
 .lad-filterform input[type=checkbox] {margin:0 5px;vertical-align:middle}

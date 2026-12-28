@@ -2,6 +2,10 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.32.1 – 28.12.2026
+
+- Bei den Auswahllisten auf der Seite **Dokumente** einer Buchung und bei den ODT-Vorlagen fehlte der Pfeil. Es war nicht zu erkennen, dass es mehrere Vorlagen gibt. Jetzt sehen sie aus wie die anderen Auswahllisten.
+
 ## 22.32 – 28.12.2026
 
 **Kurtaxe nach Saison und Objekt**
