@@ -4,12 +4,12 @@
     <name>Rentalot Plus (test channel)</name>
     <element>com_rentalotplus</element>
     <type>component</type>
-    <version>22.32</version>
-    <infourl title="Rentalot Plus v22.32">https://github.com/SvenPausH/Rentalotplus/releases/tag/v22.32</infourl>
+    <version>22.32.1</version>
+    <infourl title="Rentalot Plus v22.32.1">https://github.com/SvenPausH/Rentalotplus/releases/tag/v22.32.1</infourl>
     <downloads>
-      <downloadurl type="full" format="zip">https://github.com/SvenPausH/Rentalotplus/releases/download/v22.32/com_rentalotplus_22.32.zip</downloadurl>
+      <downloadurl type="full" format="zip">https://github.com/SvenPausH/Rentalotplus/releases/download/v22.32.1/com_rentalotplus_22.32.1.zip</downloadurl>
     </downloads>
-    <sha512>959e1443791584430ffe5576691fd974e4799a2a85e8fe31ce441a0921d432d3c065c87e32df17c0bbc130c85963f35462fe93ceea6ec3de630f0a70bec04da2</sha512>
+    <sha512>11bc049ecca62ae9bfd4f3b2a07c62afa2af141b157c22454d8315ca5a5ab99fdfa522806ceef63dc10f3c82aee6df95b20182e36a13df031d01be89a05c1c8c</sha512>
     <targetplatform name="joomla" version="(5|6)\..*"/>
   </update>
 </updates>
