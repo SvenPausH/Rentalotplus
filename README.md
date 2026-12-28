@@ -62,8 +62,8 @@ Rentalot Plus wurde ursprünglich von Chris (Les Arbres Design) entwickelt. Seit
 - Telefonnummern im internationalen Format, damit Anrufer erkannt werden
 
 **Berichte**
-- Buchungsübersicht als Kalender, Zahlungs-Fälligkeiten, Finanzbericht, Quellenbericht, Extras- und Finanzdiagramme
-- Reinigungsbericht mit Extras als Spalten, zum Weiterleiten an die Reinigung
+- Buchungsübersicht als Kalender, Zahlungs-Fälligkeiten, Finanzbericht (Kurtaxe getrennt ausgewiesen), Quellenbericht, Extras- und Finanzdiagramme, auch im Vergleich mehrerer Objekte
+- Reinigungsbericht mit Personenzahl und Extras als Spalten, zum Weiterleiten an die Reinigung
 - Aufrufstatistik je Objekt
 
 **Website**

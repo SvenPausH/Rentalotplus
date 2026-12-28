@@ -4,7 +4,7 @@
 
 ## Introduction
 
-Rentalot Plus is a Joomla component for renting out holiday homes, apartments and other rental units. It manages units, prices, enquiries and bookings, shows availability calendars and prices on the website, and synchronises occupancy with booking portals. This guide covers version 22.19 (December 2026) for Joomla 5 and 6.
+Rentalot Plus is a Joomla component for renting out holiday homes, apartments and other rental units. It manages units, prices, enquiries and bookings, shows availability calendars and prices on the website, and synchronises occupancy with booking portals. This guide covers version 22.32 (December 2026) for Joomla 5 and 6.
 
 The component is a fork of the original Rentalot Plus by Les Arbres Design and is developed on GitHub: [github.com/SvenPausH/Rentalotplus](https://github.com/SvenPausH/Rentalotplus). It is licensed under the GNU General Public License. This guide is an independently written new text; it replaces the earlier guide for version 21.06.
 

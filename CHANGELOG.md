@@ -2,64 +2,15 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
-## 22.32-beta9 – 27.12.2026 (Testversion)
+## 22.32 – 28.12.2026
 
-**Finanz-Balkendiagramm**
-- Bei mehreren Objekten zeigt das Diagramm je Jahr einen eigenen Balken für jedes Objekt, mit Legende. So lassen sich die Objekte und die Jahre vergleichen. Mit nur einem Objekt oder einem ausgewählten Objekt sieht es aus wie bisher.
-- Der Zeitraum muss nicht mehr mindestens 365 Tage umfassen. Auch ein einzelnes Jahr oder ein Teil davon ist möglich.
-- Eine Buchung zählt in dem Jahr, in dem sie anfängt. Ein Aufenthalt, der vor dem gewählten Zeitraum begonnen hat, erscheint nicht mehr als zusätzlicher Balken.
-
-**Diagramme**
-- Ein Apostroph im Namen eines Objekts oder Extras verhindert die Anzeige des Diagramms nicht mehr.
-
-**Zeitraum in den Berichten**
-- Bei den Berichten mit einer Mindestdauer zählt der letzte Tag jetzt mit. Bisher wurde zum Beispiel der 1. bis 30. November als 29 Tage abgelehnt.
-
-## 22.32-beta8 – 27.12.2026 (Testversion)
-
-**Zahlen in den Listen**
-- Beträge und Stückzahlen stehen im Backend jetzt rechtsbündig untereinander, auch die Spaltenköpfe: in der Buchungsliste, im Finanz- und Quellenbericht, bei den Zahlungs-Fälligkeiten und in den Listen für Preise, Extras, Gutscheine, Objekte und Währungen. In der Buchung gilt das auch für die Extras.
-- Im Quellenbericht stehen Anzahl und Summe je Quelle unter den Spalten für Nächte und Preis.
-
-## 22.32-beta7 – 27.12.2026 (Testversion)
-
-**Filter in den Berichten**
-- Die Auswahl „Buchungen und Anfragen“ (bisher „Alle“) enthielt auch stornierte Buchungen. Jetzt zeigt sie nur reservierte, gebuchte und abgeschlossene Buchungen und die Anfragen. Das betrifft das Extras-Balkendiagramm, den Quellenbericht, das Quellen-Tortendiagramm und die Buchungsübersicht.
-
-## 22.32-beta6 – 27.12.2026 (Testversion)
-
-**Kurtaxe in den Berichten**
-- Finanzbericht und Export haben eine eigene Spalte **Kurtaxe**. Sie zählt zum Gesamtbetrag, aber nicht zum Gewinn, weil sie an die Gemeinde abgeführt wird. Bisher fehlte die Kurtaxe aus der Buchung im Bericht ganz.
-- Neues Feld beim Extra: **Im Finanzbericht als Kurtaxe zählen**. Wer die Kurtaxe bisher über ein Extra abgerechnet hat, stellt es dort auf Ja. Dann stimmen auch die Berichte über frühere Buchungen.
-- Das Extras-Balkendiagramm zeigt bei der Auswertung nach Beträgen auch die Kurtaxe. Das Finanz-Balkendiagramm rechnet sie nicht mehr zum Umsatz.
-
-**Summen**
-- Die Summenzeile im Finanzbericht galt nur für die angezeigte Seite. Jetzt gilt sie für den ganzen gewählten Zeitraum.
-- In der Buchungsliste fehlte die Kurtaxe im Gesamtbetrag.
-
-## 22.32-beta5 – 27.12.2026 (Testversion)
-
-**Berichte**
-- Quellenbericht und Quellen-Tortendiagramm zeigten Beträge immer in englischer Schreibweise und einen Unterstrich im Währungszeichen als „_“. Jetzt gilt das eingestellte Währungsformat, und der Unterstrich wird zum Leerzeichen.
-- Im Finanzbericht und seinem Export standen Beträge ab 1.000 in englischer Schreibweise, kleinere im eingestellten Format. Jetzt haben alle dasselbe Format. Das gilt auch für die Zahlungs-Fälligkeiten.
-- Im Export des Zeitplan-Berichts fehlte der Buchungsstatus. Im Bericht fehlte die Markierung für An- und Abreise am selben Tag, wenn keine Buchung Extras hatte. Beides ist behoben.
-
-**Währungszeichen**
-- In der Buchung und bei den Extras: In den Spaltenköpfen für Preis und Summe steht das Währungszeichen ohne Unterstrich.
-- Bei der Währung steht jetzt am Feld **Symbol**, dass ein Unterstrich ein Leerzeichen ergibt.
-
-## 22.32-beta4 – 27.12.2026 (Testversion)
-
-**Reinigungsbericht**
-- Neue Spalte **Personen**: Erwachsene, Kinder und Babys aus der Buchung zusammengezählt. Ein eigenes Extra für die Personenzahl ist dafür nicht mehr nötig.
-
-## 22.32-beta3 – 27.12.2026 (Testversion)
-
-**Extras**
-- Neues Feld **Text zum Preis**, zum Beispiel „pro Hund“ oder „pro Garnitur“. Der Text steht statt des Preis-Typs hinter dem Preis und ist übersetzbar. Ohne Text bleibt die Anzeige wie bisher. Auf die Berechnung hat er keinen Einfluss.
-- Neuer Preis-Typ **einmalig**: Der Preis bleibt gleich, egal wie groß die Menge ist. Damit lässt sich zum Beispiel eine Zusatzreinigung mit Hund pauschal abrechnen und trotzdem die Zahl der Hunde angeben.
-
-## 22.32-beta2 – 27.12.2026 (Testversion)
+**Kurtaxe nach Saison und Objekt**
+- Neue Seite **Konfiguration → Kurtaxe-Regelungen**: beliebig viele Saisonzeiten mit Tag, Monat und optionalem Jahr, auch über den Jahreswechsel. Eine Zeile mit Jahr hat Vorrang. So lassen sich neue Sätze schon vorher eintragen.
+- Eigene Sätze für Erwachsene, Ermäßigte, Kinder und Babys, ein Betrag pro Buchung oder ein Prozentsatz vom Mietpreis.
+- Die Zählweise ist einstellbar: pro Nacht, pro Tag mit An- und Abreisetag, pro Tag ohne Anreisetag oder einmalig pro Aufenthalt. Dazu Höchstzahl der Tage und freie Personen.
+- Eine Regelung gilt für alle oder für bestimmte Objekte. Die für ein bestimmtes Objekt hat Vorrang.
+- Eingeschaltet wird das unter **Konfiguration → Steuer** mit der Berechnungsgrundlage „Nach Saison und Objekt“. Ohne diese Einstellung bleibt die Kurtaxe wie bisher. Vorhandene Buchungen ändern sich nicht.
+- Neues Feld „davon ermäßigt“ in der Buchung. Auf Wunsch erscheint es mit eigenem Hinweistext auch im Anfrageformular und in der Online-Buchung. Beim Umwandeln einer Anfrage wird es übernommen.
 
 **Mietvertrag und Buchungsbestätigung aus eigenen ODT-Vorlagen**
 - Neue Seite **Konfiguration → Dokumentvorlagen (ODT)**: Vorlagen aus LibreOffice Writer (ODT oder OTT) hochladen, mit eigenem Briefkopf, eigener Schrift und Unterschrift. Ein Muster lässt sich dort herunterladen.
@@ -69,23 +20,36 @@ Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem G
 - Der Dateiname ist je Vorlage einstellbar, mit Text und Variablen.
 - Die Schaltfläche **Dokumente** gibt es in der Buchung jetzt auch ohne Dokumentenordner.
 
-**Variablen**
-- Neu: `%T_GUESTS%` („4 Personen und 2 Hunde“), `%T_NIGHT_PRICE%` (Preis pro Nacht) und `%T_INITIAL%` („S.“). Welche Extras bei den Gästen mitzählen, steht im neuen Feld **Bei den Gästen mitzählen** beim Extra.
-- Datumsvariablen können ein eigenes Format haben, zum Beispiel `%T_START_DATE:d.m.Y%`. Das gilt auch in E-Mails.
+**Extras**
+- Neues Feld **Text zum Preis**, zum Beispiel „pro Hund“ oder „pro Garnitur“. Der Text steht statt des Preis-Typs hinter dem Preis und ist übersetzbar. Ohne Text bleibt die Anzeige wie bisher. Auf die Berechnung hat er keinen Einfluss.
+- Neuer Preis-Typ **einmalig**: Der Preis bleibt gleich, egal wie groß die Menge ist. Damit lässt sich zum Beispiel eine Zusatzreinigung mit Hund pauschal abrechnen und trotzdem die Zahl der Hunde angeben.
+- Neues Feld **Bei den Gästen mitzählen**, zum Beispiel „Hund|Hunde“, für die Variable `%T_GUESTS%`.
+- Neues Feld **Im Finanzbericht als Kurtaxe zählen**. Wer die Kurtaxe bisher über ein Extra abgerechnet hat, stellt es dort auf Ja. Dann stimmen auch die Berichte über frühere Buchungen.
+
+**Variablen für E-Mails und Vorlagen**
+- Neu: `%T_GUESTS%` („4 Personen und 2 Hunde“), `%T_NIGHT_PRICE%` (Preis pro Nacht), `%T_INITIAL%` („S.“) und `%T_NUM_REDUCED%` (Zahl der Ermäßigten).
+- Datumsvariablen können ein eigenes Format haben, zum Beispiel `%T_START_DATE:d.m.Y%`.
 - Text in `{ … }` blieb bei einem Betrag von 0 stehen, wenn das Währungszeichen mit einem Unterstrich für das Leerzeichen eingetragen ist („_€“). Das ist behoben.
 
-## 22.32-beta1 – 26.12.2026 (Testversion)
+**Finanzbericht und Finanz-Balkendiagramm**
+- Der Finanzbericht und sein Export haben eine eigene Spalte **Kurtaxe**. Sie zählt zum Gesamtbetrag, aber nicht zum Gewinn, weil sie an die Gemeinde abgeführt wird. Bisher fehlte die Kurtaxe aus der Buchung im Bericht ganz.
+- Die Summenzeile galt nur für die angezeigte Seite. Jetzt gilt sie für den ganzen gewählten Zeitraum.
+- Das Balkendiagramm zeigt bei mehreren Objekten je Jahr einen eigenen Balken für jedes Objekt, mit Legende. So lassen sich die Objekte und die Jahre vergleichen.
+- Der Zeitraum muss für das Balkendiagramm nicht mehr mindestens 365 Tage umfassen. Eine Buchung zählt dort in dem Jahr, in dem sie anfängt.
 
-**Kurtaxe nach Saison und Objekt**
-- Neue Seite **Konfiguration → Kurtaxe-Regelungen**: beliebig viele Saisonzeiten mit Tag, Monat und optionalem Jahr, auch über den Jahreswechsel. Eine Zeile mit Jahr hat Vorrang. So lassen sich neue Sätze schon vorher eintragen.
-- Eigene Sätze für Erwachsene, Ermäßigte, Kinder und Babys, ein Betrag pro Buchung oder ein Prozentsatz vom Mietpreis.
-- Die Zählweise ist einstellbar: pro Nacht, pro Tag mit An- und Abreisetag, pro Tag ohne Anreisetag oder einmalig pro Aufenthalt. Dazu Höchstzahl der Tage und freie Personen.
-- Eine Regelung gilt für alle oder für bestimmte Objekte. Die für ein bestimmtes Objekt hat Vorrang.
-- Eingeschaltet wird das unter **Konfiguration → Steuer** mit der Berechnungsgrundlage „Nach Saison und Objekt“. Ohne diese Einstellung bleibt die Kurtaxe wie bisher. Vorhandene Buchungen ändern sich nicht.
+**Weitere Berichte**
+- Reinigungsbericht: neue Spalte **Personen**, in der Erwachsene, Kinder und Babys aus der Buchung zusammengezählt sind. Ein eigenes Extra für die Personenzahl ist dafür nicht mehr nötig.
+- Extras-Balkendiagramm: Bei der Auswertung nach Beträgen erscheint auch die Kurtaxe.
+- Die Auswahl „Buchungen und Anfragen“ (bisher „Alle“) enthielt auch stornierte Buchungen. Jetzt zeigt sie nur reservierte, gebuchte und abgeschlossene Buchungen und die Anfragen. Das betrifft das Extras-Balkendiagramm, den Quellenbericht, das Quellen-Tortendiagramm und die Buchungsübersicht.
+- Zeitplan-Bericht: Im Export fehlte der Buchungsstatus. Im Bericht fehlte die Markierung für An- und Abreise am selben Tag, wenn keine Buchung Extras hatte. Beides ist behoben.
+- Bei den Berichten mit einer Mindestdauer zählt der letzte Tag jetzt mit. Bisher wurde zum Beispiel der 1. bis 30. November als 29 Tage abgelehnt.
+- Ein Apostroph im Namen eines Objekts oder Extras verhindert die Anzeige der Diagramme nicht mehr.
 
-**Ermäßigte**
-- Neues Feld „davon ermäßigt“ in der Buchung. Auf Wunsch erscheint es mit eigenem Hinweistext auch im Anfrageformular und in der Online-Buchung. Beim Umwandeln einer Anfrage wird es übernommen.
-- Neue Variable `%T_NUM_REDUCED%` für E-Mails und Vorlagen.
+**Beträge und Zahlen im Backend**
+- Beträge und Stückzahlen stehen in den Listen und Berichten rechtsbündig untereinander, auch die Spaltenköpfe.
+- Alle Berichte verwenden das eingestellte Währungsformat. Bisher standen Beträge teilweise in englischer Schreibweise, und ein Unterstrich im Währungszeichen erschien als „_“.
+- Bei der Währung steht jetzt am Feld **Symbol**, dass ein Unterstrich ein Leerzeichen ergibt.
+- In der Buchungsliste fehlte die Kurtaxe im Gesamtbetrag.
 
 ## 22.31 – 26.12.2026
 
