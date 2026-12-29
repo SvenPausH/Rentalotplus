@@ -407,6 +407,10 @@ On a multilingual website, every template has subject and text in each language;
 
 ### Placeholders
 
+**Overview with real values:** Rentalot Plus comes with the user email **Variable overview**. Select it in a booking under **Email** and it shows each variable with an explanation and its result for this booking. It is for reference only, not for sending to guests. If you delete it, an update does not create it again. If you change it, it stays as it is.
+
+With an exclamation mark, a variable is not replaced: `%!T_NAME%` shows the text `%T_NAME%`.
+
 When editing a template with variables, Rentalot Plus shows the list of all placeholders. The most important:
 
 | Group | Placeholders |

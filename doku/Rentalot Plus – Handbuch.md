@@ -407,6 +407,10 @@ Ist die Website mehrsprachig, hat jede Vorlage Betreff und Text in allen Sprache
 
 ### Platzhalter
 
+**Übersicht mit echten Werten:** Rentalot Plus bringt die Benutzer-E-Mail **Variablen-Übersicht** mit. In einer Buchung unter **E-Mail** ausgewählt, zeigt sie jede Variable mit Erklärung und dem Ergebnis für diese Buchung. Sie ist nur zum Nachschlagen gedacht, nicht zum Versenden an Gäste. Wird sie gelöscht, legt ein Update sie nicht wieder an. Wurde sie geändert, bleibt sie, wie sie ist.
+
+Mit einem Ausrufezeichen wird eine Variable nicht ersetzt: `%!T_NAME%` zeigt den Text `%T_NAME%`.
+
 Beim Bearbeiten einer Vorlage mit Variablen zeigt Rentalot Plus die Liste aller Platzhalter. Die wichtigsten:
 
 | Gruppe | Platzhalter |

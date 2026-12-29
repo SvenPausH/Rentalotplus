@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem Git-Tag (Version 22.10 = Tag `v22.10`).
 
+## 22.33 – 29.12.2026
+
+- Neue Benutzer-E-Mail **Variablen-Übersicht** (Deutsch und Englisch). In einer Buchung unter **E-Mail** ausgewählt, zeigt sie alle Variablen nach Themen geordnet, mit Erklärung und dem Ergebnis für diese Buchung. Die Installation legt sie einmal an. Gelöschte oder geänderte Übersichten fasst ein Update nicht an.
+- Mit einem Ausrufezeichen wird eine Variable nicht ersetzt, sondern ihr Name angezeigt: `%!T_NAME%` ergibt `%T_NAME%`.
+- `%T_ANREDE%` fehlte in der Variablenliste der Text-Vorlagen.
+
 ## 22.32.2 – 28.12.2026
 
 - Eine Kostenaufstellung wie im Mietvertrag ist jetzt auch in E-Mails möglich: In Text-Vorlagen wiederholt sich eine Tabellenzeile mit `%T_ITEM_NAME%` und `%T_ITEM_PRICE%` für jedes Extra und für die Kurtaxe. Vorhandene Vorlagen mit `%T_EXTRAS%` funktionieren weiter.

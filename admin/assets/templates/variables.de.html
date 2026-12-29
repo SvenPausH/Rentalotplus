@@ -1,0 +1,162 @@
+<p><strong>Nur zum Nachschlagen, bitte nicht an Gäste senden.</strong> Diese Vorlage zeigt alle Variablen mit den Daten der geöffneten Buchung. Wähle dazu in einer Buchung unter E-Mail diese Vorlage aus. Zum Verwenden kopierst du eine Variable aus der linken Spalte in deine eigene Vorlage.</p>
+<p>Mit * gekennzeichnete Variablen gibt es auch in den E-Mails zu einer Anfrage. „(leer)“ heißt: In dieser Buchung ist nichts eingetragen.</p>
+<h3>Kostenaufstellung als Tabelle</h3>
+<p>%!T_ITEM_NAME% und %!T_ITEM_PRICE% stehen zusammen in einer Tabellenzeile. Diese eine Zeile wiederholt sich von selbst für jedes Extra und für die Kurtaxe. Außerhalb einer Tabelle bleiben beide leer. Die anderen Zeilen bleiben einfache Zeilen.</p>
+<p><strong>So steht es in der Vorlage:</strong></p>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:65%;"><strong>Text</strong></td><td style="width:35%;"><strong>Betrag</strong></td></tr>
+<tr><td>Mietpreis (%!T_NIGHTS% Nächte)</td><td>%!T_BASE_PRICE%</td></tr>
+<tr><td>%!T_ITEM_NAME%</td><td>%!T_ITEM_PRICE%</td></tr>
+<tr><td>Kaution</td><td>%!T_DEPOSIT%</td></tr>
+<tr><td><strong>Gesamtbetrag</strong></td><td><strong>%!T_TOTAL_COST%</strong></td></tr>
+</tbody>
+</table>
+<p><strong>So sieht es in dieser Buchung aus:</strong></p>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:65%;"><strong>Text</strong></td><td style="width:35%;"><strong>Betrag</strong></td></tr>
+<tr><td>Mietpreis (%T_NIGHTS% Nächte)</td><td>%T_BASE_PRICE%</td></tr>
+<tr><td>%T_ITEM_NAME%</td><td>%T_ITEM_PRICE%</td></tr>
+<tr><td>Kaution</td><td>%T_DEPOSIT%</td></tr>
+<tr><td><strong>Gesamtbetrag</strong></td><td><strong>%T_TOTAL_COST%</strong></td></tr>
+</tbody>
+</table>
+<p>Die ältere Variable %!T_EXTRAS% fügt alle Extras als fertige eigene Tabelle ein, ohne die Kurtaxe:</p>
+<div>%T_EXTRAS%</div>
+<h3>Gast</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:32%;"><strong>Variable</strong></td><td style="width:40%;"><strong>Bedeutung</strong></td><td style="width:28%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>%!T_ANREDE% *</td><td>Briefanrede: „Sehr geehrter“ bei Herr, sonst „Sehr geehrte“. Für einen Brief: %!T_ANREDE% %!T_SALUTATION%</td><td>%T_ANREDE;(leer)%</td></tr>
+<tr><td>%!T_SALUTATION% *</td><td>Anrede und Nachname. Ohne Anrede der erste Vorname</td><td>%T_SALUTATION;(leer)%</td></tr>
+<tr><td>%!T_TITLE% *</td><td>Nur die Anrede, zum Beispiel Frau</td><td>%T_TITLE;(leer)%</td></tr>
+<tr><td>%!T_NAME% *</td><td>Vollständiger Name mit Anrede</td><td>%T_NAME;(leer)%</td></tr>
+<tr><td>%!T_FORENAME% *</td><td>Erster Vorname</td><td>%T_FORENAME;(leer)%</td></tr>
+<tr><td>%!T_FORENAMES% *</td><td>Alle Vornamen</td><td>%T_FORENAMES;(leer)%</td></tr>
+<tr><td>%!T_INITIAL% *</td><td>Anfangsbuchstabe des Vornamens mit Punkt</td><td>%T_INITIAL;(leer)%</td></tr>
+<tr><td>%!T_SURNAME% *</td><td>Nachname</td><td>%T_SURNAME;(leer)%</td></tr>
+<tr><td>%!T_EMAIL% *</td><td>E-Mail-Adresse</td><td>%T_EMAIL;(leer)%</td></tr>
+<tr><td>%!T_HOME_PHONE%</td><td>Telefon</td><td>%T_HOME_PHONE;(leer)%</td></tr>
+<tr><td>%!T_MOBILE_PHONE%</td><td>Mobiltelefon</td><td>%T_MOBILE_PHONE;(leer)%</td></tr>
+<tr><td>%!T_ADDRESS%</td><td>Vollständige Anschrift</td><td>%T_ADDRESS;(leer)%</td></tr>
+<tr><td>%!T_ADDRESS1%</td><td>Adresszeile 1</td><td>%T_ADDRESS1;(leer)%</td></tr>
+<tr><td>%!T_ADDRESS2%</td><td>Adresszeile 2</td><td>%T_ADDRESS2;(leer)%</td></tr>
+<tr><td>%!T_POSTCODE%</td><td>Postleitzahl</td><td>%T_POSTCODE;(leer)%</td></tr>
+<tr><td>%!T_CITY%</td><td>Ort</td><td>%T_CITY;(leer)%</td></tr>
+<tr><td>%!T_COUNTY%</td><td>Bundesland oder Region</td><td>%T_COUNTY;(leer)%</td></tr>
+<tr><td>%!T_COUNTRY%</td><td>Land</td><td>%T_COUNTRY;(leer)%</td></tr>
+</tbody>
+</table>
+<h3>Aufenthalt</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:32%;"><strong>Variable</strong></td><td style="width:40%;"><strong>Bedeutung</strong></td><td style="width:28%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>%!T_UNIT_NAME% *</td><td>Name des Objekts</td><td>%T_UNIT_NAME;(leer)%</td></tr>
+<tr><td>%!T_START_DATE% *</td><td>Anreisedatum</td><td>%T_START_DATE;(leer)%</td></tr>
+<tr><td>%!T_START_DAY% *</td><td>Wochentag der Anreise</td><td>%T_START_DAY;(leer)%</td></tr>
+<tr><td>%!T_END_DATE% *</td><td>Abreisedatum</td><td>%T_END_DATE;(leer)%</td></tr>
+<tr><td>%!T_END_DAY% *</td><td>Wochentag der Abreise</td><td>%T_END_DAY;(leer)%</td></tr>
+<tr><td>%!T_NIGHTS% *</td><td>Anzahl der Nächte</td><td>%T_NIGHTS%</td></tr>
+<tr><td>%!T_DAYS% *</td><td>Anzahl der Tage, An- und Abreisetag mitgezählt</td><td>%T_DAYS%</td></tr>
+<tr><td>%!T_GUESTS%</td><td>Gäste als Text. Extras mit „Bei den Gästen mitzählen“ kommen dazu, zum Beispiel „4 Personen und 2 Hunde“</td><td>%T_GUESTS%</td></tr>
+<tr><td>%!T_NUM_PEOPLE%</td><td>Personen insgesamt: Erwachsene, Kinder und Babys</td><td>%T_NUM_PEOPLE%</td></tr>
+<tr><td>%!T_NUM_ADULTS%</td><td>Anzahl Erwachsene</td><td>%T_NUM_ADULTS%</td></tr>
+<tr><td>%!T_NUM_REDUCED%</td><td>Davon ermäßigt (Kurtaxe)</td><td>%T_NUM_REDUCED%</td></tr>
+<tr><td>%!T_NUM_CHILDREN%</td><td>Anzahl Kinder</td><td>%T_NUM_CHILDREN%</td></tr>
+<tr><td>%!T_NUM_BABIES%</td><td>Anzahl Babys</td><td>%T_NUM_BABIES%</td></tr>
+</tbody>
+</table>
+<h3>Buchung</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:32%;"><strong>Variable</strong></td><td style="width:40%;"><strong>Bedeutung</strong></td><td style="width:28%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>%!T_B_REF%</td><td>Buchungsreferenz</td><td>%T_B_REF;(leer)%</td></tr>
+<tr><td>%!T_BOOKING_DATE%</td><td>Datum der Buchung</td><td>%T_BOOKING_DATE;(leer)%</td></tr>
+<tr><td>%!T_B_NOTES% *</td><td>Notizen zur Buchung, so wie sie dort stehen</td><td>%T_B_NOTES;(leer)%</td></tr>
+<tr><td>%!T_B_DETAILS%</td><td>Bei einer Buchung dasselbe wie die Notizen. In den E-Mails zu einer Anfrage alle Angaben aus dem Formular</td><td>%T_B_DETAILS;(leer)%</td></tr>
+<tr><td>%!T_LEAD_SOURCE% *</td><td>Quelle, also wie der Gast auf dich gekommen ist</td><td>%T_LEAD_SOURCE;(leer)%</td></tr>
+<tr><td>%!T_VOUCHER_CODE%</td><td>Gutscheincode</td><td>%T_VOUCHER_CODE;(leer)%</td></tr>
+<tr><td>%!T_UDF1% *</td><td>Benutzerdefiniertes Feld 1</td><td>%T_UDF1;(leer)%</td></tr>
+<tr><td>%!T_UDF2%</td><td>Benutzerdefiniertes Feld 2</td><td>%T_UDF2;(leer)%</td></tr>
+<tr><td>%!T_UDF3%</td><td>Benutzerdefiniertes Feld 3</td><td>%T_UDF3;(leer)%</td></tr>
+<tr><td>%!T_UDF4%</td><td>Benutzerdefiniertes Feld 4</td><td>%T_UDF4;(leer)%</td></tr>
+<tr><td>%!T_UDF5%</td><td>Benutzerdefiniertes Feld 5</td><td>%T_UDF5;(leer)%</td></tr>
+<tr><td>%!T_UDL1% *</td><td>Auswahl im benutzerdefinierten Listenfeld</td><td>%T_UDL1;(leer)%</td></tr>
+</tbody>
+</table>
+<h3>Unterkunftspreis</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:32%;"><strong>Variable</strong></td><td style="width:40%;"><strong>Bedeutung</strong></td><td style="width:28%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>%!T_BASE_PRICE%</td><td>Mietpreis nach Abzug des Rabatts, ohne Extras und Kurtaxe</td><td>%T_BASE_PRICE;(leer)%</td></tr>
+<tr><td>%!T_NIGHT_PRICE%</td><td>Mietpreis geteilt durch die Zahl der Nächte</td><td>%T_NIGHT_PRICE;(leer)%</td></tr>
+<tr><td>%!T_BASE_NET%</td><td>Mietpreis netto</td><td>%T_BASE_NET;(leer)%</td></tr>
+<tr><td>%!T_BASE_TAX%</td><td>Steuer im Mietpreis</td><td>%T_BASE_TAX;(leer)%</td></tr>
+<tr><td>%!T_DISCOUNT%</td><td>Rabatt</td><td>%T_DISCOUNT;(leer)%</td></tr>
+<tr><td>%!T_FULL_PRICE%</td><td>Mietpreis vor Abzug des Rabatts</td><td>%T_FULL_PRICE;(leer)%</td></tr>
+<tr><td>%!T_FULL_NET%</td><td>Mietpreis vor Rabatt, netto</td><td>%T_FULL_NET;(leer)%</td></tr>
+<tr><td>%!T_FULL_TAX%</td><td>Steuer im Mietpreis vor Rabatt</td><td>%T_FULL_TAX;(leer)%</td></tr>
+<tr><td>%!T_UOPA_AMOUNT%</td><td>Belegungszuschlag, im Mietpreis schon enthalten</td><td>%T_UOPA_AMOUNT;(leer)%</td></tr>
+<tr><td>%!T_UOPA_PEOPLE%</td><td>Zahl der Personen, für die der Belegungszuschlag gilt</td><td>%T_UOPA_PEOPLE%</td></tr>
+</tbody>
+</table>
+<h3>Extras, Kurtaxe und Summen</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:32%;"><strong>Variable</strong></td><td style="width:40%;"><strong>Bedeutung</strong></td><td style="width:28%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>%!T_EXTRAS_PRICE%</td><td>Summe aller Extras</td><td>%T_EXTRAS_PRICE;(leer)%</td></tr>
+<tr><td>%!T_EXTRAS_NET%</td><td>Summe der Extras netto</td><td>%T_EXTRAS_NET;(leer)%</td></tr>
+<tr><td>%!T_EXTRAS_TAX%</td><td>Steuer in den Extras</td><td>%T_EXTRAS_TAX;(leer)%</td></tr>
+<tr><td>%!T_TOURIST_TAX%</td><td>Kurtaxe</td><td>%T_TOURIST_TAX;(leer)%</td></tr>
+<tr><td>%!T_TOURIST_TAX_DETAIL%</td><td>Berechnung der Kurtaxe als Text</td><td>%T_TOURIST_TAX_DETAIL;(leer)%</td></tr>
+<tr><td>%!T_TOTAL_PRICE%</td><td>Gesamtpreis ohne Kaution: Mietpreis + Extras + Kurtaxe</td><td>%T_TOTAL_PRICE;(leer)%</td></tr>
+<tr><td>%!T_DEPOSIT%</td><td>Kaution</td><td>%T_DEPOSIT;(leer)%</td></tr>
+<tr><td>%!T_TOTAL_COST%</td><td>Gesamtbetrag mit Kaution</td><td>%T_TOTAL_COST;(leer)%</td></tr>
+<tr><td>%!T_TOTAL_NET%</td><td>Mietpreis und Extras netto</td><td>%T_TOTAL_NET;(leer)%</td></tr>
+<tr><td>%!T_TOTAL_TAX%</td><td>Steuer in Mietpreis und Extras, dazu die Kurtaxe</td><td>%T_TOTAL_TAX;(leer)%</td></tr>
+</tbody>
+</table>
+<h3>Zahlungen</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:32%;"><strong>Variable</strong></td><td style="width:40%;"><strong>Bedeutung</strong></td><td style="width:28%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>%!T_PAYMENT_AMOUNT_1%</td><td>Zahlung 1: Betrag</td><td>%T_PAYMENT_AMOUNT_1;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_DATE_1%</td><td>Zahlung 1: fällig am</td><td>%T_PAYMENT_DATE_1;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_AMOUNT_2%</td><td>Zahlung 2: Betrag</td><td>%T_PAYMENT_AMOUNT_2;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_DATE_2%</td><td>Zahlung 2: fällig am</td><td>%T_PAYMENT_DATE_2;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_AMOUNT_3%</td><td>Zahlung 3: Betrag</td><td>%T_PAYMENT_AMOUNT_3;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_DATE_3%</td><td>Zahlung 3: fällig am</td><td>%T_PAYMENT_DATE_3;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_AMOUNT_4%</td><td>Zahlung 4: Betrag</td><td>%T_PAYMENT_AMOUNT_4;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_DATE_4%</td><td>Zahlung 4: fällig am</td><td>%T_PAYMENT_DATE_4;(leer)%</td></tr>
+<tr><td>%!T_AMOUNT_DUE%</td><td>Betrag der nächsten offenen Zahlung, 0 wenn nichts offen ist</td><td>%T_AMOUNT_DUE%</td></tr>
+<tr><td>%!T_DATE_DUE%</td><td>Fälligkeit der nächsten offenen Zahlung, 0 wenn nichts offen ist</td><td>%T_DATE_DUE%</td></tr>
+<tr><td>%!T_AMOUNT_PAID%</td><td>Bisher bezahlt</td><td>%T_AMOUNT_PAID;(leer)%</td></tr>
+<tr><td>%!T_TOTAL_DUE%</td><td>Alle noch offenen Zahlungen zusammen</td><td>%T_TOTAL_DUE;(leer)%</td></tr>
+<tr><td>%!T_TOTAL_DUE_NOW%</td><td>Alle offenen Zahlungen, die heute schon fällig sind</td><td>%T_TOTAL_DUE_NOW;(leer)%</td></tr>
+</tbody>
+</table>
+<h3>Links, Website und Datum</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:32%;"><strong>Variable</strong></td><td style="width:40%;"><strong>Bedeutung</strong></td><td style="width:28%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>%!T_MYBOOKING_LINK%</td><td>Link zur Seite „Meine Buchung“ des Gastes</td><td>%T_MYBOOKING_LINK;(leer)%</td></tr>
+<tr><td>%!T_PAYMENT_LINK%</td><td>Derselbe Link, öffnet ein neues Fenster</td><td>%T_PAYMENT_LINK;(leer)%</td></tr>
+<tr><td>%!T_PG_INVOICE_LINK% *</td><td>Link zur Rechnung, nur mit der Komponente Payage</td><td>%T_PG_INVOICE_LINK;(leer)%</td></tr>
+<tr><td>%!T_SITE_NAME% *</td><td>Name der Website</td><td>%T_SITE_NAME;(leer)%</td></tr>
+<tr><td>%!T_SITE_URL% *</td><td>Adresse der Website, zum Beispiel für Bilder</td><td>%T_SITE_URL;(leer)%</td></tr>
+<tr><td>%!T_DATE_TODAY% *</td><td>Heutiges Datum</td><td>%T_DATE_TODAY;(leer)%</td></tr>
+<tr><td>%!T_DATE_TIME% *</td><td>Heutiges Datum mit Uhrzeit</td><td>%T_DATE_TIME;(leer)%</td></tr>
+</tbody>
+</table>
+<h3>Besondere Möglichkeiten</h3>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;max-width:900px;">
+<tbody>
+<tr style="background-color:#eeeeee;"><td style="width:38%;"><strong>Schreibweise</strong></td><td style="width:36%;"><strong>Bedeutung</strong></td><td style="width:26%;"><strong>Ergebnis in dieser Buchung</strong></td></tr>
+<tr><td>{Zweite Zahlung: %!T_PAYMENT_AMOUNT_2%}</td><td>Text in geschweiften Klammern entfällt ganz, wenn eine Variable darin leer oder 0 ist.</td><td>{Zweite Zahlung: %T_PAYMENT_AMOUNT_2%}</td></tr>
+<tr><td>%!T_MOBILE_PHONE;keine Angabe%</td><td>Ersatztext nach einem Semikolon, falls die Variable leer ist.</td><td>%T_MOBILE_PHONE;keine Angabe%</td></tr>
+<tr><td>%!T_START_DATE:Y-m-d%</td><td>Eigenes Format für eine Datumsvariable: d = Tag, m = Monat, Y = Jahr.</td><td>%T_START_DATE:Y-m-d%</td></tr>
+<tr><td>%!IF("%!T_NUM_ADULTS%", "=", "1", "Erwachsener", "Erwachsene")%</td><td>Wenn-dann: erster Wert, Vergleich, zweiter Wert, Text wenn es zutrifft, Text wenn nicht. Vergleiche: = und != (ungleich), IN und !IN (der erste Text kommt im zweiten vor oder nicht). Alle fünf Teile stehen in geraden Anführungszeichen.</td><td>%IF("%T_NUM_ADULTS%", "=", "1", "Erwachsener", "Erwachsene")%</td></tr>
+<tr><td>%<span style="color:#000000;">!</span>T_NAME%</td><td>Mit Ausrufezeichen wird die Variable nicht ersetzt, sondern ihr Name angezeigt. So ist diese Übersicht gemacht.</td><td>%!T_NAME%</td></tr>
+</tbody>
+</table>

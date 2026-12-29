@@ -445,6 +445,8 @@ $this->add_column('#__rentalot_plus_leadsources', 'price_list', "tinyint(1) NOT 
 		return false;
 		}
 
+	$this->install_variable_overview();
+
 // create the document directory if it doesn't exist
 
 	$sb_document_dir = $this->getConfig('sb_document_dir');
@@ -1807,6 +1809,58 @@ function verifyMinimumData()
 		}
 
 	return true;
+}
+
+//-------------------------------------------------------------------------------
+// Add the user email template that explains all the variables, in German or English
+// - the config item 'variable_overview' remembers the ID of the template and the checksum of its text
+// - if the user deleted the template, it does not come back
+// - if the user changed the template, we leave it alone, otherwise a new version of Rentalot Plus updates it
+//
+function install_variable_overview()
+{
+	$directory = JPATH_ADMINISTRATOR.'/components/com_rentalotplus/assets/templates/';
+	$german  = array('name' => 'Variablen-Übersicht', 'subject' => 'Variablen-Übersicht (nur intern)', 'value' => (string) @file_get_contents($directory.'variables.de.html'));
+	$english = array('name' => 'Variable overview',   'subject' => 'Variable overview (internal)',     'value' => (string) @file_get_contents($directory.'variables.en.html'));
+	if (($german['value'] === '') || ($english['value'] === ''))
+		return;
+	$site_language = ComponentHelper::getParams('com_languages')->get('site', 'en-GB');
+	if (substr($site_language, 0, 2) == 'de')
+		{
+		$template = $german;
+		$translations = array('en-GB' => $english);
+		}
+	else
+		{
+		$template = $english;
+		$translations = array('de-DE' => $german);
+		}
+	$checksum = md5($template['value']);
+	$description = ($template === $german) ? 'Zeigt in einer Buchung alle Variablen mit Erklärung und Ergebnis' : 'Shows all variables of a booking with explanation and result';
+
+	$marker = $this->getConfig('variable_overview');
+	if ($marker)
+		{
+		list($id, $old_checksum) = array_pad(explode(':', $marker), 2, '');
+		$id = (int) $id;
+		if ($old_checksum === $checksum)
+			return;
+		$old_value = $this->ladb_loadResult("SELECT `value` FROM `#__rentalot_plus_config` WHERE `id` = $id AND `category` = ".CONFIG_CATEGORY_TEMPLATE_USER);
+		if (!$old_value || (md5($old_value) !== $old_checksum))
+			return;
+		if ($this->ladb_execute("UPDATE `#__rentalot_plus_config` SET `value` = ".$this->_db->Quote($template['value']).",
+			`translations` = ".$this->_db->Quote(serialize($translations))." WHERE `id` = $id") === false)
+			return;
+		}
+	else
+		{
+		if ($this->ladb_execute("INSERT INTO `#__rentalot_plus_config` (`category`, `name`, `description`, `subject`, `value`, `translations`) VALUES (".
+			CONFIG_CATEGORY_TEMPLATE_USER.', '.$this->_db->Quote($template['name']).', '.$this->_db->Quote($description).', '.
+			$this->_db->Quote($template['subject']).', '.$this->_db->Quote($template['value']).', '.$this->_db->Quote(serialize($translations)).')') === false)
+			return;
+		$id = (int) $this->_db->insertid();
+		}
+	$this->setConfig('variable_overview', $id.':'.$checksum, CONFIG_CATEGORY_SYNC);
 }
 
 //-------------------------------------------------------------------------------

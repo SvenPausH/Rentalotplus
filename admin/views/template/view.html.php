@@ -393,6 +393,7 @@ function variable_key($more_keys = array())
     
 // this group is the variables for enquiries    
     $keys_1 = array(
+        T_ANREDE      => Text::_('COM_RENTALOTPLUS_SALUTATION_FEMALE').' / '.Text::_('COM_RENTALOTPLUS_SALUTATION_MALE'),
         T_NAME        => Text::_('COM_RENTALOTPLUS_NAME_FULL'),
         T_SALUTATION  => Text::_('COM_RENTALOTPLUS_SALUTATION'),
         T_TITLE       => Text::_('COM_RENTALOTPLUS_TITLE'),

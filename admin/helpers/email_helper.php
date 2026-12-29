@@ -731,6 +731,10 @@ static function email_merge(&$booking_data, $template_text, $date_format)
             $text = substr_replace($text, $resolved_text, $pos, strlen($match[0]));
         }
 
+// %!T_NAME% is not a variable, it shows the name of the variable: %T_NAME%
+
+	$text = preg_replace('/%!(?=T_|IF\()/', '%', $text);
+
     LARP_trace::trace("Merged text:\n".$text);
 	return $text;
 }
