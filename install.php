@@ -1453,6 +1453,7 @@ function initConfigArray()
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'date_format_input',  'value' => '10'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'date_format_email',  'value' => '1'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'email_cc', 'value' => ''),
+		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'email_copy_admin', 'value' => '0'),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'email_to',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'time_zone',  'value' => ''),
 		array('category' => CONFIG_CATEGORY_GENERAL, 'name' => 'phone_country_code',  'value' => '49'),

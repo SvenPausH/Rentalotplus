@@ -7,6 +7,8 @@ Alle wichtigen Änderungen an Rentalot Plus. Die Versionsnummer entspricht dem G
 - Neue Benutzer-E-Mail **Variablen-Übersicht** (Deutsch und Englisch). In einer Buchung unter **E-Mail** ausgewählt, zeigt sie alle Variablen nach Themen geordnet, mit Erklärung und dem Ergebnis für diese Buchung. Die Installation legt sie einmal an. Gelöschte oder geänderte Übersichten fasst ein Update nicht an.
 - Mit einem Ausrufezeichen wird eine Variable nicht ersetzt, sondern ihr Name angezeigt: `%!T_NAME%` ergibt `%T_NAME%`.
 - `%T_ANREDE%` fehlte in der Variablenliste der Text-Vorlagen.
+- Neue Einstellung **Konfiguration → Allgemein → Kopie an Admin vorausgewählt**: Beim Senden einer E-Mail aus einer Buchung steht „Kopie an Admin“ dann gleich auf Ja.
+- `%T_EXTRAS%`: Die Spalte für den Betrag ist breiter, die für die Anzahl schmaler. Der Betrag wird nicht mehr umbrochen.
 
 ## 22.32.2 – 28.12.2026
 

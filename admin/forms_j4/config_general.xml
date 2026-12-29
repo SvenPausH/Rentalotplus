@@ -8,6 +8,10 @@
    	<fieldset name="email" label="JGLOBAL_EMAIL" class="lad-fieldset lad-border lad-half">
 		<field name="email_to" type="text" label="COM_RENTALOTPLUS_CONFIG_EMAIL_TO" default="" />
 		<field name="email_cc" type="text" label="COM_RENTALOTPLUS_CONFIG_EMAIL_CC" default="" />
+        <field name="email_copy_admin" type="list" default="0" label="COM_RENTALOTPLUS_CONFIG_COPY_ADMIN" description="COM_RENTALOTPLUS_CONFIG_COPY_ADMIN_DESC" >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
         <field name="date_format_email" type="laddateformat" default="1" label="COM_RENTALOTPLUS_CONFIG_DATE_FORMAT_EMAIL" >
             <option value="1"></option>
             <option value="2"></option>

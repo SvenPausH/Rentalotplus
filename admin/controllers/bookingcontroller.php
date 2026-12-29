@@ -570,7 +570,7 @@ function email()
 		$this->setRedirect(LARP_COMPONENT_LINK.'&controller=booking');
 		return;
 		}
-	$email_data = $this->booking_model->getEmailPostData($booking_data->language, $booking_data->email);
+	$email_data = $this->booking_model->getEmailPostData($booking_data->language, $booking_data->email, (int) $this->config_model->getData('email_copy_admin'));
 	$booking_data = $this->booking_model->getOneEmail($id, $email_data->language_tag);	// get the full booking data for email merging
 	if ($booking_data === false)						// enqueued an error
 		{

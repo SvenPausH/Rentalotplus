@@ -276,7 +276,7 @@ Guests from abroad should enter their number with “+” and country code; othe
 
 ### Emails and documents
 
-The **Email** button opens a message to the guest, filled in from a text template (for example booking confirmation or payment reminder). The text can be changed before sending; every email sent is recorded in the system log.
+The **Email** button opens a message to the guest, filled in from a text template (for example booking confirmation or payment reminder). The text can be changed before sending; every email sent is recorded in the system log. With **Copy to admin**, it is also sent to your own address. **Configuration → General → Copy to admin preselected** sets whether the switch is on from the start.
 
 **Documents** manages the files the guest can download on their “My Booking” page, such as an invoice, directions or house rules. Files can be uploaded here or created from a “My Booking” template. If **Auto** is set to “Yes” in the template, the document is created by itself when the booking is saved, but only once: it does not follow later changes to the booking.
 

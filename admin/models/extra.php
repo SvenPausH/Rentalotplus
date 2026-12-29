@@ -385,7 +385,7 @@ function getExtraDetails($booking_id, $language='')
 		{
 		$extra_name = $this->getExtraName($extra->extra_id, $language);
 		$price = ($extra->total_price == 0) ? '&nbsp;' : LARP_Util::format_money($extra->total_price, $currency_format, $currency_symbol).'&nbsp;';
-		$extra_details .= '<tr><td align="right" width="62">'.$price.'</td><td align="right">'.((int) $extra->quantity).'x&nbsp;</td><td align="left">'.$extra_name.'</td></tr>';
+		$extra_details .= '<tr><td align="right" width="95" style="white-space:nowrap">'.$price.'</td><td align="right" width="45" style="white-space:nowrap">'.((int) $extra->quantity).'x&nbsp;</td><td align="left">'.$extra_name.'</td></tr>';
 		}
 	$extra_details .= '</table>';
 	return $extra_details;

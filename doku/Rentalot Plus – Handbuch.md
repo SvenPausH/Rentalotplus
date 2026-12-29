@@ -276,7 +276,7 @@ Gäste aus dem Ausland sollten ihre Nummer mit „+“ und Ländervorwahl eingeb
 
 ### E-Mails und Dokumente
 
-**E-Mail** öffnet eine Nachricht an den Gast, vorausgefüllt aus einer Text-Vorlage (zum Beispiel Buchungsbestätigung oder Zahlungserinnerung). Der Text kann vor dem Senden geändert werden; jede gesendete E-Mail steht im Systemprotokoll.
+**E-Mail** öffnet eine Nachricht an den Gast, vorausgefüllt aus einer Text-Vorlage (zum Beispiel Buchungsbestätigung oder Zahlungserinnerung). Der Text kann vor dem Senden geändert werden; jede gesendete E-Mail steht im Systemprotokoll. Mit **Kopie an Admin** geht sie zusätzlich an die eigene Adresse. Ob der Schalter von Anfang an auf Ja steht, legt **Konfiguration → Allgemein → Kopie an Admin vorausgewählt** fest.
 
 **Dokumente** verwaltet die Dateien, die der Gast auf seiner Seite „Meine Buchung“ herunterladen kann, etwa Rechnung, Anfahrtsbeschreibung oder Hausordnung. Dateien lassen sich hier hochladen oder aus einer Vorlage „Meine Buchung“ erzeugen. Steht in der Vorlage **Auto** auf „Ja“, entsteht das Dokument beim Speichern der Buchung von selbst, aber nur einmal: Spätere Änderungen an der Buchung übernimmt es nicht.
 

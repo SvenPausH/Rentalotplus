@@ -224,7 +224,7 @@ $this->_data = LARP_admin::get_form_data('booking');		// most fields are in book
 //-------------------------------------------------------------------------------
 // Get the post data from the email view, copy it to our private _data structure, and return it
 //
-function getEmailPostData($default_language, $default_email)
+function getEmailPostData($default_language, $default_email, $default_copy_admin = 0)
 {
 	$this->email_data = new stdclass();
 	$jinput = Factory::getApplication()->input;
@@ -236,7 +236,7 @@ function getEmailPostData($default_language, $default_email)
 		$this->email_data->body = $safeHtmlFilter->clean($this->email_data->body, 'html');
 		}
 	$this->email_data->template_id = $jinput->get('template_id', 0, 'int');
-	$this->email_data->copy_admin = $jinput->get('copy_admin', 0, 'int');
+	$this->email_data->copy_admin = $jinput->get('copy_admin', $default_copy_admin, 'int');
 	$this->email_data->email_to = $jinput->get('email_to', $default_email, 'string');
 	$this->email_data->language_tag = $jinput->get('language_tag', $default_language, 'string');
 	return $this->email_data;
